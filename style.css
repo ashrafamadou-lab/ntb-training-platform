@@ -661,3 +661,13 @@ body.nc .body2{grid-template-columns:84px minmax(0,1fr)!important}
 body.nc .snav a span{display:none}body.nc .snav a{justify-content:center}
 @media (max-width:900px){.dash{grid-template-columns:1fr}.dash>*{grid-column:auto!important}.mg,.wk{grid-template-columns:1fr}.sbox{display:none}.colbtn{display:none}.pf{flex-wrap:wrap}.bdg{grid-template-columns:1fr}body.nc .body2{grid-template-columns:minmax(0,1fr)!important}body.nc .snav a span{display:block}}
 section.card.pf{display:flex!important;flex-direction:row!important;align-items:center!important;text-align:left}.card.pf .row{justify-content:flex-start}
+/* transitions de navigation : sortie douce puis entrée échelonnée */
+main{transition:opacity .14s ease,transform .14s ease}
+main.leave{opacity:0;transform:translateY(6px)}
+main.enter{animation:none!important}
+main.enter .dash>*,main.enter .mg>.mc,main.enter .wk>*,main.enter .pf,main.enter .hb .hbr{animation:rise .5s var(--e) both}
+main.enter .dash>*:nth-child(2){animation-delay:.06s}main.enter .dash>*:nth-child(3){animation-delay:.12s}main.enter .dash>*:nth-child(4){animation-delay:.18s}main.enter .dash>*:nth-child(5){animation-delay:.24s}
+main.enter .mg>.mc:nth-child(n+6){animation-delay:.05s}main.enter .mg>.mc:nth-child(n+11){animation-delay:.1s}main.enter .mg>.mc:nth-child(n+16){animation-delay:.15s}
+.ov{animation:fade .2s ease both}.ov .dlg{animation:pop .28s var(--e) both}.ov.dr .dlg{animation:ntslide .35s var(--e) both}
+.ov.out{opacity:0;transition:opacity .18s ease;animation:none}
+@media (prefers-reduced-motion:reduce){main,main.leave{transition:none;transform:none}}

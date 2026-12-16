@@ -35,7 +35,7 @@ let LANG='fr';try{LANG=localStorage.getItem('ntb_lang')==='en'?'en':'fr';}catch(
 document.documentElement.lang=LANG;
 const JOURS_EN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const MOIS_EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const EN={"Connexion":"Sign in","Ressources Humaines":"Human Resources","● PLATEFORME":"● PLATFORM","● BÉNIN":"● BENIN",
+const EN={"Charge hebdomadaire":"Weekly workload","Séances planifiées et feuilles de présence saisies par semaine":"Planned sessions and attendance sheets entered, per week","Planifiées":"Planned","Feuilles saisies":"Sheets entered","Fiabilité du programme":"Programme reliability","Séances appuyées par un document réel":"Sessions backed by a real document","sourcées":"sourced","Présence par groupe":"Attendance by group","Taux de présence saisi":"Recorded attendance rate","Saisie des présences":"Attendance entry","Aucune présence saisie pour ce cycle. Elle apparaîtra ici dès le premier pointage.":"No attendance entered for this cycle. It will appear here after the first roll call.","sourcées sur un document réel":"backed by a real document","proposées par les RH, à valider":"proposed by HR, to validate","évaluations validées":"assessments passed","Les séances du cycle par jour, semaine ou mois. Cliquez sur un jour pour voir le détail.":"The cycle’s sessions by day, week or month. Click a day to see the detail.","Jour":"Day","Semaine":"Week","Mois":"Month","Précédent":"Previous","Suivant":"Next","Aujourd’hui":"Today","Pas de séance ce jour-là (week-end ou jour non travaillé).":"No session that day (weekend or non-working day).","Les listes de groupe issues du Daily Manpower Report, avec leur assiduité. Cliquez sur une personne pour sa fiche.":"Group lists from the Daily Manpower Report, with their attendance. Click a person for their profile.","nom":"name","Participant":"Participant","Présences":"Attendances","Taux":"Rate","Quiz moyen":"Average quiz","Aucune liste de participants. Ajoutez les noms de chaque groupe dans la page Présence.":"No participant list. Add each group’s names on the Attendance page.","300 premiers résultats : affinez la recherche.":"First 300 results: refine the search.","Choisissez une personne dans la liste des participants.":"Pick a person from the participants list.","séances suivies":"sessions attended","absences":"absences","quiz moyen /5":"average quiz /5","quiz à 4/5 ou plus":"quizzes at 4/5 or more","Historique de formation":"Training history","30 dernières séances pointées":"Last 30 sessions marked","Pas encore d’évaluation saisie.":"No assessment entered yet.","Badges":"Badges","Assidu":"Consistent","90 % de présence minimum, 5 séances pointées au moins":"At least 90% attendance over 5+ sessions","Quiz parfait":"Perfect quiz","Au moins un 5/5 à un quiz oral":"At least one 5/5 on an oral quiz","Métier validé":"Trade skill passed","Évaluation orale validée":"Oral assessment passed","Régulier":"Regular","10 séances suivies":"10 sessions attended","Aucune présence saisie pour cette personne pour le moment.":"No attendance entered for this person yet.","présent":"present","absent":"absent","quiz":"quiz","métier":"trade skill","tronc commun":"common core","Indicateurs calculés à partir des présences, quiz et évaluations réellement saisis.":"Indicators computed from the attendance, quizzes and assessments actually entered.","7 jours":"7 days","30 jours":"30 days","Tout le cycle":"Whole cycle","séances sur la période":"sessions in the period","feuilles saisies":"sheets entered","couverture de saisie":"entry coverage","taux de présence":"attendance rate","Présents et absents":"Present and absent","Présents":"Present","Absents":"Absent","Par semaine":"By week","Répartition par thème":"Breakdown by theme","Séances de la période":"Sessions in the period","Charge des formateurs":"Trainer workload","Aucune présence saisie sur la période.":"No attendance entered in the period.","Pas encore de données.":"No data yet.","Alertes":"Alerts","Aucune alerte : tout est en ordre.":"No alerts: everything is in order.","Aucun résultat.":"No results.","Rechercher… ( / )":"Search… ( / )","Recherche globale":"Global search","Réduire le menu":"Collapse menu","Hors cycle":"Outside cycle","Graphique":"Chart","sourcée":"sourced","Pas encore de feuille saisie.":"No sheet entered yet.","Pointer la présence":"Mark attendance","Feuilles saisies par jour (20 attendues : 10 groupes × 2 créneaux)":"Sheets entered per day (20 expected: 10 groups × 2 slots)","Lun":"Mon","Mar":"Tue","Mer":"Wed","Jeu":"Thu","Ven":"Fri","Connexion":"Sign in","Ressources Humaines":"Human Resources","● PLATEFORME":"● PLATFORM","● BÉNIN":"● BENIN",
 "Accueil":"Home","Calendrier":"Calendar","Participants":"Participants","Rapports":"Reports","Rapports et analyses":"Reports and analytics","Fiche participant":"Participant profile","Planning":"Schedule","Présence":"Attendance","Supports et quiz":"Materials and quizzes","Évaluations":"Assessments","Signalétique":"Signage","Images WhatsApp":"WhatsApp images","Équipe":"Team","Quitter":"Sign out",
 "Navigation":"Navigation","Cycle":"Cycle","Novembre 2026":"November 2026","Décembre 2026":"December 2026","Année 2027":"Year 2027",
 "RH":"HR","Formateur":"Trainer","Head de département":"Department head","Lecture seule":"Read only",
@@ -84,6 +84,10 @@ const EN={"Connexion":"Sign in","Ressources Humaines":"Human Resources","● PLA
 "Votre rôle":"Your role","Mode clair":"Light mode","Mode sombre":"Dark mode","Langue":"Language"
 };
 const RX=[
+[/^Métier (.+)$/,'Trade skill $1'],[/^Geste au poste (.+)$/,'Hands-on skill $1'],[/^Tronc commun (.+)$/,'Common core $1'],[/^Compréhension (.+)$/,'Comprehension $1'],[/^Entretien (.+)$/,'Interview $1'],
+[/^(\d+) séances en conflit de formateur$/,'$1 sessions with a trainer conflict'],[/^(\d+) séances sans formateur confirmé dans les 5 prochains jours$/,'$1 sessions without a confirmed trainer in the next 5 days'],[/^(\d+) feuilles de présence non saisies aujourd’hui$/,'$1 attendance sheets not entered today'],
+[/^(\d+) séances$/,'$1 sessions'],[/^(\d+) sourcées$/,'$1 sourced'],[/^(\d+) à valider$/,'$1 to validate'],[/^(\d+) participants$/,'$1 participants'],[/^Groupe (.+)$/,'Group $1'],[/^(.+) · (\d+) \/ 20 feuilles saisies$/,'$1 · $2 / 20 sheets entered'],
+[/^Équipe formation · (\d+) séances · (\d+) groupes$/,'Training team · $1 sessions · $2 groups'],[/^(.+) · (\d+) séances par ce créneau$/,'$1'],
 [/^Cycle (.+) : (\d+) jours, (\d+) séances, 10 groupes, de 12h00 à 15h30\.$/,'Cycle $1: $2 days, $3 sessions, 10 groups, from 12:00 to 15:30.'],
 [/^(\d+) séances en conflit de formateur\. Modifiez l'une des deux\.$/,'$1 sessions with a trainer conflict. Edit one of the two.'],
 [/^(\d+) présents$/,'$1 present'],[/^(\d+) absents$/,'$1 absent'],[/^(\d+) non pointés$/,'$1 not marked'],[/^(\d+) ≥ 4\/5 au quiz$/,'$1 ≥ 4/5 on the quiz'],
@@ -279,7 +283,11 @@ function buildShell(){
   app.append(top,h('div',{class:'body2'},nav,h('div',{class:'col'},h('main',{id:'main'}),foot)));
   setStatus();
 }
-function route(){const v=(location.hash||'#accueil').slice(1);S.view=VIEWS[v]?v:'accueil';const m=$('main');if(m){m.classList.add('enter');clearTimeout(route.t);route.t=setTimeout(()=>m.classList.remove('enter'),900);}render();window.scrollTo({top:0});}
+let routed=false;
+function route(){const v=(location.hash||'#accueil').slice(1);S.view=VIEWS[v]?v:'accueil';const m=$('main');
+  const red=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const show=()=>{if(m){m.classList.remove('leave');m.classList.add('enter');clearTimeout(route.t);route.t=setTimeout(()=>m.classList.remove('enter'),1000);}render();window.scrollTo({top:0});};
+  if(m&&routed&&!red){m.classList.add('leave');clearTimeout(route.l);route.l=setTimeout(show,140);}else show();routed=true;}
 
 /* ---------- composants ---------- */
 function head(t,s){return h('section',{class:'hero'},h('h1',null,t),h('p',{class:'sub'},s));}
@@ -651,7 +659,7 @@ function vAccueil(c){
   // courbe hebdo
   const wk={};list.forEach(s=>{const m=mondayOf(ds[s.day]);(wk[m]=wk[m]||{p:0,f:0}).p++;});att.forEach(a=>{const m=mondayOf(ds[a.day]||ds[0]);if(wk[m])wk[m].f++;});
   const wl=Object.keys(wk).sort();
-  const chart=card('Charge hebdomadaire','Séances planifiées et feuilles de présence saisies par semaine',lineChart(wl.map(dm),[{n:'Planifiées',v:wl.map(k=>wk[k].p),c:'#076A34'},{n:'Feuilles saisies',v:wl.map(k=>wk[k].f),c:'#96BD08'}]),'c8');
+  const chart=card('Charge hebdomadaire','Séances planifiées et feuilles de présence saisies par semaine',lineChart(wl.map(dm),[{n:T('Planifiées'),v:wl.map(k=>wk[k].p),c:'#076A34'},{n:T('Feuilles saisies'),v:wl.map(k=>wk[k].f),c:'#96BD08'}]),'c8');
   chart.append(h('div',{class:'lgd'},h('span',null,h('i',{style:'background:#076A34'}),'Planifiées'),h('span',null,h('i',{style:'background:#96BD08'}),'Feuilles saisies')));
   const pct=list.length?Math.round(100*src/list.length):0;
   const dn=h('div',{class:'dnw'},donut(pct,176,18),h('div',{class:'dnm'},h('b',null,pct+'%'),h('small',null,'sourcées')));
@@ -662,7 +670,7 @@ function vAccueil(c){
   // heatmap saisie
   const weeks=[...new Set(ds.map(mondayOf))];const cnt={};att.forEach(a=>{cnt[a.day]=(cnt[a.day]||0)+1;});
   const cells=[];weeks.forEach(m=>{for(let k=0;k<5;k++){const d=iso(new Date(parseISO(m).getFullYear(),parseISO(m).getMonth(),parseISO(m).getDate()+k));const i=ds.indexOf(d);
-    const v=i<0?-1:Math.min(4,Math.ceil(4*(cnt[i]||0)/20));cells.push(h('i',{class:'hm hm'+(v<0?'x':v)+(i===S.day?' now':''),'data-tip':v<0?'Hors cycle|':dateLabel(d,true)+'|'+(cnt[i]||0)+' / 20 feuilles saisies'}));}});
+    const v=i<0?-1:Math.min(4,Math.ceil(4*(cnt[i]||0)/20));cells.push(h('i',{class:'hm hm'+(v<0?'x':v)+(i===S.day?' now':''),'data-tip':v<0?T('Hors cycle')+'|':dateLabel(d,true)+'|'+T((cnt[i]||0)+' / 20 feuilles saisies')}));}});
   const heat=card('Saisie des présences','Feuilles saisies par jour (20 attendues : 10 groupes × 2 créneaux)',h('div',{class:'heat',style:'grid-template-columns:repeat('+weeks.length+',minmax(0,1fr));max-width:'+Math.max(300,weeks.length*26)+'px'},
     weeks.flatMap((m,wi)=>[0,1,2,3,4].map(k=>cells[wi*5+k]))),'c6');
   const dayBar=h('div',{class:'bar'},dayPicker(c),h('button',{class:'btn',onclick:()=>{S.pview='jour';go('planning');}},'Ouvrir le planning'));
@@ -687,7 +695,7 @@ function vCal(c){
         return h('div',{class:'wsl'},h('small',null,SLOTS[sl]),Object.values(g).map(x=>h('div',{class:'slot tr-'+x.s.track,tabindex:0,onclick:()=>{S.cal='jour';S.calD=d;S.day=i;render();}},h('span',{class:'code'},x.s.code),h('div',{class:'ttl'},x.gr.join(' · ')))));}));}));}
   else{const first=new Date(a.getFullYear(),a.getMonth(),1);const last=new Date(a.getFullYear(),a.getMonth()+1,0);let m=parseISO(mondayOf(iso(first)));const rows=[];
     while(m<=last){rows.push([0,1,2,3,4].map(k=>new Date(m.getFullYear(),m.getMonth(),m.getDate()+k)));m=new Date(m.getFullYear(),m.getMonth(),m.getDate()+7);}
-    body=h('div',{class:'mg'},['Lun','Mar','Mer','Jeu','Ven'].map(x=>h('div',{class:'mh'},x)),rows.flat().map(d=>{const k=iso(d),i=idx[k],l=i==null?[]:by[i]||[];const tr={};l.forEach(s=>tr[s.track]=(tr[s.track]||0)+1);
+    body=h('div',{class:'mg'},['Lun','Mar','Mer','Jeu','Ven'].map(x=>h('div',{class:'mh'},T(x))),rows.flat().map(d=>{const k=iso(d),i=idx[k],l=i==null?[]:by[i]||[];const tr={};l.forEach(s=>tr[s.track]=(tr[s.track]||0)+1);
       const tops=Object.entries(tr).sort((x,y)=>y[1]-x[1]);
       return h('div',{class:'mc'+(d.getMonth()!==a.getMonth()?' out':'')+(k===iso(new Date())?' today':'')+(l.length?' has':''),tabindex:l.length?0:-1,onclick:()=>{if(i==null)return;S.cal='jour';S.calD=k;S.day=i;render();}},
         h('div',{class:'mn'},d.getDate()),l.length?h('small',{class:'mute'},l.length+' séances'):null,tops.slice(0,2).map(([t])=>h('span',{class:'cchip tr-'+t},TRACKS[t]||t)),tops.length>2?h("small",{class:"mute"},"+"+(tops.length-2)):null);}));}
@@ -719,11 +727,11 @@ function vProfil(c){
   const ring=h('div',{class:'dnw sm'},donut(rate||0,120,13),h('div',{class:'dnm'},h('b',null,rate==null?'—':rate+'%'),h('small',null,'présence')));
   const head1=h('section',{class:'card pf'},h('span',{class:'av2 xl'},ini),h('div',{class:'pfi'},h('h1',null,P.n),h('div',{class:'row'},h('span',{class:'pill ok'},'Groupe '+P.g),h('span',{class:'pill'},ROOMS[P.g]))),ring);
   const badges=[['Assidu','90 % de présence minimum, 5 séances pointées au moins',rate!=null&&rate>=90&&tot>=5],['Quiz parfait','Au moins un 5/5 à un quiz oral',q5>0],['Métier validé','Évaluation orale validée',evs.some(e=>e.st)],['Régulier','10 séances suivies',pres>=10]];
-  const tl=hist.length?h('div',{class:'tlv'},hist.slice(0,30).map(x=>h('div',{class:'tli '+(x.r.p===1?'ok':'ko')},h('b',null,x.s.code+' · '+x.s.title),h('small',null,dateLabel(x.d,true)+' · '+SLOTS[x.slot]+' · '+(x.r.p===1?'présent'+(x.r.q!=null?' · quiz '+x.r.q+'/5':''):'absent'))))):h('div',{class:'note'},'Aucune présence saisie pour cette personne pour le moment.');
+  const tl=hist.length?h('div',{class:'tlv'},hist.slice(0,30).map(x=>h('div',{class:'tli '+(x.r.p===1?'ok':'ko')},h('b',null,x.s.code+' · '+x.s.title),h('small',null,dateLabel(x.d,true)+' · '+SLOTS[x.slot]+' · '+(x.r.p===1?T('présent')+(x.r.q!=null?' · quiz '+x.r.q+'/5':''):T('absent')))))):h('div',{class:'note'},'Aucune présence saisie pour cette personne pour le moment.');
   return h('div',null,h('button',{class:'btn ghost sm',style:'margin:4px 0 10px',onclick:()=>go('participants')},'‹ Participants'),head1,
     h('div',{class:'tiles'},tile(pres,'séances suivies'),tile(abs,'absences'),tile(qn?(qs/qn).toFixed(1):'—','quiz moyen /5'),tile(qn?Math.round(100*qp/qn):'—','quiz à 4/5 ou plus','%')),
     h('div',{class:'dash'},card('Historique de formation','30 dernières séances pointées',tl,'c7'),
-      h('div',{class:'c5 stack'},card('Évaluations orales',null,evs.length?h('div',null,evs.map(e=>h('div',{class:'row',style:'margin:6px 0'},h('span',{class:'pill '+(e.st?'ok':'bad')},e.st?'Validé':'À rattraper'),h('span',null,dateLabel(e.d,true)+' · métier '+e.r.m+'/10'+(e.r.c!=null?' · tronc commun '+e.r.c+'/10':'')))))
+      h('div',{class:'c5 stack'},card('Évaluations orales',null,evs.length?h('div',null,evs.map(e=>h('div',{class:'row',style:'margin:6px 0'},h('span',{class:'pill '+(e.st?'ok':'bad')},e.st?'Validé':'À rattraper'),h('span',null,dateLabel(e.d,true)+' · '+T('métier')+' '+e.r.m+'/10'+(e.r.c!=null?' · '+T('tronc commun')+' '+e.r.c+'/10':'')))))
         :h('div',{class:'note'},'Pas encore d’évaluation saisie.')),
         card('Badges',null,h('div',{class:'bdg'},badges.map(b=>h('div',{class:'bd'+(b[2]?' on':'')},h('b',null,b[0]),h('small',null,b[1])))))))); }
 /* ----- rapports ----- */
@@ -734,7 +742,7 @@ function vReports(c){
   const bucketWeekly=(to-from)>25;const bk=[];
   if(bucketWeekly){const m={};for(let i=from;i<=to;i++){const k=mondayOf(ds[i]);(m[k]=m[k]||[]).push(i);}Object.keys(m).sort().forEach(k=>bk.push({l:dm(k),d:m[k]}));}else for(let i=from;i<=to;i++)bk.push({l:dm(ds[i]),d:[i]});
   const pv=bk.map(b=>pStats(att.filter(a=>b.d.includes(a.day))));
-  const line=lineChart(bk.map(b=>b.l),[{n:'Présents',v:pv.map(x=>x.pres),c:'#076A34'},{n:'Absents',v:pv.map(x=>x.abs),c:'#c0392b'}]);
+  const line=lineChart(bk.map(b=>b.l),[{n:T('Présents'),v:pv.map(x=>x.pres),c:'#076A34'},{n:T('Absents'),v:pv.map(x=>x.abs),c:'#c0392b'}]);
   const gp=GROUPS.map(g=>({g,s:pStats(att.filter(a=>a.group===g)),n:all.filter(s=>s.group===g).length,f:att.filter(a=>a.group===g).length}));
   const tr={};all.forEach(s=>tr[s.track]=(tr[s.track]||0)+1);const trs=Object.entries(tr).sort((a,b)=>b[1]-a[1]);const trm=trs.length?trs[0][1]:1;
   const tn={};all.forEach(s=>{if(s.trainer&&s.trainer!=='À confirmer')tn[s.trainer]=(tn[s.trainer]||0)+1;});const tns=Object.entries(tn).sort((a,b)=>b[1]-a[1]).slice(0,8);const tnm=tns.length?tns[0][1]:1;
@@ -765,7 +773,7 @@ function runSearch(q,box){q=q.trim().toLowerCase();box.replaceChildren();if(q.le
   [...new Set(sessionsOf(c).map(s=>s.trainer))].filter(t=>t&&t.toLowerCase().includes(q)).slice(0,4).forEach(t=>res.push({k:'Formateur',t,f:()=>{S.pview='formateur';S.trainer=t;go('planning');}}));
   box.classList.add('on');
   if(!res.length){box.append(h('div',{class:'mute',style:'padding:10px'},'Aucun résultat.'));return;}
-  res.slice(0,12).forEach(r=>box.append(h('button',{class:'nit',onclick:()=>{box.classList.remove('on');$('#gs').value='';r.f();}},h('small',null,r.k),r.t)));}
+  res.slice(0,12).forEach(r=>box.append(h('button',{class:'nit',onclick:()=>{box.classList.remove('on');$('#gs').value='';r.f();}},h('small',null,T(r.k)),r.t)));}
 function sessionDrawer(s){const c=cyc();const ds=daysOf(c);const a=cache.att[s.key];const rows=(a&&a.rows)||[];const st=pStats([{rows}]);
   const o=overlay(h('div',null,h('div',{class:'row'},h('span',{class:'code'},s.code),s.kind==='prop'?h('span',{class:'pill warn'},'à valider'):h('span',{class:'pill ok'},'sourcée')),h('h2',{style:'margin:8px 0 12px'},s.title),
     h('div',{class:'kv'},h('span',null,'Date'),h('b',null,dateLabel(ds[s.day])),h('span',null,'Créneau'),h('b',null,SLOTS[s.slot]),h('span',null,'Groupe'),h('b',null,s.group),h('span',null,'Salle'),h('b',null,ROOMS[s.group]),h('span',null,'Formateur'),h('b',null,s.trainer)),
@@ -773,7 +781,7 @@ function sessionDrawer(s){const c=cyc();const ds=daysOf(c);const a=cache.att[s.k
     h('div',{class:'row',style:'margin-top:18px'},h('button',{class:'btn',onclick:()=>{o.remove();S.day=s.day;S.slot=s.slot;S.group=s.group;go('presence');}},'Pointer la présence'),canWrite('ed')?h('button',{class:'btn ghost',onclick:()=>{o.remove();editDlg(c,s);}},'Modifier'):null,h('button',{class:'btn ghost',onclick:()=>o.remove()},'Fermer'))));
   o.classList.add('dr');}
 document.addEventListener('click',e=>{if(!e.target.closest('.npanel')&&!e.target.closest('#bell')&&!e.target.closest('.sres')&&!e.target.closest('#gs')){closePanels();const r=$('.sres');if(r)r.classList.remove('on');}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePanels();const r=$('.sres');if(r)r.classList.remove('on');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$$('.ov').forEach(o=>{o.classList.add('out');setTimeout(()=>o.remove(),180);});closePanels();const r=$('.sres');if(r)r.classList.remove('on');}
   if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){const g=$('#gs');if(g){e.preventDefault();g.focus();}}});
 function post(){const m=$('main');if(m)countUp(m);updateBell();}
 
