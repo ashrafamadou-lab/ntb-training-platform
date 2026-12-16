@@ -696,3 +696,4 @@ body.nc .snav a .soon{display:none}
 .pbtn.inst[hidden]{display:none}
 [data-theme="dark"] .snav a .soon{background:rgba(150,189,8,.18);color:#c9e05a}
 @media (display-mode:standalone){.foot .flink{display:none}}
+.lang.site .pbtn{font-weight:700;letter-spacing:.03em}

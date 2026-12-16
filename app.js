@@ -16,8 +16,7 @@ const NAV=[['accueil','Accueil','M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0
 ['supports','Supports et quiz','M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM8 20a3 3 0 0 1-3-3'],
 ['evaluations','Évaluations','M4 20V10M10 20V4M16 20v-7M22 20H2'],
 ['rapports','Rapports','M3 3v16a2 2 0 0 0 2 2h16M7 16V9M12 16V5M17 16v-4'],
-['whatsapp','Images WhatsApp','M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z'],
-['ntt','NTT · Togo','M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z']];
+['whatsapp','Images WhatsApp','M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z']];
 const SEED_SIGNS=[
 ['RM Warehouse','Magasin matières premières','Magasin',1],['Fabric Store','Magasin tissus','Magasin',1],['Finished Goods Warehouse','Magasin produits finis','Magasin',1],['CTPAT Warehouse','Magasin CT-PAT','Magasin',1],
 ['Airport Zone','Zone Aéroport','Production',1],['Killed Garments','Vêtements déclassés','Production',1],['IT Room','Salle informatique','Technique',1],['Generator Room','Groupes électrogènes','Technique',1],
@@ -109,13 +108,14 @@ function applyTheme(){let t=null;try{t=localStorage.getItem('ntb_theme');}catch(
 function effTheme(){return document.documentElement.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');}
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;});
-function prefsBar(){
+function prefsBar(site){
   const tb=h('button',{class:'pbtn',type:'button',title:effTheme()==='dark'?'Mode clair':'Mode sombre','aria-label':effTheme()==='dark'?'Mode clair':'Mode sombre',onclick:()=>{const n=effTheme()==='dark'?'light':'dark';try{localStorage.setItem('ntb_theme',n);}catch(e){}applyTheme();const d=n==='dark';tb.textContent=d?'☀':'☾';const l=T(d?'Mode clair':'Mode sombre');tb.title=l;tb.setAttribute('aria-label',l);}},effTheme()==='dark'?'☀':'☾');
   const lb=c=>h('button',{class:'pbtn'+(LANG===c.toLowerCase()?' on':''),type:'button',lang:c.toLowerCase(),onclick:()=>{if(LANG===c.toLowerCase())return;try{localStorage.setItem('ntb_lang',c.toLowerCase());}catch(e){}location.reload();}},c);
   const ib=h('button',{class:'pbtn inst',type:'button',hidden:!deferredInstall,title:'Installer l\u2019application','aria-label':'Installer l\u2019application',onclick:async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;ib.hidden=true;}},'⬇');
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;ib.hidden=false;});
   window.addEventListener('appinstalled',()=>{deferredInstall=null;ib.hidden=true;});
-  return h('div',{class:'prefs'},h('div',{class:'lang',role:'group','aria-label':'Langue'},lb('FR'),lb('EN')),tb,ib);}
+  const sb2=c=>h('button',{class:'pbtn'+((c==='NTT')===(S.view==='ntt')?' on':''),type:'button','data-site':c,title:c==='NTT'?'Novarea Textiles Togo — bientôt':'Novarea Textiles Bénin',onclick:()=>go(c==='NTT'?'ntt':'accueil')},c);
+  return h('div',{class:'prefs'},site?h('div',{class:'lang site',role:'group','aria-label':'Site'},sb2('NTB'),sb2('NTT')):null,h('div',{class:'lang',role:'group','aria-label':'Langue'},lb('FR'),lb('EN')),tb,ib);}
 
 /* ---------- utilitaires ---------- */
 const $=(s,r)=>(r||document).querySelector(s);
@@ -265,6 +265,7 @@ function go(v){location.hash=v;}
 function render(){
   const c=cyc();ensure(c);
   const side=$('nav.snav');
+  document.querySelectorAll('[data-site]').forEach(b=>b.classList.toggle('on',(b.dataset.site==='NTT')===(S.view==='ntt')));
   if(side)side.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.v===(S.view==='profil'?'participants':S.view)));
   const m=$('main');const sy=window.scrollY;m.replaceChildren(VIEWS[S.view](c));window.scrollTo(0,sy);post();
   const sel=$('#cycsel');if(sel){sel.replaceChildren(...cycles().map(x=>h('option',{value:x.id,selected:x.id===S.cyc},x.name)));}
@@ -277,10 +278,10 @@ function buildShell(){
   const items=NAV.concat(role==='rh'?[['equipe','Équipe','M16 11a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0']]:[]);
   const sres=h('div',{class:'sres'});const gs=h('input',{id:'gs',type:'search',placeholder:'Rechercher… ( / )','aria-label':'Recherche globale',oninput:e=>runSearch(e.target.value,sres)});
   const top=h('header',{class:'ot'},h('button',{class:'colbtn',type:'button','aria-label':'Réduire le menu',onclick:()=>{document.body.classList.toggle('nc');try{localStorage.setItem('ntb_nc',document.body.classList.contains('nc')?'1':'0');}catch(e){}}},ic('M4 6h16M4 12h16M4 18h16')),brandEl('a','#accueil'),h('div',{class:'sbox'},gs,sres),h('span',{class:'sp'}),h('button',{id:'bell',class:'bell',type:'button','aria-label':'Alertes',onclick:e=>{e.stopPropagation();openBell(e.currentTarget);}},ic('M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0')),
-    h('select',{id:'cycsel','aria-label':'Cycle',onchange:e=>{S.cyc=e.target.value;S.day=null;render();}}),prefsBar(),
+    h('select',{id:'cycsel','aria-label':'Cycle',onchange:e=>{S.cyc=e.target.value;S.day=null;render();}}),prefsBar(true),
     h('div',{class:'usr',title:user.email},h('span',{class:'av'},(user.email||'?').slice(0,1).toUpperCase()),h('div',null,h('b',null,ROLES[role]),h('small',null,(user.email||'').split('@')[0]))),
     h('button',{class:'gout',onclick:async()=>{await sb.auth.signOut();location.reload();}},'Quitter'));
-  const nav=h('nav',{class:'snav','aria-label':'Navigation'},...items.map(([v,l,p])=>h('a',{href:'#'+v,'data-v':v,title:l},ic(p),h('span',null,l),v==='ntt'?h('em',{class:'soon'},'Bientôt'):null)));
+  const nav=h('nav',{class:'snav','aria-label':'Navigation'},...items.map(([v,l,p])=>h('a',{href:'#'+v,'data-v':v,title:l},ic(p),h('span',null,l),null)));
   const foot=h('footer',{class:'foot'},
       h('div',{class:'fcol'},h('div',{class:'flabel on'},'● BÉNIN'),h('div',{class:'faddr'},'Villa n° 28 — Villas Fadoul, Quartier Haie Vive — Cocotiers, Cotonou, Bénin')),
       h('div',{class:'fcol'},h('div',{class:'flabel'},'● PLATEFORME'),h('div',{class:'faddr'},h('span',{id:'status'},''))),
