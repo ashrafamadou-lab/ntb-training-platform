@@ -314,10 +314,8 @@ function buildShell(){
     h('button',{class:'ibtn',type:'button',title:'Se déconnecter','aria-label':'Se déconnecter',onclick:async()=>{await sb.auth.signOut();location.reload();}},ic(ICON_OUT)));
   const nav=h('nav',{class:'snav','aria-label':'Navigation'},...items.map(([v,l,p])=>h('a',{href:'#'+v,'data-v':v,title:l},ic(p),h('span',{class:'lb'},l),h('span',{class:'sh'},SHORT[v]||l))));
   const foot=h('footer',{class:'foot'},
-      h('div',{class:'fbrand'},'Novarea Textiles Bénin'),
-      h('div',{class:'ftxt'},'Villa n° 28, Villas Fadoul, quartier Haie Vive, Cocotiers, Cotonou, Bénin'),
-      h('div',{class:'ftxt'},h('a',{href:'mailto:info@novarea-textiles.com'},'info@novarea-textiles.com'),h('span',{class:'fsep'},' · '),h('a',{class:'flink',href:'https://www.novarea-textiles.com',target:'_blank',rel:'noopener'},'www.novarea-textiles.com')),
-      h('div',{class:'ftxt fstat'},h('span',{id:'status'},'')));
+      h('div',{class:'ftxt'},'Novarea Textiles Bénin · Cotonou · ',h('a',{href:'mailto:info@novarea-textiles.com'},'info@novarea-textiles.com')),
+      h('span',{id:'status',hidden:true},''));
   try{if(localStorage.getItem('ntb_nc')==='1')document.body.classList.add('nc');}catch(e){}
   app.append(top,h('div',{class:'body2'},nav,h('div',{class:'col'},h('main',{id:'main'}),foot)));
   setStatus();
