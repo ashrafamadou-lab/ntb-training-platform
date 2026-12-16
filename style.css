@@ -754,3 +754,34 @@ body.nc .snav a .soon{display:none}
 :root[data-theme="dark"] .authcard h1,:root[data-theme="dark"] .authcard h2{color:#f1f5f2!important}
 @media (max-width:640px){.bar .seg{flex:1 1 100%}.seg button{text-overflow:clip}}
 @media (max-width:640px){.tw td .btn.ghost.sm{display:none}.tw td .slot .pill{display:inline-block;margin-top:2px}}
+
+/* ===== EN-TÊTE COMPACT + PARAMÈTRES ===== */
+.ibtn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;flex:0 0 auto}
+.ibtn svg{width:20px;height:20px}
+.ibtn:hover{background:var(--glass-2,rgba(4,103,48,.08))}
+.ot .usr,.ot .gout,.ot .prefs,.ot .inst{display:none!important}
+.settings{width:100%;min-width:0;max-width:420px;flex:1 1 auto;box-sizing:border-box}
+.dlg:has(.settings){flex-direction:column;align-items:stretch;width:min(420px,100%)}
+.settings .sacct{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.settings .sacct small{display:block;opacity:.75;word-break:break-all}
+.settings .srow{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.settings .slab{font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.7}
+.settings .sset{display:flex;width:100%}
+.settings .sset button{flex:1 1 0;white-space:nowrap}
+.settings select{width:100%;min-height:42px}
+.settings .row{display:flex;gap:10px}.settings .row .btn{flex:1}
+@media (max-width:900px){
+  .ot{gap:8px!important;padding:8px 10px!important}
+  .ot .lg{order:1}.ot .sp{order:2;flex:1 1 0}.ot .bell{order:3}
+  .ot .lang.site{order:4;margin:0}.ot .ibtn{order:5}
+  .ot::before{display:none!important}
+  .ot .cycsel{order:9;flex:1 1 100%;max-width:none;min-height:38px}
+  .role-formateur .ot .cycsel{display:none}
+}
+@media (max-width:900px){
+  .ot{flex-wrap:nowrap!important;gap:6px!important}
+  .ot .lg{flex:0 1 112px;min-width:0}.ot .lg img{width:100%;height:auto;max-height:30px;object-fit:contain}
+  .ot .cycsel{display:none!important}
+  .ot .ibtn{width:38px;height:38px}
+  .ot .lang.site .pbtn{padding:6px 9px}
+}
