@@ -44,8 +44,6 @@ const EN={"Connexion":"Sign in","Ressources Humaines":"Human Resources","● PLA
 "Données partagées en ligne":"Shared data online","Connexion…":"Connecting…","Novarea Textiles Bénin · Ressources Humaines":"Novarea Textiles Bénin · Human Resources",
 "Programme de formation":"Training programme","séances planifiées":"planned sessions","séances sourcées sur un document réel":"sessions backed by a real document","séances proposées par les RH, à valider":"sessions proposed by HR, to be validated","conflits de formateur":"trainer conflicts","séances sans formateur confirmé":"sessions without a confirmed trainer","feuilles de présence saisies":"attendance sheets entered","taux de présence saisi":"attendance rate recorded","évaluations en cours":"assessments in progress",
 "Date":"Date","Ouvrir le planning":"Open the schedule","Image WhatsApp du jour":"Today's WhatsApp image",
-"Novembre : plan validé (fichier des 420 séances). Décembre : calendrier du plan détaillé du 8 décembre. 2027 : plan v0.1 du 16 décembre 2026 (5 030 séances, 4 janv.–31 déc., projet soumis à validation) ; les formateurs ne figurent pas dans ce calendrier pour la production, la qualité et les RH (« À confirmer »), à renseigner avec le bouton Modifier du Planning. Les présences, quiz, évaluations et plaques sont enregistrés dans la base partagée de la plateforme.":
-"November: validated plan (file of 420 sessions). December: calendar from the detailed plan of 8 December. 2027: plan v0.1 of 16 December 2026 (5,030 sessions, 4 Jan–31 Dec, draft submitted for validation); trainers are not listed in this calendar for production, quality and HR (“To be confirmed”), to be filled in with the Edit button in the Schedule. Attendance, quizzes, assessments and door signs are saved in the platform's shared database.",
 "À confirmer":"To be confirmed","Équipe formation":"Training team",
 "Groupe":"Group","Salle":"Room","Créneau":"Slot","Modifier":"Edit","Module":"Module","Formateur : ":"Trainer: ",
 "12h00 – 13h30":"12:00 – 13:30","13h45 – 15h15":"13:45 – 15:15",
@@ -309,8 +307,7 @@ function vAccueil(c){
       tile(conf.size?conf.size:0,'conflits de formateur'),tile(list.filter(s=>s.trainer==='À confirmer').length,'séances sans formateur confirmé'),tile(att.length,'feuilles de présence saisies'),tile(tot?Math.round(100*pres/tot)+' %':'—','taux de présence saisi'),tile(ev.length,'évaluations en cours')),
     h('div',{class:'bar'},dayPicker(c),h('button',{class:'btn',onclick:()=>{S.pview='jour';go('planning');}},'Ouvrir le planning'),h('button',{class:'btn ghost',onclick:()=>{S.wa=S.day;go('whatsapp');}},'Image WhatsApp du jour')),
     h('h2',null,dateLabel(ds[S.day])),
-    dayTable(day,conf),
-    h('p',{class:'sub',style:'margin-top:18px'},'Novembre : plan validé (fichier des 420 séances). Décembre : calendrier du plan détaillé du 8 décembre. 2027 : plan v0.1 du 16 décembre 2026 (5 030 séances, 4 janv.–31 déc., projet soumis à validation) ; les formateurs ne figurent pas dans ce calendrier pour la production, la qualité et les RH (« À confirmer »), à renseigner avec le bouton Modifier du Planning. Les présences, quiz, évaluations et plaques sont enregistrés dans la base partagée de la plateforme.'));}
+    dayTable(day,conf));}
 function tile(n,l){return h('div',{class:'tile'},h('b',null,n),h('span',null,l));}
 function dayTable(day,conf){
   return h('div',{class:'tw'},h('table',null,h('thead',null,h('tr',null,h('th',null,'Groupe'),h('th',null,'Salle'),h('th',null,SLOTS[0]),h('th',null,SLOTS[1]))),
