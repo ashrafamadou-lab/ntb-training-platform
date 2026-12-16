@@ -785,3 +785,17 @@ body.nc .snav a .soon{display:none}
   .ot .ibtn{width:38px;height:38px}
   .ot .lang.site .pbtn{padding:6px 9px}
 }
+
+/* ===== PIED DE PAGE : texte centré ===== */
+.foot,.foot[class]{display:block!important;text-align:center;background:transparent!important;background-image:none!important;color:var(--mute,#6e6e73)!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;margin:28px 0 8px!important;padding:20px 16px!important;font-size:13px;line-height:1.6}
+.foot .fbrand{font-weight:700;font-size:14px;color:var(--ink);margin-bottom:4px;letter-spacing:.01em}
+.foot .ftxt{color:inherit;opacity:1}
+.foot a{color:var(--g,#046730);text-decoration:none;font-weight:500;display:inline!important}
+.foot a:hover{text-decoration:underline}
+:root[data-theme="dark"] .foot a{color:#8fd3a6}
+.foot .fstat{font-size:12px;opacity:.75;margin-top:4px}
+@media (max-width:640px){.foot .fsep{display:none}.foot .ftxt a{display:block!important}}
+@media (display-mode:standalone){.foot .flink{display:inline!important}}
+.foot a.flink,.foot a{color:var(--g,#046730)!important;text-decoration:none!important;font-weight:500;margin-top:0}
+:root[data-theme="dark"] .foot a.flink,:root[data-theme="dark"] .foot a{color:#8fd3a6!important}
+.foot a:hover{text-decoration:underline!important}
