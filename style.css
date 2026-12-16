@@ -835,3 +835,4 @@ body.nc .snav a .soon{display:none}
 .tuto .row{display:flex;gap:10px;justify-content:center}.tuto .row .btn{flex:1}
 
 .foot .ftxt{white-space:nowrap}
+.ihelp[hidden]{display:none!important}
