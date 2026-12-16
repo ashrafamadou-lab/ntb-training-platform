@@ -193,7 +193,8 @@ async function start(){
   const c=await sb.rpc('ntb_claim');role=c.data||null;
   if(!role){pendingScreen(user.email);return;}
   document.body.className='role-'+role;
-  await loadPlans();buildShell();route();await loadDocs();subscribe();
+  try{await loadPlans();}catch(e){console.error(e);}
+  buildShell();route();await loadDocs();subscribe();
 }
 async function boot(){
   applyTheme();await whiteLogo();
@@ -207,10 +208,12 @@ const NOVCYC={id:'nov2026',name:'Novembre 2026',start:'2026-11-02',exclude:[],se
 const DECCYC={id:'dec2026',name:'Décembre 2026',start:'2026-12-01',exclude:['2026-12-25'],sessions:[],catalog:{},builtin:true};
 const Y27CYC={id:'an2027',name:'Année 2027',start:'2027-01-04',exclude:['2027-01-07','2027-01-08','2027-03-09','2027-03-29','2027-05-06','2027-05-17','2027-11-01'],sessions:[],catalog:{},builtin:true};
 async function loadPlans(){
-  const r=await fetch('data.bin');if(!r.ok)throw new Error('data');
-  const ds=new Response(r.body.pipeThrough(new DecompressionStream('gzip')));const d=await ds.json();
-  [[NOVCYC,'nov2026'],[DECCYC,'dec2026'],[Y27CYC,'an2027']].forEach(([c,k])=>{
-    const o=d[k],g=Uint8Array.from(atob(o.grid),x=>x.charCodeAt(0)),src=new Set(o.src);
+  const {data:rows,error}=await sb.from('ntb_plans').select('*').order('sort');
+  if(error||!rows||!rows.length)throw new Error('plans');
+  const byId={nov2026:NOVCYC,dec2026:DECCYC,an2027:Y27CYC};
+  rows.forEach(row=>{const c=byId[row.id];if(!c)return;
+    const o=row.data,g=Uint8Array.from(atob(o.grid),x=>x.charCodeAt(0)),src=new Set(o.src);
+    c.name=row.name;c.start=row.start_date;c.exclude=row.exclude||[];
     c.catalog={};o.codes.forEach(x=>{c.catalog[x[0]]=[x[1],x[2]];});
     const out=[];for(let day=0;day<o.nd;day++)for(let sl=0;sl<2;sl++)for(let gi=0;gi<10;gi++){const p=(day*20+sl*10+gi)*2;if(g[p]===255)continue;
       out.push([day,sl,GROUPS[gi],o.codes[g[p]][0],o.trainers[g[p+1]],src.has(g[p])?'src':'prop']);}

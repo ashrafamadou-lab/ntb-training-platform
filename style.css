@@ -317,3 +317,11 @@ main.enter .tiles .tile:nth-child(8),main.enter .grid2 .card:nth-child(8){animat
 @supports not (backdrop-filter:blur(1px)){.tile,.panel,.card,.tw,.dlg,.note{background:var(--surface)}.gnav{background:#046730}}
 :root[data-theme="dark"] .btn.ghost,:root[data-theme="dark"] .btn.ghost:hover{color:var(--g)}
 :root[data-theme="dark"] .btn.lime{color:#13200a}
+/* connexion : carte lisible en clair comme en sombre */
+.authcard{background:rgba(255,255,255,.93)}
+.authcard input[type=email],.authcard input[type=password],.authcard input[type=text]{background:#fff;color:#1d1d1f;border:1px solid #d2d2d7;box-shadow:none}
+.authcard input:focus{border-color:#046730;box-shadow:0 0 0 3px rgba(4,103,48,.18)}
+.authcard .btn.big{color:#fff}
+body.authpage .app{display:block;min-height:100vh}
+.authprefs .prefs,.authprefs .lang{flex-direction:row}
+.authcard .btn.big{background:#046730;color:#fff}
