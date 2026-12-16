@@ -836,3 +836,6 @@ body.nc .snav a .soon{display:none}
 
 .foot .ftxt{white-space:nowrap}
 .ihelp[hidden]{display:none!important}
+
+.foot .fplat{font-weight:600;letter-spacing:.02em;margin-bottom:2px}
+.foot .ftxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
