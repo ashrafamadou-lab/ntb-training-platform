@@ -33,7 +33,7 @@ let LANG='fr';try{LANG=localStorage.getItem('ntb_lang')==='en'?'en':'fr';}catch(
 document.documentElement.lang=LANG;
 const JOURS_EN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const MOIS_EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const EN={
+const EN={"● PLATEFORME":"● PLATFORM","● BÉNIN":"● BENIN",
 "Accueil":"Home","Planning":"Schedule","Présence":"Attendance","Supports et quiz":"Materials and quizzes","Évaluations":"Assessments","Signalétique":"Signage","Images WhatsApp":"WhatsApp images","Équipe":"Team","Quitter":"Sign out",
 "Navigation":"Navigation","Cycle":"Cycle","Novembre 2026":"November 2026","Décembre 2026":"December 2026","Année 2027":"Year 2027",
 "RH":"HR","Formateur":"Trainer","Head de département":"Department head","Lecture seule":"Read only",
@@ -76,7 +76,7 @@ const EN={
 "Ajouter une plaque":"Add a sign","Anglais (grand)":"English (large)","Français (italique)":"French (italic)","Catégorie":"Category","Bandeau « accès réservé »":"“Restricted access” banner","Télécharger l'image":"Download the image","accès réservé":"restricted access","Plaque enregistrée.":"Sign saved.","Plaque retirée.":"Sign removed.","Aperçu de la plaque":"Sign preview",
 "Magasin":"Warehouse","Technique":"Technical","Personnel":"Staff",
 "Sur la ligne":"On the line","Magasins RMWH / FGWH":"RMWH / FGWH warehouses",
-"Une image par jour, au format téléphone, à partager dans les groupes. Les titres sont en français ; les titres anglais seront ajoutés avec le catalogue traduit.":"One image per day, in phone format, to share in the groups. Titles are in French; English titles will be added with the translated catalogue.",
+"Une image par jour, au format téléphone, à partager dans les groupes. La langue de l’image suit celle de l’interface (FR ou EN).":"One image per day, in phone format, to share in the groups. The image language follows the interface language (FR or EN).",
 "Jour précédent":"Previous day","Jour suivant":"Next day","Copier le texte WhatsApp":"Copy the WhatsApp text","Aperçu de l'image WhatsApp":"WhatsApp image preview",
 "Équipe et accès":"Team and access","Invitez une personne par e-mail et choisissez son rôle. Elle crée son mot de passe à la première connexion.":"Invite a person by e-mail and choose their role. They create their password at first sign-in.",
 "Chargement…":"Loading…","e-mail":"e-mail","Nom (facultatif)":"Name (optional)","Inviter":"Invite","Accès actifs":"Active access","Invitations en attente":"Pending invitations","E-mail":"E-mail","Rôle":"Role",
@@ -175,13 +175,13 @@ function authScreen(msg){
     if(f.error){err.textContent=f.error.message==='Invalid login credentials'?T('E-mail ou mot de passe incorrect.'):f.error.message;return;}
     if(mode==='up'&&!f.data.session){err.className='autherr okmsg';err.textContent=T('Compte créé. Confirmez votre adresse via l’e-mail reçu, puis connectez-vous.');return;}
     start();}},
-    h('img',{class:'authlogo',alt:'Novarea',src:LOGOW}),h('h1',null,'Novarea Training Platform'),h('p',null,'Novarea Textiles Bénin'),em,pw,err,btn,sw);
+    h('img',{class:'authlogo',alt:'Novarea',src:'logo.png'}),h('h1',null,'Novarea Training Platform'),h('p',null,'Novarea Textiles Bénin'),em,pw,err,btn,sw);
   sw.onclick=()=>{mode=mode==='in'?'up':'in';btn.textContent=T(mode==='in'?'Se connecter':'Créer mon accès');sw.textContent=T(mode==='in'?'Première connexion ? Créer mon accès':'J’ai déjà un accès');pw.autocomplete=mode==='in'?'current-password':'new-password';};
   app.append(h('div',{class:'authprefs'},prefsBar()),h('div',{class:'authwrap'},form));
 }
 function pendingScreen(email){
   document.body.className='authpage';const app=$('#app');app.replaceChildren(h('div',{class:'authwrap'},h('div',{class:'authcard'},
-    h('img',{class:'authlogo',alt:'Novarea',src:LOGOW}),h('h1',null,'Accès en attente'),
+    h('img',{class:'authlogo',alt:'Novarea',src:'logo.png'}),h('h1',null,'Accès en attente'),
     h('p',null,'Le compte '+email+' n’a pas encore de rôle. Demandez au service RH de vous inviter, puis reconnectez-vous.'),
     h('button',{class:'btn',onclick:async()=>{await sb.auth.signOut();authScreen();}},'Se déconnecter'))),h('div',{class:'authprefs'},prefsBar()));
 }
@@ -264,12 +264,15 @@ function buildShell(){
   const ic=p=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('fill','none');s.setAttribute('stroke','currentColor');s.setAttribute('stroke-width','1.8');s.setAttribute('stroke-linecap','round');s.setAttribute('stroke-linejoin','round');const q=document.createElementNS('http://www.w3.org/2000/svg','path');q.setAttribute('d',p);s.append(q);return s;};
   const items=NAV.concat(role==='rh'?[['equipe','Équipe','M16 11a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0']]:[]);
   const nav=h('header',{class:'gnav'},
-    h('a',{class:'brand',href:'#accueil','aria-label':'Accueil'},h('img',{src:LOGOW,alt:'Novarea'}),h('span',null,'Novarea Training Platform')),
+    h('a',{class:'brand',href:'#accueil','aria-label':'Accueil'},h('img',{src:'logo.png',alt:'Novarea'}),h('span',null,'Novarea Training Platform')),
     h('nav',{class:'side','aria-label':'Navigation'},...items.map(([v,l,p])=>h('a',{href:'#'+v,'data-v':v,title:l},ic(p),h('span',null,l)))),
     h('div',{class:'gright'},prefsBar(),h('select',{id:'cycsel','aria-label':'Cycle',onchange:e=>{S.cyc=e.target.value;S.day=null;render();}}),
       h('span',{class:'who',title:user.email},ROLES[role]),
       h('button',{class:'gout',onclick:async()=>{await sb.auth.signOut();location.reload();}},'Quitter')));
-  app.append(nav,h('main',{id:'main'}),h('footer',{class:'foot'},h('span',{id:'status'},''),h('span',null,'Novarea Textiles Bénin · Ressources Humaines')));
+  app.append(nav,h('main',{id:'main'}),h('footer',{class:'foot'},
+      h('div',{class:'fcol'},h('div',{class:'flabel on'},'● BÉNIN'),h('div',{class:'faddr'},'Villa n° 28 — Villas Fadoul, Quartier Haie Vive — Cocotiers, Cotonou, Bénin')),
+      h('div',{class:'fcol'},h('div',{class:'flabel'},'● PLATEFORME'),h('div',{class:'faddr'},h('span',{id:'status'},''))),
+      h('div',{class:'fcol fcontact'},h('div',{class:'flabel'},'CONTACT'),h('div',{class:'faddr'},'info@novarea-textiles.com'),h('a',{class:'flink',href:'https://www.novarea-textiles.com',target:'_blank',rel:'noopener'},'www.novarea-textiles.com'))));
   setStatus();
 }
 function route(){const v=(location.hash||'#accueil').slice(1);S.view=VIEWS[v]?v:'accueil';const m=$('main');if(m){m.classList.add('enter');clearTimeout(route.t);route.t=setTimeout(()=>m.classList.remove('enter'),900);}render();window.scrollTo({top:0});}
@@ -504,48 +507,73 @@ function signForm(s,cv){
       h('button',{class:'btn ghost',onclick:()=>{save('sign',s.id,{deleted:true});S.sign=null;toast('Plaque retirée.');}},'Retirer')));}
 function newSign(){const id='n'+Date.now().toString(36);save('sign',id,{en:'NEW ROOM',fr:'Nouvelle salle',cat:'Personnel',restricted:false});S.sign=id;}
 
+const TEN={"5S - TR (06)":"5S audit","5S - TR (07)":"Visual management","5S - TR (08)":"Sustaining 5S over time","5S-N (01)":"Auditing my area: reading the grid and scoring myself","5S-N (02)":"Seiri-Seiton workshop on my line","5S-N (03)":"Visual management: marking, labelling, boards","5S-N (04)":"Workstation standard: writing it and keeping it","CTPAT - TR (M1)":"Security awareness","CTPAT - TR (M2)":"Access control and visitor management","CTPAT - TR (M3)":"7-point container inspection","CTPAT - TR (M4)":"Seal management","CTPAT - TR (M5)":"Shipping and receiving documents","CTPAT - TR (M6)":"Cybersecurity hygiene","CTPAT - TR (M7)":"Personnel security and records","CTPAT - TR (M8)":"Supervisor briefing and security committee","CUT - TR (01)":"The cutting room: mission, floor flow and key roles","CUT - TR (02)":"The 4 golden rules of cutting and department KPIs","CUT - TR (03)":"The CAD room: mission, flow and roles","CUT - TR (04)":"Marker requisition and creation: PO, width, ratio, grain line","CUT - TR (05)":"Marker verification and release: 1:1 scale, ±1 mm / 100 mm","CUT - TR (06)":"Workshop: checking a marker on the table before spreading","CUT - TR (07)":"Cutting plan and 48 h fabric requisition: ACCEPTED fabric only","CUT - TR (08)":"Relaxation: jersey 12 h, lycra 24 h, bi-stretch 36 to 48 h","CUT - TR (09)":"Workshop: relaxation register and table plan","CUT - TR (10)":"Spreading: lay slip and 3.5 in height limit","CUT - TR (11)":"Lay checks: first 5 plies, every 10th, end of lay","CUT - TR (12)":"First cut and FML check against the hard pattern","CUT - TR (13)":"Workshop: panel inspection and replacement procedure","CUT - TR (14)":"Numbering and bundles: the full card of each bundle","CUT - TR (15)":"Fusing: recipe, hourly temperature, adhesion test","CUT - TR (16)":"Recut and replacement: same lot, same shade, renumbered, QA checked","CUT - TR (17)":"The cutting supermarket: Kanban and the 1.5-day rule","CUT - TR (18)":"Added value: dispatch note, 100% count and bundle replenishment","CUT - TR (19)":"Trolley and 100% audit before feeding the line","CUT - TR (20)":"Workshop: trolley audit and feeding plan update","CUT - TR (21)":"Reading your KPIs from cutting to the supermarket + course review","FR - TR (01)":"Session 14 — First contact and everyday life","FR - TR (02)":"Session 26 — French in the factory","FR - TR (03)":"Session 38 — Understanding and being understood","FR - TR (04)":"French consolidation (expatriates)","HR - TR (02)":"Preventing harassment and respect at work","HR-N (01)":"Reading and understanding your payslip","HR-N (02)":"Absences, leave and permissions: the procedure","HR-N (03)":"Discipline: the fault, the procedure, the sanctions","HR-N (04)":"Talking to your supervisor: raising a problem","HR-N (05)":"The internal rules: what they forbid, what they guarantee","HSE - TR (04)":"Chemical risk prevention and reading safety data sheets","HSE - TR (05)":"Fire safety and evacuation","HSE - TR (06)":"Ergonomics and MSD prevention","HSE-N (01)":"Manual handling and moving around the workshop","HSE-N (02)":"PPE: which, when, why, who provides it","HSE-N (03)":"Electricity and energy: basic rules at the workstation","HSE-N (04)":"Evacuation drill: everyone's role and head count","NURSE - TR (09)":"Malaria and the rainy season","NURSE - TR (10)":"Food hygiene","NURSE - TR (11)":"Life-saving first aid","NURSE-N (01)":"Malaria: prevention, signs, what to do","NURSE-N (02)":"The clinic: when to come, the first-aid kit","NURSE-N (03)":"Women's health at work: pregnancy and adjustments","NURSE-N (04)":"Sleep and lifestyle: getting through your day","POLY (01)":"Multi-skilling: machine training","POLY (02)":"2nd operation","POLY (03)":"Skills assessment","PROD - TR (01)":"The production department: structure and organisation","PROD - TR (02)":"Roles and responsibilities: who does what on the line","PROD - TR (03)":"Workshop: my role and interfaces, workstation mapping","PROD - TR (04)":"Teamwork on the line","PROD - TR (05)":"Line balancing: principles, bottlenecks, pace","PROD - TR (06)":"Workshop: balancing a real line","PROD - TR (07)":"Line discipline: hours, workstation, flow","PROD - TR (08)":"Discipline at work: rules, behaviour, sanctions","PROD - TR (09)":"Workshop: real discipline cases on the line","PROD - TR (10)":"WIP: what it is, where it builds up, what it costs","PROD - TR (11)":"Controlling WIP: target levels and lean flow","PROD - TR (12)":"Workshop: measuring and reducing my line's WIP","PROD - TR (13)":"Sustaining production: standardised work","PROD - TR (14)":"Reading and filling in an SWCS","PROD - TR (15)":"Workshop: building the SWCS for an operation","PROD - TR (16)":"Capacity study: method and time study","PROD - TR (17)":"Allowances: which ones, what rate, why","PROD - TR (18)":"Workshop: capacity study on a real operation","PROD - TR (19)":"Problem solving: define, measure, find the cause","PROD - TR (20)":"The tools: 5 whys, Ishikawa, Pareto","PROD - TR (21)":"Workshop: solving a real problem and course review","QC - TR (01)":"Top 3 defects: the three most frequent defects","QC - TR (05)":"WIP — work in progress","QC - TR (08)":"DHU — defects per hundred units","QC - TR (09)":"Defect code: how defects are coded","QD - TR (07)":"The most costly defects","QD - TR (08)":"Rework","QD - TR (09)":"AQL in practice","RATT - COMMUN":"Make-up session: common core assessment","RATT - MÉTIER":"Make-up session: trade assessment","STORE - PR (01)":"Practice: a real receipt, from ETA to GRN","STORE - PR (02)":"Practice: inspecting and storing a fabric lot","STORE - PR (03)":"Practice: issuing material on a running order","STORE - PR (04)":"Practice: cycle count of an aisle","STORE - PR (05)":"Practice: preparing a container, from entry to seal","STORE - PR (06)":"Practice: mock audit of label and sticker traceability","STORE - PR (07)":"Practice: needle detection, test and register","STORE - PR (08)":"Practice: rebuilding a complete shipping file","STORE - PR (09)":"Store pathway review and progress plan","STORE - TR (06)":"RMWH assessment: written + practical validation","STORE - TR (12)":"FGWH assessment: written + practical validation","WRAP - TR (01)":"The WRAP principles","WRAP - TR (02)":"Child labour and forced labour","WRAP - TR (03)":"Freedom of association","WRAP - TR (04)":"The complaint channel","ÉVAL - COMMUN":"Common core assessment — oral","ÉVAL - MÉTIER":"Trade pathway assessment — oral"};
 /* ---------- WHATSAPP ---------- */
 function waLines(c,day){const ds=daysOf(c);const list=sessionsOf(c).filter(s=>s.day===day&&!s.off);
-  return {date:dateLabel(ds[day]),rows:GROUPS.map(g=>({g,room:ROOMS[g],a:list.find(s=>s.group===g&&s.slot===0),b:list.find(s=>s.group===g&&s.slot===1)}))};}
+  return {date:dateLabel(ds[day]),n:ds.length,rows:GROUPS.map(g=>({g,room:ROOMS[g],a:list.find(s=>s.group===g&&s.slot===0),b:list.find(s=>s.group===g&&s.slot===1)}))};}
 function wrap(x,text,maxW){const words=String(text).split(' ');const out=[];let cur='';words.forEach(w=>{const t=cur?cur+' '+w:w;if(x.measureText(t).width>maxW&&cur){out.push(cur);cur=w;}else cur=t;});if(cur)out.push(cur);return out;}
+const WA_TXT={
+ en:{eyebrow:'TRAINING PROGRAMME',span:'12:00 - 3:30 pm',day:(d,n)=>'Day '+d+'/'+n+' · 10 groups',times:[['12:00','1:30 pm'],['1:45','3:15 pm']],
+  foot:'Novarea Textiles Benin · Human Resources · Breaks 1:30-1:45 pm and 3:15-3:30 pm.',
+  sub:{Store:'Warehouse RMWH / FGWH',Cutting:'CAD, cutting, supermarket','Expatriés':'Conference Room',line:'Production line'},
+  pill:{Store:'Warehouses RMWH / FGWH',Cutting:'Big Canteen',B4:'Small Canteen',B6:'Training Room',line:'On the line'},grp:{'Expatriés':'Expatriates'}},
+ fr:{eyebrow:'PROGRAMME DE FORMATION',span:'12h00 - 15h30',day:(d,n)=>'Jour '+d+'/'+n+' · 10 groupes',times:[['12h00','13h30'],['13h45','15h15']],
+  foot:'Novarea Textiles Bénin · Ressources Humaines · Pauses 13h30-13h45 et 15h15-15h30.',
+  sub:{Store:'Magasins RMWH / FGWH',Cutting:'CAO, coupe, supermarché','Expatriés':'Salle de conférence',line:'Ligne de production'},
+  pill:{Store:'Magasins RMWH / FGWH',Cutting:'Big Canteen',B4:'Small Canteen',B6:'Training Room',line:'Sur la ligne'},grp:{}}};
+const WA_COL={QC:'#E3F0C6',QD:'#E3F0C6',QU:'#E3F0C6',STORE:'#DAE8F5',CUT:'#E6DDF3',NURSE:'#DAE7F6',PROD:'#FFEEC0',['5S']:'#FDF5DB',HR:'#D9D1E8',ENG:'#E6DDF3',FR:'#F5DAE6',HSE:'#F8DAD5',CTPAT:'#D9EEE6',WRAP:'#E9E2D4',POLY:'#EBDDC9',RATT:'#DDE3EC','ÉVAL':'#DDE3EC'};
+function waTitle(s){return (LANG==='en'&&TEN[s.code])||s.title;}
+function waFam(code){const m=/^[0-9A-ZÉ]+/.exec(code);return m?m[0]:'';}
 function drawWa(cv,c,day){
-  const {date,rows}=waLines(c,day);const W=1080,pad=28,gap=20,cw=(W-pad*2-gap)/2;
+  const {date,n,rows}=waLines(c,day);const L=WA_TXT[LANG==='en'?'en':'fr'];
+  const W=1080,pad=24,gap=22,cw=(W-pad*2-gap)/2,ix=18,tw=90,cx0=ix+tw+10,cardW=cw-cx0-ix,FF='Calibri,Carlito,Arial,sans-serif';
   const x0=document.createElement('canvas').getContext('2d');
-  const TF='21px Calibri,Carlito,Arial,sans-serif';
-  const measure=r=>{x0.font=TF;let n=70;[r.a,r.b].forEach(s=>{if(s)n+=38+wrap(x0,s.title,cw-32).length*27+34+12;});return n+10;};
-  const hs=[];for(let i=0;i<rows.length;i+=2)hs.push(Math.max(measure(rows[i]),rows[i+1]?measure(rows[i+1]):0));
-  const top=190;const H=top+hs.reduce((a,b)=>a+b+gap,0)+80;cv.width=W;cv.height=H;const x=cv.getContext('2d');
-  x.fillStyle='#F6F8F3';x.fillRect(0,0,W,H);
-  const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#046730');g.addColorStop(1,'#96BD08');x.fillStyle=g;x.fillRect(0,0,W,150);
-  x.fillStyle='#fff';x.textAlign='left';x.font='bold 44px Arial,sans-serif';x.fillText('Formation du jour',pad,66);
-  x.font='30px Arial,sans-serif';x.fillText(cap(date),pad,112);
-  x.textAlign='right';x.font='bold 26px Arial,sans-serif';x.fillText('12h00 – 13h30',W-pad,70);x.fillText('13h45 – 15h15',W-pad,112);
+  const subOf=r=>L.sub[r.g]||L.sub.line,pillOf=r=>r.g==='Expatriés'?'':(L.pill[r.g]||L.pill.line);
+  const slotH=s=>{if(!s)return tw;x0.font='bold 21px '+FF;return Math.max(tw,14+22+wrap(x0,waTitle(s),cardW-28).length*26+24+12);};
+  const headH=r=>{x0.font='19px '+FF;return 58+wrap(x0,subOf(r),pillOf(r)?cw*0.46:cw-ix*2).length*24+12;};
+  const ch=r=>headH(r)+slotH(r.a)+10+slotH(r.b)+ix;
+  const hs=[];for(let i=0;i<rows.length;i+=2)hs.push(Math.max(ch(rows[i]),rows[i+1]?ch(rows[i+1]):0));
+  const top=316;const H=top+hs.reduce((a,b)=>a+b+gap,0)+34+36;cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  x.fillStyle='#F2F5EE';x.fillRect(0,0,W,H);
+  x.fillStyle='#046730';x.fillRect(0,0,W,top-22);
+  x.save();x.beginPath();x.rect(0,0,W,top-22);x.clip();x.fillStyle='rgba(255,255,255,.06)';x.beginPath();x.arc(W-30,10,190,0,7);x.fill();x.restore();
+  x.fillStyle='#fff';rr(x,46,38,204,60,10);x.fill();
+  if(logoImg.complete&&logoImg.naturalWidth){const lh=40,lw=lh*logoImg.naturalWidth/logoImg.naturalHeight,mw=180,k=Math.min(1,mw/lw);x.drawImage(logoImg,148-lw*k/2,68-lh*k/2,lw*k,lh*k);}
+  x.textAlign='left';x.fillStyle='#96BD08';x.font='bold 22px Arial,sans-serif';
+  if('letterSpacing' in x)x.letterSpacing='4px';x.fillText(L.eyebrow,46,142);if('letterSpacing' in x)x.letterSpacing='0px';
+  x.fillStyle='#fff';x.font='bold 52px Arial,sans-serif';x.fillText(cap(date),46,206);
+  x.font='bold 24px Arial,sans-serif';const pw=x.measureText(L.span).width+40;x.fillStyle='#96BD08';rr(x,46,224,pw,40,20);x.fill();
+  x.fillStyle='#04401F';x.fillText(L.span,66,252);x.fillStyle='#fff';x.font='24px Arial,sans-serif';x.fillText(L.day(day+1,n),46+pw+14,252);
   let y=top;
   for(let i=0;i<rows.length;i+=2){const rh=hs[i/2];
     [0,1].forEach(k=>{const r=rows[i+k];if(!r)return;const bx=pad+k*(cw+gap);
-      x.fillStyle='#EDF3E7';rr(x,bx,y,cw,rh,16);x.fill();
-      x.fillStyle=['Cutting','B6','B4'].includes(r.g)?'#96BD08':'#046730';rr(x,bx,y,cw,54,16);x.fill();x.fillRect(bx,y+27,cw,27);
-      x.textAlign='left';x.fillStyle=['Cutting','B6','B4'].includes(r.g)?'#13200a':'#fff';x.font='bold 32px Arial,sans-serif';x.fillText(r.g,bx+16,y+37);
-      x.textAlign='right';x.font='21px Arial,sans-serif';x.fillText(r.room,bx+cw-16,y+36);
-      let yy=y+92;x.textAlign='left';
-      [[r.a,'12h00'],[r.b,'13h45']].forEach(([s,t])=>{if(!s)return;
-        x.fillStyle='#046730';x.font='bold 24px Arial,sans-serif';x.fillText(t+'  ·  '+s.code,bx+16,yy);yy+=33;
-        x.fillStyle='#1c2a22';x.font=TF;wrap(x,s.title,cw-32).forEach(ln=>{x.fillText(ln,bx+16,yy);yy+=27;});
-        x.fillStyle='#5d6b62';x.font='italic 21px Calibri,Carlito,Arial,sans-serif';x.fillText(s.trainer,bx+16,yy);yy+=46;});});
+      x.save();x.shadowColor='rgba(4,103,48,.10)';x.shadowBlur=10;x.shadowOffsetY=2;x.fillStyle='#fff';rr(x,bx,y,cw,rh,20);x.fill();x.restore();
+      x.textAlign='left';x.fillStyle='#046730';x.font='bold 34px Arial,sans-serif';x.fillText(L.grp[r.g]||r.g,bx+ix,y+50);
+      const pl=pillOf(r);if(pl){x.font='bold 17px Arial,sans-serif';const w=x.measureText(pl).width+26;x.fillStyle='#96BD08';rr(x,bx+cw-ix-w,y+20,w,34,17);x.fill();x.fillStyle='#04401F';x.fillText(pl,bx+cw-ix-w+13,y+43);}
+      x.fillStyle='#6b7a70';x.font='19px '+FF;let sy=y+78;wrap(x,subOf(r),pl?cw*0.46:cw-ix*2).forEach(ln=>{x.fillText(ln,bx+ix,sy);sy+=24;});
+      let yy=y+headH(r);
+      [[r.a,0],[r.b,1]].forEach(([s,si])=>{const hh=s?slotH(s):tw;
+        x.fillStyle='#046730';rr(x,bx+ix,yy,tw,hh,12);x.fill();
+        x.fillStyle='#fff';x.textAlign='center';x.font='bold 19px Arial,sans-serif';x.fillText(L.times[si][0],bx+ix+tw/2,yy+hh/2-3);x.fillText(L.times[si][1],bx+ix+tw/2,yy+hh/2+24);x.textAlign='left';
+        if(s){x.fillStyle=WA_COL[waFam(s.code)]||'#EDF3E7';rr(x,bx+cx0,yy,cardW,hh,12);x.fill();
+          let ty=yy+14+16;x.fillStyle='#046730';x.font='bold 17px Arial,sans-serif';x.fillText(s.code,bx+cx0+14,ty);ty+=26;
+          x.fillStyle='#1c2a22';x.font='bold 21px '+FF;wrap(x,waTitle(s),cardW-28).forEach(ln=>{x.fillText(ln,bx+cx0+14,ty);ty+=26;});
+          x.fillStyle='#5d6b62';x.font='italic 18px '+FF;x.fillText(s.trainer==='À confirmer'&&LANG==='en'?'To be confirmed':s.trainer,bx+cx0+14,ty-2);}
+        yy+=hh+10;});});
     y+=rh+gap;}
-  x.fillStyle='#5d6b62';x.textAlign='center';x.font='16px Arial,sans-serif';x.fillText('Novarea Textiles Bénin · Quiz oral en fin de séance, réussite 4/5',W/2,H-30);
+  x.fillStyle='#5d6b62';x.textAlign='left';x.font='19px '+FF;x.fillText(L.foot,46,H-30);
 }
 function rr(x,a,b,w,hh,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+hh,r);x.arcTo(a+w,b+hh,a,b+hh,r);x.arcTo(a,b+hh,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}
-function waText(c,day){const {date,rows}=waLines(c,day);let t='*Formation du jour — '+date+'*\n12h00–13h30 puis 13h45–15h15\n';
-  rows.forEach(r=>{t+='\n*'+r.g+'* ('+r.room+')\n';if(r.a)t+='12h00 : '+r.a.code+' — '+r.a.title+' ('+r.a.trainer+')\n';if(r.b)t+='13h45 : '+r.b.code+' — '+r.b.title+' ('+r.b.trainer+')\n';});return t;}
+function waText(c,day){const {date,rows}=waLines(c,day);const en=LANG==='en';let t=en?'*Training programme — '+date+'*\n12:00–1:30 pm then 1:45–3:15 pm\n':'*Formation du jour — '+date+'*\n12h00–13h30 puis 13h45–15h15\n';
+  rows.forEach(r=>{t+='\n*'+r.g+'* ('+r.room+')\n';if(r.a)t+=(en?'12:00 : ':'12h00 : ')+r.a.code+' — '+waTitle(r.a)+' ('+r.a.trainer+')\n';if(r.b)t+=(en?'1:45 pm : ':'13h45 : ')+r.b.code+' — '+waTitle(r.b)+' ('+r.b.trainer+')\n';});return t;}
 function vWa(c){
   const ds=daysOf(c);const day=S.wa!=null?S.wa:S.day;S.wa=day;
   const cv=h('canvas',{class:'prev','aria-label':'Aperçu de l\'image WhatsApp',style:'max-width:540px'});
-  setTimeout(()=>drawWa(cv,c,day),0);
-  return h('div',null,head('Images WhatsApp','Une image par jour, au format téléphone, à partager dans les groupes. Les titres sont en français ; les titres anglais seront ajoutés avec le catalogue traduit.'),
+  setTimeout(()=>{drawWa(cv,c,day);logoImg.onload=()=>drawWa(cv,c,day);},0);
+  return h('div',null,head('Images WhatsApp','Une image par jour, au format téléphone, à partager dans les groupes. La langue de l’image suit celle de l’interface (FR ou EN).'),
     h('div',{class:'bar'},h('label',null,'Date',h('select',{onchange:e=>{S.wa=+e.target.value;render();}},ds.map((d,i)=>h('option',{value:i,selected:i===day},dateLabel(d,true))))),
       h('button',{class:'btn ghost',disabled:day<=0,onclick:()=>{S.wa=day-1;render();}},'Jour précédent'),h('button',{class:'btn ghost',disabled:day>=ds.length-1,onclick:()=>{S.wa=day+1;render();}},'Jour suivant'),
-      h('button',{class:'btn lime',onclick:()=>savePng(cv,'Formation_'+ds[day]+'_'+JOURS[parseISO(ds[day]).getDay()]+'.png')},'Télécharger l\'image'),
+      h('button',{class:'btn lime',onclick:()=>savePng(cv,(LANG==='en'?'Training_':'Formation_')+ds[day]+'_'+(LANG==='en'?JOURS_EN:JOURS)[parseISO(ds[day]).getDay()]+'.png')},'Télécharger l\'image'),
       h('button',{class:'btn ghost',onclick:()=>copy(waText(c,day))},'Copier le texte WhatsApp')),
     cv);}
 
