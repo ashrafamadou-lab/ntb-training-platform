@@ -357,7 +357,7 @@ function buildShell(){
   setStatus();setHello();maybeTutorial();
 }
 let routed=false;
-function route(){let v=(location.hash||(role==='formateur'?'#mon':'#accueil')).slice(1);if(role==='formateur'&&!FORM_VIEWS.includes(v))v='mon';S.view=VIEWS[v]?v:(role==='formateur'?'mon':'accueil');const m=$('main');
+function route(){if(!routed&&role)location.hash='#mon';let v=(location.hash||'#mon').slice(1);if(role==='formateur'&&!FORM_VIEWS.includes(v))v='mon';S.view=VIEWS[v]?v:'mon';const m=$('main');
   const red=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const show=()=>{if(m){m.classList.remove('leave');m.classList.add('enter');clearTimeout(route.t);route.t=setTimeout(()=>m.classList.remove('enter'),1000);}render();window.scrollTo({top:0});};
   if(m&&routed&&!red){m.classList.add('leave');clearTimeout(route.l);route.l=setTimeout(show,140);}else show();routed=true;}
