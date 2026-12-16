@@ -833,3 +833,5 @@ body.nc .snav a .soon{display:none}
 .tuto .tdots span{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.25}
 .tuto .tdots span.on{opacity:1;background:var(--g,#046730);width:20px;border-radius:4px}
 .tuto .row{display:flex;gap:10px;justify-content:center}.tuto .row .btn{flex:1}
+
+.foot .ftxt{white-space:nowrap}
