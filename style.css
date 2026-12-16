@@ -671,3 +671,16 @@ main.enter .mg>.mc:nth-child(n+6){animation-delay:.05s}main.enter .mg>.mc:nth-ch
 .ov{animation:fade .2s ease both}.ov .dlg{animation:pop .28s var(--e) both}.ov.dr .dlg{animation:ntslide .35s var(--e) both}
 .ov.out{opacity:0;transition:opacity .18s ease;animation:none}
 @media (prefers-reduced-motion:reduce){main,main.leave{transition:none;transform:none}}
+/* lisibilité des sous-titres */
+:root{--mute:#56655d}
+:root[data-theme="dark"]{--mute:#a3b5aa}
+section.hero{isolation:isolate}
+section.hero::after{content:""!important;display:block!important;position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(4,61,32,.62) 0%,rgba(4,61,32,.34) 55%,rgba(4,61,32,0) 85%)!important}
+section.hero>*{position:relative;z-index:1}
+section.hero h1{text-shadow:0 2px 14px rgba(4,45,24,.45)}
+section.hero .sub{color:#fff!important;opacity:1!important;font-size:clamp(15px,1.3vw,17px)!important;line-height:1.55!important;font-weight:500;text-shadow:0 1px 10px rgba(4,45,24,.55);max-width:44em}
+.tile span,.dch p,.hbr .hl,.lgd,.mc small,.tli small,.bd small{font-size:13.5px}
+.tile span{color:var(--mute)!important;line-height:1.35}
+.dch p{color:var(--mute)!important;line-height:1.45}
+.tile.dk span{color:rgba(255,255,255,.88)!important}
+label,.mute{color:var(--mute)}
