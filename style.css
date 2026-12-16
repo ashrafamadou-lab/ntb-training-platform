@@ -799,3 +799,12 @@ body.nc .snav a .soon{display:none}
 .foot a.flink,.foot a{color:var(--g,#046730)!important;text-decoration:none!important;font-weight:500;margin-top:0}
 :root[data-theme="dark"] .foot a.flink,:root[data-theme="dark"] .foot a{color:#8fd3a6!important}
 .foot a:hover{text-decoration:underline!important}
+
+/* NTB|NTT sur ordinateur, FR|EN sur mobile */
+.ot .swrap{display:contents}
+.ot .langg{display:none!important}
+@media (max-width:900px){
+  .ot .siteg{display:none!important}
+  .ot .langg{display:inline-flex!important}
+}
+.ot .langg,.ot .siteg{order:4;margin:0}

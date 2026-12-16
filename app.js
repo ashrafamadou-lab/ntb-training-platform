@@ -8,7 +8,7 @@ const SLOTS=['12h00 – 13h30','13h45 – 15h15'];
 const TRACKS={PROD:'Production',CUT:'Cutting',STORE:'Store',QC:'Qualité',HR:'RH',NURSE:'Infirmerie',HSE:'HSE',  '5S':'5S',ENG:'Anglais',FR:'Français',EVAL:'Évaluation'};
 const JOURS=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
-const FORM_VIEWS=['mon','planning','presence','supports','evaluations','whatsapp','ntt'];
+const FORM_VIEWS=['mon','planning','presence','supports','evaluations','whatsapp'];
 const SHORT={mon:'Programme',supports:'Supports',evaluations:'Évals',whatsapp:'WhatsApp'};
 const NAV=[['accueil','Accueil','M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
 ['mon','Mon programme','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2'],
@@ -280,7 +280,10 @@ const ICON_GEAR='M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.65 1.65 0 0 0 .33
 const ICON_OUT='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9';
 function siteSwitch(){
   const b=c=>h('button',{class:'pbtn'+((c==='NTT')===(S.view==='ntt')?' on':''),type:'button','data-site':c,title:c==='NTT'?'Novarea Textiles Togo — bientôt':'Novarea Textiles Bénin',onclick:()=>go(c==='NTT'?'ntt':(role==='formateur'?'mon':'accueil'))},c);
-  return h('div',{class:'lang site',role:'group','aria-label':'Site'},b('NTB'),b('NTT'));}
+  const lb=c=>h('button',{class:'pbtn'+(LANG===c.toLowerCase()?' on':''),type:'button',lang:c.toLowerCase(),onclick:()=>{if(LANG===c.toLowerCase())return;try{localStorage.setItem('ntb_lang',c.toLowerCase());}catch(e){}location.reload();}},c);
+  const lg=h('div',{class:'lang langg',role:'group','aria-label':'Langue'},lb('FR'),lb('EN'));
+  if(role==='formateur')return lg;
+  return h('span',{class:'swrap'},h('div',{class:'lang site siteg',role:'group','aria-label':'Site'},b('NTB'),b('NTT')),lg);}
 function openSettings(){
   let o=null;
   const themeNow=()=>{let t=null;try{t=localStorage.getItem('ntb_theme');}catch(e){}return t==='dark'||t==='light'?t:'auto';};
