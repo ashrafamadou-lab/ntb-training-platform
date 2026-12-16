@@ -697,3 +697,13 @@ body.nc .snav a .soon{display:none}
 [data-theme="dark"] .snav a .soon{background:rgba(150,189,8,.18);color:#c9e05a}
 @media (display-mode:standalone){.foot .flink{display:none}}
 .lang.site .pbtn{font-weight:700;letter-spacing:.03em}
+/* Mon programme */
+.dnav{margin:6px 0 14px;gap:8px;align-items:center}
+.dnav .dlab{font-size:clamp(16px,3.6vw,20px);text-align:center}
+.mcard{margin-bottom:14px}
+.mcard .btn{min-height:44px}
+.mcard .pa button{min-height:44px;min-width:84px}
+@media (max-width:640px){.mcard .tw{overflow-x:auto}.dnav .btn.sm{min-height:44px;min-width:44px}}
+.ot .prefs,.ot .lang{flex-direction:row!important}
+.ot .prefs{flex-wrap:wrap}
+@media (max-width:640px){.ot .prefs{gap:4px;padding:2px}.ot .lang.site .pbtn,.ot .lang .pbtn{padding:6px 9px;min-width:34px}}

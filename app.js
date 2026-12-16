@@ -9,6 +9,7 @@ const TRACKS={PROD:'Production',CUT:'Cutting',STORE:'Store',QC:'Qualité',HR:'RH
 const JOURS=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const NAV=[['accueil','Accueil','M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
+['mon','Mon programme','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2'],
 ['planning','Planning','M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z'],
 ['calendrier','Calendrier','M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18'],
 ['presence','Présence','M9 12l2 2 4-4M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z'],
@@ -35,7 +36,7 @@ let LANG='fr';try{LANG=localStorage.getItem('ntb_lang')==='en'?'en':'fr';}catch(
 document.documentElement.lang=LANG;
 const JOURS_EN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const MOIS_EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const EN={"Bientôt":"Soon","Bientôt disponible":"Coming soon","En préparation":"In preparation","Le programme de formation de l’usine du Togo rejoindra la plateforme.":"The Togo factory training programme will join the platform.","Cette section accueillera le planning, les présences, les supports et les évaluations de Novarea Textiles Togo, avec les mêmes outils que NTB.":"This section will host the schedule, attendance, materials and assessments for Novarea Textiles Togo, with the same tools as NTB.","Planning et calendrier des formations":"Training schedule and calendar","Listes de participants et présence":"Participant lists and attendance","Supports, quiz et évaluations":"Materials, quizzes and assessments","Rapports par cycle":"Reports per cycle","Retour à l’accueil":"Back to home","Installer l’application":"Install the app","Charge hebdomadaire":"Weekly workload","Séances planifiées et feuilles de présence saisies par semaine":"Planned sessions and attendance sheets entered, per week","Planifiées":"Planned","Feuilles saisies":"Sheets entered","Fiabilité du programme":"Programme reliability","Séances appuyées par un document réel":"Sessions backed by a real document","sourcées":"sourced","Présence par groupe":"Attendance by group","Taux de présence saisi":"Recorded attendance rate","Saisie des présences":"Attendance entry","Aucune présence saisie pour ce cycle. Elle apparaîtra ici dès le premier pointage.":"No attendance entered for this cycle. It will appear here after the first roll call.","sourcées sur un document réel":"backed by a real document","proposées par les RH, à valider":"proposed by HR, to validate","évaluations validées":"assessments passed","Les séances du cycle par jour, semaine ou mois. Cliquez sur un jour pour voir le détail.":"The cycle’s sessions by day, week or month. Click a day to see the detail.","Jour":"Day","Semaine":"Week","Mois":"Month","Précédent":"Previous","Suivant":"Next","Aujourd’hui":"Today","Pas de séance ce jour-là (week-end ou jour non travaillé).":"No session that day (weekend or non-working day).","Les listes de groupe issues du Daily Manpower Report, avec leur assiduité. Cliquez sur une personne pour sa fiche.":"Group lists from the Daily Manpower Report, with their attendance. Click a person for their profile.","nom":"name","Participant":"Participant","Présences":"Attendances","Taux":"Rate","Quiz moyen":"Average quiz","Aucune liste de participants. Ajoutez les noms de chaque groupe dans la page Présence.":"No participant list. Add each group’s names on the Attendance page.","300 premiers résultats : affinez la recherche.":"First 300 results: refine the search.","Choisissez une personne dans la liste des participants.":"Pick a person from the participants list.","séances suivies":"sessions attended","absences":"absences","quiz moyen /5":"average quiz /5","quiz à 4/5 ou plus":"quizzes at 4/5 or more","Historique de formation":"Training history","30 dernières séances pointées":"Last 30 sessions marked","Pas encore d’évaluation saisie.":"No assessment entered yet.","Badges":"Badges","Assidu":"Consistent","90 % de présence minimum, 5 séances pointées au moins":"At least 90% attendance over 5+ sessions","Quiz parfait":"Perfect quiz","Au moins un 5/5 à un quiz oral":"At least one 5/5 on an oral quiz","Métier validé":"Trade skill passed","Évaluation orale validée":"Oral assessment passed","Régulier":"Regular","10 séances suivies":"10 sessions attended","Aucune présence saisie pour cette personne pour le moment.":"No attendance entered for this person yet.","présent":"present","absent":"absent","quiz":"quiz","métier":"trade skill","tronc commun":"common core","Indicateurs calculés à partir des présences, quiz et évaluations réellement saisis.":"Indicators computed from the attendance, quizzes and assessments actually entered.","7 jours":"7 days","30 jours":"30 days","Tout le cycle":"Whole cycle","séances sur la période":"sessions in the period","feuilles saisies":"sheets entered","couverture de saisie":"entry coverage","taux de présence":"attendance rate","Présents et absents":"Present and absent","Présents":"Present","Absents":"Absent","Par semaine":"By week","Répartition par thème":"Breakdown by theme","Séances de la période":"Sessions in the period","Charge des formateurs":"Trainer workload","Aucune présence saisie sur la période.":"No attendance entered in the period.","Pas encore de données.":"No data yet.","Alertes":"Alerts","Aucune alerte : tout est en ordre.":"No alerts: everything is in order.","Aucun résultat.":"No results.","Rechercher… ( / )":"Search… ( / )","Recherche globale":"Global search","Réduire le menu":"Collapse menu","Hors cycle":"Outside cycle","Graphique":"Chart","sourcée":"sourced","Pas encore de feuille saisie.":"No sheet entered yet.","Pointer la présence":"Mark attendance","Feuilles saisies par jour (20 attendues : 10 groupes × 2 créneaux)":"Sheets entered per day (20 expected: 10 groups × 2 slots)","Lun":"Mon","Mar":"Tue","Mer":"Wed","Jeu":"Thu","Ven":"Fri","Connexion":"Sign in","Ressources Humaines":"Human Resources","● PLATEFORME":"● PLATFORM","● BÉNIN":"● BENIN",
+const EN={"Mon programme":"My schedule","Mon programme du jour":"My schedule today","Aujourd’hui":"Today","À pointer":"To mark","Liste vide":"Empty list","Tous présents (non pointés)":"All present (unmarked)","Pointer la présence":"Mark attendance","Fermer la feuille":"Close sheet","Formateur":"Trainer","— choisir —":"— choose —","Choisissez un formateur.":"Choose a trainer.","Vos séances, créneau par créneau. Ouvrez une séance pour pointer les participants.":"Your sessions, slot by slot. Open a session to mark participants.","Séances du jour par formateur.":"Today’s sessions by trainer.","Jour précédent":"Previous day","Jour suivant":"Next day","Bientôt":"Soon","Bientôt disponible":"Coming soon","En préparation":"In preparation","Le programme de formation de l’usine du Togo rejoindra la plateforme.":"The Togo factory training programme will join the platform.","Cette section accueillera le planning, les présences, les supports et les évaluations de Novarea Textiles Togo, avec les mêmes outils que NTB.":"This section will host the schedule, attendance, materials and assessments for Novarea Textiles Togo, with the same tools as NTB.","Planning et calendrier des formations":"Training schedule and calendar","Listes de participants et présence":"Participant lists and attendance","Supports, quiz et évaluations":"Materials, quizzes and assessments","Rapports par cycle":"Reports per cycle","Retour à l’accueil":"Back to home","Installer l’application":"Install the app","Charge hebdomadaire":"Weekly workload","Séances planifiées et feuilles de présence saisies par semaine":"Planned sessions and attendance sheets entered, per week","Planifiées":"Planned","Feuilles saisies":"Sheets entered","Fiabilité du programme":"Programme reliability","Séances appuyées par un document réel":"Sessions backed by a real document","sourcées":"sourced","Présence par groupe":"Attendance by group","Taux de présence saisi":"Recorded attendance rate","Saisie des présences":"Attendance entry","Aucune présence saisie pour ce cycle. Elle apparaîtra ici dès le premier pointage.":"No attendance entered for this cycle. It will appear here after the first roll call.","sourcées sur un document réel":"backed by a real document","proposées par les RH, à valider":"proposed by HR, to validate","évaluations validées":"assessments passed","Les séances du cycle par jour, semaine ou mois. Cliquez sur un jour pour voir le détail.":"The cycle’s sessions by day, week or month. Click a day to see the detail.","Jour":"Day","Semaine":"Week","Mois":"Month","Précédent":"Previous","Suivant":"Next","Aujourd’hui":"Today","Pas de séance ce jour-là (week-end ou jour non travaillé).":"No session that day (weekend or non-working day).","Les listes de groupe issues du Daily Manpower Report, avec leur assiduité. Cliquez sur une personne pour sa fiche.":"Group lists from the Daily Manpower Report, with their attendance. Click a person for their profile.","nom":"name","Participant":"Participant","Présences":"Attendances","Taux":"Rate","Quiz moyen":"Average quiz","Aucune liste de participants. Ajoutez les noms de chaque groupe dans la page Présence.":"No participant list. Add each group’s names on the Attendance page.","300 premiers résultats : affinez la recherche.":"First 300 results: refine the search.","Choisissez une personne dans la liste des participants.":"Pick a person from the participants list.","séances suivies":"sessions attended","absences":"absences","quiz moyen /5":"average quiz /5","quiz à 4/5 ou plus":"quizzes at 4/5 or more","Historique de formation":"Training history","30 dernières séances pointées":"Last 30 sessions marked","Pas encore d’évaluation saisie.":"No assessment entered yet.","Badges":"Badges","Assidu":"Consistent","90 % de présence minimum, 5 séances pointées au moins":"At least 90% attendance over 5+ sessions","Quiz parfait":"Perfect quiz","Au moins un 5/5 à un quiz oral":"At least one 5/5 on an oral quiz","Métier validé":"Trade skill passed","Évaluation orale validée":"Oral assessment passed","Régulier":"Regular","10 séances suivies":"10 sessions attended","Aucune présence saisie pour cette personne pour le moment.":"No attendance entered for this person yet.","présent":"present","absent":"absent","quiz":"quiz","métier":"trade skill","tronc commun":"common core","Indicateurs calculés à partir des présences, quiz et évaluations réellement saisis.":"Indicators computed from the attendance, quizzes and assessments actually entered.","7 jours":"7 days","30 jours":"30 days","Tout le cycle":"Whole cycle","séances sur la période":"sessions in the period","feuilles saisies":"sheets entered","couverture de saisie":"entry coverage","taux de présence":"attendance rate","Présents et absents":"Present and absent","Présents":"Present","Absents":"Absent","Par semaine":"By week","Répartition par thème":"Breakdown by theme","Séances de la période":"Sessions in the period","Charge des formateurs":"Trainer workload","Aucune présence saisie sur la période.":"No attendance entered in the period.","Pas encore de données.":"No data yet.","Alertes":"Alerts","Aucune alerte : tout est en ordre.":"No alerts: everything is in order.","Aucun résultat.":"No results.","Rechercher… ( / )":"Search… ( / )","Recherche globale":"Global search","Réduire le menu":"Collapse menu","Hors cycle":"Outside cycle","Graphique":"Chart","sourcée":"sourced","Pas encore de feuille saisie.":"No sheet entered yet.","Pointer la présence":"Mark attendance","Feuilles saisies par jour (20 attendues : 10 groupes × 2 créneaux)":"Sheets entered per day (20 expected: 10 groups × 2 slots)","Lun":"Mon","Mar":"Tue","Mer":"Wed","Jeu":"Thu","Ven":"Fri","Connexion":"Sign in","Ressources Humaines":"Human Resources","● PLATEFORME":"● PLATFORM","● BÉNIN":"● BENIN",
 "Accueil":"Home","Calendrier":"Calendar","Participants":"Participants","Rapports":"Reports","Rapports et analyses":"Reports and analytics","Fiche participant":"Participant profile","Planning":"Schedule","Présence":"Attendance","Supports et quiz":"Materials and quizzes","Évaluations":"Assessments","Signalétique":"Signage","Images WhatsApp":"WhatsApp images","Équipe":"Team","Quitter":"Sign out",
 "Navigation":"Navigation","Cycle":"Cycle","Novembre 2026":"November 2026","Décembre 2026":"December 2026","Année 2027":"Year 2027",
 "RH":"HR","Formateur":"Trainer","Head de département":"Department head","Lecture seule":"Read only",
@@ -137,7 +138,7 @@ const COLS=['ed','att','ros','ev','quiz','sign','cyc'];
 const WRITE={rh:COLS,formateur:['att','ev','quiz'],head:[],lecture:[]};
 const ROLES={rh:'RH',formateur:'Formateur',head:'Head de département',lecture:'Lecture seule'};
 const cache={};COLS.forEach(c=>cache[c]={});
-let sb=null,user=null,role=null,online=false;
+let sb=null,user=null,role=null,online=false,myName='';
 const chains={};
 function canWrite(col){return (WRITE[role]||[]).includes(col);}
 function deny(){toast('Votre rôle ('+(ROLES[role]||'—')+') ne permet pas cette modification.');}
@@ -202,6 +203,7 @@ async function start(){
   if(!user){authScreen();return;}
   const c=await sb.rpc('ntb_claim');role=c.data||null;
   if(!role){pendingScreen(user.email);return;}
+  try{const pr=await sb.from('ntb_profiles').select('full_name').eq('id',user.id).maybeSingle();myName=(pr.data&&pr.data.full_name)||'';}catch(e){}
   document.body.className='role-'+role;
   try{await loadPlans();}catch(e){console.error(e);}
   buildShell();route();await loadDocs();subscribe();
@@ -291,7 +293,7 @@ function buildShell(){
   setStatus();
 }
 let routed=false;
-function route(){const v=(location.hash||'#accueil').slice(1);S.view=VIEWS[v]?v:'accueil';const m=$('main');
+function route(){const v=(location.hash||(role==='formateur'?'#mon':'#accueil')).slice(1);S.view=VIEWS[v]?v:(role==='formateur'?'mon':'accueil');const m=$('main');
   const red=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const show=()=>{if(m){m.classList.remove('leave');m.classList.add('enter');clearTimeout(route.t);route.t=setTimeout(()=>m.classList.remove('enter'),1000);}render();window.scrollTo({top:0});};
   if(m&&routed&&!red){m.classList.add('leave');clearTimeout(route.l);route.l=setTimeout(show,140);}else show();routed=true;}
@@ -792,6 +794,56 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){$$('.ov').forEach(o
   if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){const g=$('#gs');if(g){e.preventDefault();g.focus();}}});
 function post(){const m=$('main');if(m)countUp(m);updateBell();}
 
+/* ---------- MON PROGRAMME (profil formateur) ---------- */
+const TR_ALIAS={amina:'aminat'};
+function nrm(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();}
+function trainerNames(c){const set=new Set();c.sessions.forEach(r=>{const t=r[4];if(t&&t!=='À confirmer'&&t!=='Équipe formation')set.add(t);});
+  sessionsOf(c).forEach(x=>{if(x.trainer&&x.trainer!=='À confirmer'&&x.trainer!=='Équipe formation')set.add(x.trainer);});return [...set].sort((a,b)=>a.localeCompare(b));}
+function parts(t){return String(t).split(/\s+(?:et|&)\s+/i);}
+function myTrainerNames(c){
+  const toks=nrm(myName).split(/\s+/).filter(Boolean).map(x=>TR_ALIAS[x]||x);if(!toks.length)return [];
+  return trainerNames(c).filter(T=>parts(T).some(p=>{const w=nrm(p).split(/\s+/);return toks.includes(w[0])&&(w.length===1||w.every(z=>toks.includes(z)||true));}));}
+function attBlock(s){
+  const key=s.key,names=roster(s.group);
+  const fresh=()=>names.map(n=>{const a=cache.att[key];return a&&a.rows&&a.rows.find(r=>r.n===n)||{n,p:null,q:null};});
+  const rows=fresh();
+  const pres=rows.filter(r=>r.p===1).length,abs=rows.filter(r=>r.p===0).length;
+  const persist=nr=>{if(!canWrite('att')){deny();return;}save('att',key,{rows:nr,code:s.code,trainer:s.trainer});};
+  const upd=(n,patch)=>persist(fresh().map(r=>r.n===n?{...r,...patch}:r));
+  if(!names.length)return h('div',{class:'note'},'La liste du groupe '+s.group+' est vide. Le service RH doit la renseigner.');
+  return h('div',null,
+    h('div',{class:'row',style:'margin:10px 0'},h('span',{class:'pill ok'},pres+' présents'),h('span',{class:'pill bad'},abs+' absents'),h('span',{class:'pill'},(rows.length-pres-abs)+' non pointés'),
+      h('button',{class:'btn ghost sm',onclick:()=>persist(fresh().map(r=>({...r,p:r.p==null?1:r.p})))},'Tous présents (non pointés)')),
+    h('div',{class:'tw'},h('table',{class:'who'},h('thead',null,h('tr',null,h('th',null,'N°'),h('th',null,'Nom et prénoms'),h('th',null,'Présence'),h('th',null,'Quiz /5'))),
+      h('tbody',null,rows.map((r,i)=>h('tr',null,h('td',{class:'num'},i+1),h('td',null,r.n),
+        h('td',null,h('div',{class:'pa'},h('button',{class:'p'+(r.p===1?' on':''),onclick:()=>upd(r.n,{p:1})},'Présent'),h('button',{class:'a'+(r.p===0?' on':''),onclick:()=>upd(r.n,{p:0,q:null})},'Absent'))),
+        h('td',null,r.p===1?h('select',{'aria-label':'Note du quiz pour '+r.n,onchange:e=>upd(r.n,{q:e.target.value===''?null:+e.target.value})},[h('option',{value:''},'—'),...[0,1,2,3,4,5].map(v=>h('option',{value:v,selected:r.q===v},v+' / 5'))]):'—')))))));}
+function vMon(c){
+  ensure(c);const ds=daysOf(c);const mine=myTrainerNames(c);const all=trainerNames(c);
+  if(S.mt==null||!all.includes(S.mt)&&S.mt!=='__me')S.mt=mine.length?'__me':'';
+  const picker=(role!=='formateur'||!mine.length);
+  const sel_=S.mt==='__me'?mine:(S.mt?[S.mt]:[]);
+  const list=sessionsOf(c).filter(x=>x.day===S.day&&!x.off&&sel_.includes(x.trainer)).sort((a,b)=>a.slot-b.slot);
+  const nav=h('div',{class:'row dnav'},
+    h('button',{class:'btn ghost sm',type:'button','aria-label':'Jour précédent',disabled:S.day<=0,onclick:()=>{S.day--;S.open=null;render();}},'‹'),
+    h('b',{class:'grow dlab'},dateLabel(ds[S.day])),
+    h('button',{class:'btn ghost sm',type:'button','aria-label':'Jour suivant',disabled:S.day>=ds.length-1,onclick:()=>{S.day++;S.open=null;render();}},'›'),
+    h('button',{class:'btn sm',type:'button',onclick:()=>{S.day=todayDay(c);S.open=null;render();}},'Aujourd’hui'));
+  const who=picker?sel('Formateur',[...(mine.length?[['__me','Moi ('+mine.join(', ')+')']]:[]),['','— choisir —'],...all.map(t=>[t,t])],S.mt,v=>{S.mt=v;S.open=null;render();}):null;
+  const body=!sel_.length?h('div',{class:'note'},mine.length?'Choisissez un formateur.':'Votre nom ('+(myName||user.email)+') ne correspond à aucun formateur du plan. Choisissez un formateur dans la liste pour voir son programme.')
+    :!list.length?h('div',{class:'note'},'Aucune séance ce jour pour '+sel_.join(', ')+'. Utilisez ‹ › pour changer de jour.')
+    :h('div',null,list.map(x=>{
+      const a=cache.att[x.key],rows=(a&&a.rows)||[],n=roster(x.group).length,done=rows.filter(r=>r.p===0||r.p===1).length;
+      const open=S.open===x.key;
+      const st=!n?h('span',{class:'pill warn'},'Liste vide'):done===0?h('span',{class:'pill'},'À pointer'):done<n?h('span',{class:'pill warn'},done+' / '+n+' pointés'):h('span',{class:'pill ok'},'Terminé · '+n+' / '+n);
+      return h('section',{class:'panel mcard'},
+        h('div',{class:'row'},h('span',{class:'pill lime'},SLOTS[x.slot]),h('span',{class:'code'},x.code),h('span',{class:'ttl grow'},x.title),st),
+        h('div',{class:'row mute',style:'margin:6px 0 10px'},h('span',null,'Groupe ',h('b',null,x.group)),h('span',null,'Salle : ',h('b',null,ROOMS[x.group])),x.kind==='prop'?h('span',{class:'pill warn'},'à valider'):null),
+        h('button',{class:'btn'+(open?' ghost':''),type:'button',onclick:()=>{S.open=open?null:x.key;render();}},open?'Fermer la feuille':'Pointer la présence'),
+        open?attBlock(x):null);}));
+  return h('div',null,head('Mon programme du jour',mine.length?'Vos séances, créneau par créneau. Ouvrez une séance pour pointer les participants.':'Séances du jour par formateur.'),
+    nav,who?h('div',{class:'bar'},who):null,body);}
+
 function vNtt(){
   const li=t=>h('li',null,t);
   return h('div',null,head('NTT · Novarea Textiles Togo','Le programme de formation de l\u2019usine du Togo rejoindra la plateforme.'),
@@ -801,7 +853,7 @@ function vNtt(){
       h('ul',null,li('Planning et calendrier des formations'),li('Listes de participants et présence'),li('Supports, quiz et évaluations'),li('Rapports par cycle')),
       h('button',{class:'btn',onclick:()=>go('accueil')},'Retour à l\u2019accueil')));}
 
-const VIEWS={ntt:vNtt,equipe:()=>vEquipe(),accueil:vAccueil,planning:vPlanning,calendrier:vCal,presence:vPresence,participants:vPeople,profil:vProfil,supports:vSupports,evaluations:vEval,rapports:vReports,whatsapp:vWa};
+const VIEWS={mon:vMon,ntt:vNtt,equipe:()=>vEquipe(),accueil:vAccueil,planning:vPlanning,calendrier:vCal,presence:vPresence,participants:vPeople,profil:vProfil,supports:vSupports,evaluations:vEval,rapports:vReports,whatsapp:vWa};
 window.addEventListener('hashchange',route);
 boot();
 })();
