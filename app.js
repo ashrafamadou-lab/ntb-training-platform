@@ -28,12 +28,91 @@ const Q4={code:'LES_4_QUESTIONS',title:'Les 4 questions de la semaine qualité',
 {q:"Qui est l'auditeur QMS ?",a:'Alex'},
 {q:"Pour mon opération critique : donne 3 raisons pour lesquelles elle est critique.",a:'3 raisons, propres au poste de la personne'}]};
 
+/* ---------- langue et thème ---------- */
+let LANG='fr';try{LANG=localStorage.getItem('ntb_lang')==='en'?'en':'fr';}catch(e){}
+document.documentElement.lang=LANG;
+const JOURS_EN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MOIS_EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const EN={
+"Accueil":"Home","Planning":"Schedule","Présence":"Attendance","Supports et quiz":"Materials and quizzes","Évaluations":"Assessments","Signalétique":"Signage","Images WhatsApp":"WhatsApp images","Équipe":"Team","Quitter":"Sign out",
+"Navigation":"Navigation","Cycle":"Cycle","Novembre 2026":"November 2026","Décembre 2026":"December 2026","Année 2027":"Year 2027",
+"RH":"HR","Formateur":"Trainer","Head de département":"Department head","Lecture seule":"Read only",
+"Adresse e-mail":"E-mail address","Mot de passe (8 caractères minimum)":"Password (8 characters minimum)","Se connecter":"Sign in","Créer mon accès":"Create my access","Première connexion ? Créer mon accès":"First time? Create my access","J’ai déjà un accès":"I already have access",
+"Plateforme de formation · Novarea Textiles Bénin":"Training platform · Novarea Textiles Bénin","E-mail ou mot de passe incorrect.":"Incorrect e-mail or password.",
+"Compte créé. Confirmez votre adresse via l’e-mail reçu, puis connectez-vous.":"Account created. Confirm your address using the e-mail you received, then sign in.",
+"Accès en attente":"Access pending","Se déconnecter":"Sign out",
+"Données partagées en ligne":"Shared data online","Connexion…":"Connecting…","Novarea Textiles Bénin · Ressources Humaines":"Novarea Textiles Bénin · Human Resources",
+"Programme de formation":"Training programme","séances planifiées":"planned sessions","séances sourcées sur un document réel":"sessions backed by a real document","séances proposées par les RH, à valider":"sessions proposed by HR, to be validated","conflits de formateur":"trainer conflicts","séances sans formateur confirmé":"sessions without a confirmed trainer","feuilles de présence saisies":"attendance sheets entered","taux de présence saisi":"attendance rate recorded","évaluations en cours":"assessments in progress",
+"Date":"Date","Ouvrir le planning":"Open the schedule","Image WhatsApp du jour":"Today's WhatsApp image",
+"Novembre : plan validé (fichier des 420 séances). Décembre : calendrier du plan détaillé du 8 décembre. 2027 : plan v0.1 du 16 décembre 2026 (5 030 séances, 4 janv.–31 déc., projet soumis à validation) ; les formateurs ne figurent pas dans ce calendrier pour la production, la qualité et les RH (« À confirmer »), à renseigner avec le bouton Modifier du Planning. Les présences, quiz, évaluations et plaques sont enregistrés dans la base partagée de la plateforme.":
+"November: validated plan (file of 420 sessions). December: calendar from the detailed plan of 8 December. 2027: plan v0.1 of 16 December 2026 (5,030 sessions, 4 Jan–31 Dec, draft submitted for validation); trainers are not listed in this calendar for production, quality and HR (“To be confirmed”), to be filled in with the Edit button in the Schedule. Attendance, quizzes, assessments and door signs are saved in the platform's shared database.",
+"À confirmer":"To be confirmed","Équipe formation":"Training team",
+"Groupe":"Group","Salle":"Room","Créneau":"Slot","Modifier":"Edit","Module":"Module","Formateur : ":"Trainer: ",
+"12h00 – 13h30":"12:00 – 13:30","13h45 – 15h15":"13:45 – 15:15",
+"Par jour":"By day","Par groupe":"By group","Par formateur":"By trainer","Importer un planning":"Import a schedule","Exporter en CSV":"Export to CSV",
+"Un formateur ne peut pas être dans deux salles au même créneau : les conflits sont encadrés en rouge.":"A trainer cannot be in two rooms at the same time: conflicts are outlined in red.",
+"à valider":"to validate","modifié":"edited","Contenu proposé par les RH, en attente de validation":"Content proposed by HR, awaiting validation",
+"Séance annulée":"Session cancelled","Enregistrer":"Save","Rétablir l'original":"Restore the original","Fermer":"Close","Annuler":"Cancel","Retirer":"Remove",
+"Séance mise à jour.":"Session updated.","Séance rétablie.":"Session restored.","Cycle importé.":"Schedule imported.","Choisissez d'abord le fichier.":"Choose the file first.",
+"Choisissez le fichier JSON des séances (même format que « Novembre_Seances_Novembre_2026.json »).":"Choose the sessions JSON file.",
+"Choisissez le fichier JSON des séances (même format que « Novarea_Seances_Novembre_2026.json »).":"Choose the sessions JSON file (same format as “Novarea_Seances_Novembre_2026.json”).",
+"Nom du cycle":"Cycle name","Premier jour":"First day","Jours non travaillés (AAAA-MM-JJ, séparés par des virgules)":"Non-working days (YYYY-MM-DD, comma-separated)","Fichier des séances":"Sessions file","Importer":"Import",
+"Fichier illisible : il doit être une liste de séances avec day, slot, group, code, trainer.":"Unreadable file: it must be a list of sessions with day, slot, group, code, trainer.",
+"Téléchargement indisponible ici.":"Download not available here.","Image enregistrée.":"Image saved.","Fichier enregistré.":"File saved.","Téléchargement impossible.":"Download failed.","Copié.":"Copied.","Copie refusée par le navigateur.":"Copy refused by the browser.",
+"Enregistrement refusé ou impossible.":"Save refused or impossible.","Suppression impossible.":"Deletion impossible.","Chargement impossible.":"Loading failed.",
+"Présence et quiz oral":"Attendance and oral quiz","Pointez chaque participant et notez le quiz de 5 questions (réussite à 4/5). La feuille signée papier FORM-RH-01 reste la preuve ; ici, on garde le suivi.":"Mark each participant and score the 5-question quiz (pass mark 4/5). The signed paper sheet FORM-RH-01 remains the proof; here we keep the tracking.",
+"Aucune séance pour ce groupe à ce créneau.":"No session for this group in this slot.","Pointer tous les non pointés présents":"Mark all unmarked as present",
+"N°":"No.","Nom et prénoms":"Full name","Quiz /5":"Quiz /5","Présent":"Present","Absent":"Absent","Un nom par ligne":"One name per line","Enregistrer la liste":"Save the list","Source : le Daily Manpower Report. Aucun nom n'est préchargé.":"Source: the Daily Manpower Report. No name is preloaded.",
+"Supports et quiz ":"Materials and quizzes","Catalogue des modules du cycle. Chaque module peut avoir son quiz oral de 5 questions, que le formateur lance depuis son téléphone.":"Catalogue of the cycle's modules. Each module can have its 5-question oral quiz, which the trainer launches from their phone.",
+"Recherche":"Search","code ou titre":"code or title","Thème":"Theme","Tous":"All","Filtrer":"Filter","Lancer « Les 4 questions »":"Start “The 4 questions”","Créer le quiz":"Create the quiz","Lancer":"Start","Aucun module ne correspond.":"No matching module.",
+"Production":"Production","Qualité":"Quality","Infirmerie":"Clinic","Anglais":"English","Français":"French","Évaluation":"Assessment",
+"Juste":"Correct","À revoir":"To review","Recommencer":"Restart","Voir la réponse attendue":"Show the expected answer","(réponse non renseignée)":"(answer not filled in)",
+"Réponse attendue":"Expected answer","Ajouter une question":"Add a question","Ce quiz de référence n'est pas modifiable.":"This reference quiz cannot be edited.","Quiz enregistré.":"Quiz saved.","Écrivez les questions d'après le support de séance : aucune question n'est inventée par la plateforme.":"Write the questions from the session material: the platform invents no question.",
+"Évaluations orales":"Oral assessments","Dix énoncés VRAI ou FAUX, 7 sur 10 pour réussir. Pour le métier, 7/10 avec un geste « à revoir » ne vaut pas validation.":"Ten TRUE or FALSE statements, 7 out of 10 to pass. For the trade, 7/10 with a gesture “to review” is not a pass.",
+"Ce cycle ne contient pas de séance d'évaluation.":"This cycle contains no assessment session.","Journée":"Day","Examinateurs : ":"Examiners: ","aucune séance d'évaluation pour ce groupe ce jour-là":"no assessment session for this group that day",
+"Copier la liste de rattrapage":"Copy the make-up list","Nom":"Name","Résultat":"Result","Acquis":"Mastered","Validé":"Passed","À rattraper":"To retake","Compréhension":"Comprehension","Métier":"Trade","Entretien":"Interview","Geste au poste":"Gesture at the workstation","Tronc commun":"Common core",
+"Signalétique ":"Signage","Plaques de porte A3 paysage, bleu marine, anglais en grand et français en italique. Modifiez le texte, l'image se met à jour.":"A3 landscape door signs, navy blue, English in large type and French in italics. Edit the text and the image updates.",
+"Le logo est celui du dossier Training Materials. À compléter sur site : numéro de salle, pictogrammes de sécurité, traits de coupe et fond perdu pour l'impression à la taille réelle.":"The logo comes from the Training Materials folder. To complete on site: room number, safety pictograms, crop marks and bleed for full-size printing.",
+"Ajouter une plaque":"Add a sign","Anglais (grand)":"English (large)","Français (italique)":"French (italic)","Catégorie":"Category","Bandeau « accès réservé »":"“Restricted access” banner","Télécharger l'image":"Download the image","accès réservé":"restricted access","Plaque enregistrée.":"Sign saved.","Plaque retirée.":"Sign removed.","Aperçu de la plaque":"Sign preview",
+"Magasin":"Warehouse","Technique":"Technical","Personnel":"Staff",
+"Sur la ligne":"On the line","Magasins RMWH / FGWH":"RMWH / FGWH warehouses",
+"Une image par jour, au format téléphone, à partager dans les groupes. Les titres sont en français ; les titres anglais seront ajoutés avec le catalogue traduit.":"One image per day, in phone format, to share in the groups. Titles are in French; English titles will be added with the translated catalogue.",
+"Jour précédent":"Previous day","Jour suivant":"Next day","Copier le texte WhatsApp":"Copy the WhatsApp text","Aperçu de l'image WhatsApp":"WhatsApp image preview",
+"Équipe et accès":"Team and access","Invitez une personne par e-mail et choisissez son rôle. Elle crée son mot de passe à la première connexion.":"Invite a person by e-mail and choose their role. They create their password at first sign-in.",
+"Chargement…":"Loading…","e-mail":"e-mail","Nom (facultatif)":"Name (optional)","Inviter":"Invite","Accès actifs":"Active access","Invitations en attente":"Pending invitations","E-mail":"E-mail","Rôle":"Role",
+"Invitation impossible.":"Invitation failed.","Invitation enregistrée.":"Invitation saved.","Changement impossible.":"Change failed.","Rôle modifié.":"Role updated.",
+"Votre rôle":"Your role","Mode clair":"Light mode","Mode sombre":"Dark mode","Langue":"Language"
+};
+const RX=[
+[/^Cycle (.+) : (\d+) jours, (\d+) séances, 10 groupes, de 12h00 à 15h30\.$/,'Cycle $1: $2 days, $3 sessions, 10 groups, from 12:00 to 15:30.'],
+[/^(\d+) séances en conflit de formateur\. Modifiez l'une des deux\.$/,'$1 sessions with a trainer conflict. Edit one of the two.'],
+[/^(\d+) présents$/,'$1 present'],[/^(\d+) absents$/,'$1 absent'],[/^(\d+) non pointés$/,'$1 not marked'],[/^(\d+) ≥ 4\/5 au quiz$/,'$1 ≥ 4/5 on the quiz'],
+[/^La liste du groupe (.+) est vide\. Collez les noms ci-dessous \(un par ligne\) pour pouvoir pointer\.$/,'The list for group $1 is empty. Paste the names below (one per line) to mark attendance.'],
+[/^La liste du groupe (.+) est vide\. Ajoutez-la dans la page Présence\.$/,'The list for group $1 is empty. Add it on the Attendance page.'],
+[/^Liste du groupe (.+)$/,'List of group $1'],[/^Liste enregistrée \((\d+) noms\)\.$/,'List saved ($1 names).'],
+[/^Note du quiz pour (.+)$/,'Quiz score for $1'],[/^Modifier le quiz \((\d+)\)$/,'Edit the quiz ($1)'],
+[/^(.*) · question (\d+) sur (\d+)$/,'$1 · question $2 of $3'],[/^Réussi \(seuil (\d+)\/(\d+)\)$/,'Passed (threshold $1/$2)'],[/^À reprendre \(seuil (\d+)\/(\d+)\)$/,'To retake (threshold $1/$2)'],
+[/^(.*) · (\d+) séances · (\d+) groupes$/,'$1 · $2 sessions · $3 groups'],[/^Question (\d+)$/,'Question $1'],
+[/^(\d+) validés$/,'$1 passed'],[/^(\d+) à rattraper$/,'$1 to retake'],[/^(\d+) à saisir$/,'$1 to enter'],
+[/^(\d+) séances lues\.$/,'$1 sessions read.'],[/^Téléchargement impossible : (.+)$/,'Download failed: $1'],
+[/^Votre rôle \((.+)\) ne permet pas cette modification\.$/,'Your role ($1) does not allow this change.'],
+[/^Le compte (.+) n’a pas encore de rôle\. Demandez au service RH de vous inviter, puis reconnectez-vous\.$/,'The account $1 has no role yet. Ask the HR department to invite you, then sign in again.'],
+[/^Retirer l’accès de (.+) \?$/,'Remove access for $1?']
+];
+function T(s){if(LANG!=='en'||typeof s!=='string')return s;if(Object.prototype.hasOwnProperty.call(EN,s))return EN[s];for(const [r,t] of RX)if(r.test(s))return s.replace(r,t);return s;}
+function applyTheme(){let t=null;try{t=localStorage.getItem('ntb_theme');}catch(e){}if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme');}
+function effTheme(){return document.documentElement.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');}
+function prefsBar(){
+  const tb=h('button',{class:'pbtn',type:'button',title:effTheme()==='dark'?'Mode clair':'Mode sombre','aria-label':effTheme()==='dark'?'Mode clair':'Mode sombre',onclick:()=>{const n=effTheme()==='dark'?'light':'dark';try{localStorage.setItem('ntb_theme',n);}catch(e){}applyTheme();const d=n==='dark';tb.textContent=d?'☀':'☾';const l=T(d?'Mode clair':'Mode sombre');tb.title=l;tb.setAttribute('aria-label',l);}},effTheme()==='dark'?'☀':'☾');
+  const lb=c=>h('button',{class:'pbtn'+(LANG===c.toLowerCase()?' on':''),type:'button',lang:c.toLowerCase(),onclick:()=>{if(LANG===c.toLowerCase())return;try{localStorage.setItem('ntb_lang',c.toLowerCase());}catch(e){}location.reload();}},c);
+  return h('div',{class:'prefs'},h('div',{class:'lang',role:'group','aria-label':'Langue'},lb('FR'),lb('EN')),tb);}
+
 /* ---------- utilitaires ---------- */
 const $=(s,r)=>(r||document).querySelector(s);
 function h(tag,attrs,...kids){const e=document.createElement(tag);
   for(const k in (attrs||{})){const v=attrs[k];if(v==null||v===false)continue;
-    if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='value')e.value=v;else if(k==='checked')e.checked=!!v;else e.setAttribute(k,v===true?'':v);}
-  for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)));}
+    if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='value')e.value=v;else if(k==='placeholder'||k==='title'||k==='aria-label'||k==='alt')e.setAttribute(k,T(v));else if(k==='checked')e.checked=!!v;else e.setAttribute(k,v===true?'':v);}
+  for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(T(String(c))));}
   return e;}
 const san=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'');
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
@@ -79,7 +158,7 @@ function subscribe(){
 }
 const dl={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:'text/plain;charset=utf-8'});
   const u=URL.createObjectURL(b);const a=h('a',{href:u,download:filename});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);}};
-function setStatus(m){const e=$('#status');if(!e)return;e.textContent=online?'Données partagées en ligne':'Connexion…';}
+function setStatus(m){const e=$('#status');if(!e)return;e.textContent=T(online?'Données partagées en ligne':'Connexion…');}
 /* ---------- connexion ---------- */
 function authScreen(msg){
   document.body.className='authpage';
@@ -93,18 +172,18 @@ function authScreen(msg){
   const form=h('form',{class:'authcard',onsubmit:async e=>{e.preventDefault();err.textContent='';btn.disabled=true;
     const f=mode==='in'?await sb.auth.signInWithPassword({email:em.value.trim(),password:pw.value}):await sb.auth.signUp({email:em.value.trim(),password:pw.value});
     btn.disabled=false;
-    if(f.error){err.textContent=f.error.message==='Invalid login credentials'?'E-mail ou mot de passe incorrect.':f.error.message;return;}
-    if(mode==='up'&&!f.data.session){err.className='autherr okmsg';err.textContent='Compte créé. Confirmez votre adresse via l’e-mail reçu, puis connectez-vous.';return;}
+    if(f.error){err.textContent=f.error.message==='Invalid login credentials'?T('E-mail ou mot de passe incorrect.'):f.error.message;return;}
+    if(mode==='up'&&!f.data.session){err.className='autherr okmsg';err.textContent=T('Compte créé. Confirmez votre adresse via l’e-mail reçu, puis connectez-vous.');return;}
     start();}},
     h('img',{class:'authlogo',alt:'Novarea',src:LOGOW}),h('h1',null,'Formation NTB'),h('p',null,'Plateforme de formation · Novarea Textiles Bénin'),em,pw,err,btn,sw);
-  sw.onclick=()=>{mode=mode==='in'?'up':'in';btn.textContent=mode==='in'?'Se connecter':'Créer mon accès';sw.textContent=mode==='in'?'Première connexion ? Créer mon accès':'J’ai déjà un accès';pw.autocomplete=mode==='in'?'current-password':'new-password';};
-  app.append(h('div',{class:'authwrap'},form));
+  sw.onclick=()=>{mode=mode==='in'?'up':'in';btn.textContent=T(mode==='in'?'Se connecter':'Créer mon accès');sw.textContent=T(mode==='in'?'Première connexion ? Créer mon accès':'J’ai déjà un accès');pw.autocomplete=mode==='in'?'current-password':'new-password';};
+  app.append(h('div',{class:'authprefs'},prefsBar()),h('div',{class:'authwrap'},form));
 }
 function pendingScreen(email){
   document.body.className='authpage';const app=$('#app');app.replaceChildren(h('div',{class:'authwrap'},h('div',{class:'authcard'},
     h('img',{class:'authlogo',alt:'Novarea',src:LOGOW}),h('h1',null,'Accès en attente'),
     h('p',null,'Le compte '+email+' n’a pas encore de rôle. Demandez au service RH de vous inviter, puis reconnectez-vous.'),
-    h('button',{class:'btn',onclick:async()=>{await sb.auth.signOut();authScreen();}},'Se déconnecter'))));
+    h('button',{class:'btn',onclick:async()=>{await sb.auth.signOut();authScreen();}},'Se déconnecter'))),h('div',{class:'authprefs'},prefsBar()));
 }
 window.LOGO='logo.png';let LOGOW='logo.png';
 function whiteLogo(){return new Promise(res=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);LOGOW=c.toDataURL();res();};i.onerror=res;i.src='logo.png';});}
@@ -117,7 +196,7 @@ async function start(){
   await loadPlans();buildShell();route();await loadDocs();subscribe();
 }
 async function boot(){
-  await whiteLogo();
+  applyTheme();await whiteLogo();
   const m=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm');
   sb=m.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
   const s=await sb.auth.getSession();
@@ -148,7 +227,7 @@ function daysOf(cyc){
   let d=parseISO(cyc.start);
   while(out.length<=max){const wd=d.getDay();if(wd!==0&&wd!==6&&!ex.has(iso(d)))out.push(iso(d));d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);}
   return memoDays[k]=out;}
-function dateLabel(s,short){const d=parseISO(s);return (short?JOURS[d.getDay()].slice(0,3)+' ':JOURS[d.getDay()]+' ')+d.getDate()+' '+MOIS[d.getMonth()]+(short?'':' '+d.getFullYear());}
+function dateLabel(s,short){const d=parseISO(s);const J=LANG==='en'?JOURS_EN:JOURS,M=LANG==='en'?MOIS_EN:MOIS;return (short?J[d.getDay()].slice(0,3)+' ':J[d.getDay()]+' ')+d.getDate()+' '+(short&&LANG==='en'?M[d.getMonth()].slice(0,3):M[d.getMonth()])+(short?'':' '+d.getFullYear());}
 function sessionsOf(cyc){
   return cyc.sessions.map(r=>{
     const [day,slot,group,code,trainer,kind]=r;
@@ -183,14 +262,14 @@ function buildShell(){
   const items=NAV.concat(role==='rh'?[['equipe','Équipe','M16 11a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0']]:[]);
   const nav=h('header',{class:'gnav'},
     h('a',{class:'brand',href:'#accueil','aria-label':'Accueil'},h('img',{src:LOGOW,alt:'Novarea'}),h('span',null,'Formation NTB')),
-    h('nav',{class:'side','aria-label':'Navigation'},...items.map(([v,l,p])=>h('a',{href:'#'+v,'data-v':v},ic(p),h('span',null,l)))),
-    h('div',{class:'gright'},h('select',{id:'cycsel','aria-label':'Cycle',onchange:e=>{S.cyc=e.target.value;S.day=null;render();}}),
+    h('nav',{class:'side','aria-label':'Navigation'},...items.map(([v,l,p])=>h('a',{href:'#'+v,'data-v':v,title:l},ic(p),h('span',null,l)))),
+    h('div',{class:'gright'},prefsBar(),h('select',{id:'cycsel','aria-label':'Cycle',onchange:e=>{S.cyc=e.target.value;S.day=null;render();}}),
       h('span',{class:'who',title:user.email},ROLES[role]),
       h('button',{class:'gout',onclick:async()=>{await sb.auth.signOut();location.reload();}},'Quitter')));
   app.append(nav,h('main',{id:'main'}),h('footer',{class:'foot'},h('span',{id:'status'},''),h('span',null,'Novarea Textiles Bénin · Ressources Humaines')));
   setStatus();
 }
-function route(){const v=(location.hash||'#accueil').slice(1);S.view=VIEWS[v]?v:'accueil';render();}
+function route(){const v=(location.hash||'#accueil').slice(1);S.view=VIEWS[v]?v:'accueil';const m=$('main');if(m){m.classList.add('enter');clearTimeout(route.t);route.t=setTimeout(()=>m.classList.remove('enter'),900);}render();window.scrollTo({top:0});}
 
 /* ---------- composants ---------- */
 function head(t,s){return h('section',{class:'hero'},h('h1',null,t),h('p',{class:'sub'},s));}
@@ -216,7 +295,7 @@ function vAccueil(c){
   let pres=0,tot=0;att.forEach(([,a])=>(a.rows||[]).forEach(r=>{tot++;if(r.p)pres++;}));
   const ev=Object.entries(cache.ev).filter(([k])=>k.startsWith(c.id+'_'));
   const day=list.filter(s=>s.day===S.day);const conf=conflicts(list);
-  return h('div',null,head('Programme de formation','Cycle '+c.name+' : '+ds.length+' jours, '+list.length+' séances, 10 groupes, de 12h00 à 15h30.'),
+  return h('div',null,head('Programme de formation','Cycle '+T(c.name)+' : '+ds.length+' jours, '+list.length+' séances, 10 groupes, de 12h00 à 15h30.'),
     h('div',{class:'tiles'},
       tile(list.length,'séances planifiées'),tile(src,'séances sourcées sur un document réel'),tile(list.length-src,'séances proposées par les RH, à valider'),
       tile(conf.size?conf.size:0,'conflits de formateur'),tile(list.filter(s=>s.trainer==='À confirmer').length,'séances sans formateur confirmé'),tile(att.length,'feuilles de présence saisies'),tile(tot?Math.round(100*pres/tot)+' %':'—','taux de présence saisi'),tile(ev.length,'évaluations en cours')),
@@ -275,7 +354,7 @@ function importDlg(c){
     h('label',null,'Premier jour',h('input',{type:'date',value:start,onchange:e=>start=e.target.value})),
     h('label',null,'Jours non travaillés (AAAA-MM-JJ, séparés par des virgules)',h('input',{type:'text',value:ex,oninput:e=>ex=e.target.value})),
     h('label',null,'Fichier des séances',h('input',{type:'file',accept:'.json,application/json',onchange:async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());
-      if(!Array.isArray(j)||!j.length||j[0].day==null||!j[0].group||!j[0].code)throw 0;data=j;msg.textContent=j.length+' séances lues.';}catch(err){data=null;msg.textContent='Fichier illisible : il doit être une liste de séances avec day, slot, group, code, trainer.';}}})),msg,
+      if(!Array.isArray(j)||!j.length||j[0].day==null||!j[0].group||!j[0].code)throw 0;data=j;msg.textContent=T(j.length+' séances lues.');}catch(err){data=null;msg.textContent=T('Fichier illisible : il doit être une liste de séances avec day, slot, group, code, trainer.');}}})),msg,
     h('div',{class:'row'},h('button',{class:'btn',onclick:()=>{if(!data){toast('Choisissez d\'abord le fichier.');return;}
       const catalog={};data.forEach(s=>{catalog[s.code]=[s.track||'',s.title||''];});
       const id=san(name).toLowerCase()||'cycle';
@@ -481,7 +560,7 @@ function vEquipe(){
       h('h2',null,'Accès actifs'),
       h('div',{class:'tw'},h('table',null,h('thead',null,h('tr',null,['E-mail','Nom','Rôle',''].map(x=>h('th',null,x)))),h('tbody',null,(p.data||[]).map(u=>h('tr',null,h('td',null,u.email),h('td',null,u.full_name||''),
         h('td',null,h('select',{onchange:async e=>{const r=await sb.from('ntb_profiles').update({role:e.target.value}).eq('id',u.id);if(r.error)toast('Changement impossible.');else{await sb.from('ntb_invites').update({role:e.target.value}).eq('email',u.email);toast('Rôle modifié.');}}},Object.entries(ROLES).map(([k,v])=>h('option',{value:k,selected:k===u.role},v)))),
-        h('td',null,u.id===user.id?'':h('button',{class:'btn ghost sm',onclick:async()=>{if(!confirm('Retirer l’accès de '+u.email+' ?'))return;await sb.from('ntb_profiles').delete().eq('id',u.id);await sb.from('ntb_invites').delete().eq('email',u.email);draw();}},'Retirer'))))))),
+        h('td',null,u.id===user.id?'':h('button',{class:'btn ghost sm',onclick:async()=>{if(!confirm(T('Retirer l’accès de '+u.email+' ?')))return;await sb.from('ntb_profiles').delete().eq('id',u.id);await sb.from('ntb_invites').delete().eq('email',u.email);draw();}},'Retirer'))))))),
       h('h2',null,'Invitations en attente'),
       h('div',{class:'tw'},h('table',null,h('tbody',null,(i.data||[]).filter(x=>!act.has(x.email.toLowerCase())).map(x=>h('tr',null,h('td',null,x.email),h('td',null,ROLES[x.role]),h('td',null,h('button',{class:'btn ghost sm',onclick:async()=>{await sb.from('ntb_invites').delete().eq('email',x.email);draw();}},'Annuler'))))))));
   };
