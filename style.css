@@ -684,3 +684,15 @@ section.hero .sub{color:#fff!important;opacity:1!important;font-size:clamp(15px,
 .dch p{color:var(--mute)!important;line-height:1.45}
 .tile.dk span{color:rgba(255,255,255,.88)!important}
 label,.mute{color:var(--mute)}
+
+/* NTT bientôt + installation */
+.snav a .soon{margin-left:auto;font-style:normal;font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:#edf3e7;color:#046730;white-space:nowrap}
+body.nc .snav a .soon{display:none}
+.soonp{max-width:640px;padding:28px 30px}
+.soonp h2{margin:14px 0 8px}
+.soonp p{color:var(--mute);margin:0 0 14px}
+.soonp ul{margin:0 0 20px;padding-left:20px;line-height:1.8}
+.soonb{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:5px 12px;border-radius:999px;background:#96bd08;color:#1d2a05}
+.pbtn.inst[hidden]{display:none}
+[data-theme="dark"] .snav a .soon{background:rgba(150,189,8,.18);color:#c9e05a}
+@media (display-mode:standalone){.foot .flink{display:none}}
