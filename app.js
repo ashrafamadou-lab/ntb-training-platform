@@ -13,7 +13,6 @@ const NAV=[['accueil','Accueil','M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0
 ['presence','Présence','M9 12l2 2 4-4M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z'],
 ['supports','Supports et quiz','M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM8 20a3 3 0 0 1-3-3'],
 ['evaluations','Évaluations','M4 20V10M10 20V4M16 20v-7M22 20H2'],
-['signaletique','Signalétique','M4 5h16v10H4zM12 15v6M8 21h8'],
 ['whatsapp','Images WhatsApp','M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z']];
 const SEED_SIGNS=[
 ['RM Warehouse','Magasin matières premières','Magasin',1],['Fabric Store','Magasin tissus','Magasin',1],['Finished Goods Warehouse','Magasin produits finis','Magasin',1],['CTPAT Warehouse','Magasin CT-PAT','Magasin',1],
@@ -596,7 +595,7 @@ function vEquipe(){
   };
   draw();return box;}
 
-const VIEWS={equipe:()=>vEquipe(),accueil:vAccueil,planning:vPlanning,presence:vPresence,supports:vSupports,evaluations:vEval,signaletique:vSign,whatsapp:vWa};
+const VIEWS={equipe:()=>vEquipe(),accueil:vAccueil,planning:vPlanning,presence:vPresence,supports:vSupports,evaluations:vEval,whatsapp:vWa};
 window.addEventListener('hashchange',route);
 boot();
 })();
