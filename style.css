@@ -707,3 +707,50 @@ body.nc .snav a .soon{display:none}
 .ot .prefs,.ot .lang{flex-direction:row!important}
 .ot .prefs{flex-wrap:wrap}
 @media (max-width:640px){.ot .prefs{gap:4px;padding:2px}.ot .lang.site .pbtn,.ot .lang .pbtn{padding:6px 9px;min-width:34px}}
+
+/* ===== MOBILE : en-tête compact, barre basse défilante, sans chevauchement ===== */
+.snav a .sh{display:none}
+@media (max-width:900px){
+  .ot{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 12px!important;min-height:0!important}
+  .ot::before{content:"";flex-basis:100%;height:0;order:9}
+  .ot .lg{order:1}.ot .sp{order:2;flex:1 1 0;min-width:0}.ot .bell{order:3}.ot .usr{order:4}
+  .ot .prefs{order:10;margin-left:0}.ot .gout{order:11;margin-left:auto;padding:6px 12px}
+  .ot select{order:12;flex:1 1 100%;max-width:none;min-width:0}
+  .role-formateur .ot select{display:none}
+  .ot .usr div{display:none}
+  .col{padding-bottom:110px}
+  .snav{left:10px!important;right:10px!important;justify-content:flex-start!important;overflow-x:auto!important;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:2px!important;padding:6px!important}
+  .snav::-webkit-scrollbar{display:none}
+  .snav a{flex:0 0 auto!important;min-width:68px!important;padding:7px 8px!important;max-width:none}
+  .snav a .lb{display:none!important}
+  .snav a .sh{display:block!important;font-size:10.5px;line-height:1.1;white-space:nowrap;text-align:center}
+  body.nc .snav a span{display:block}
+  .hero h1{font-size:clamp(24px,7vw,32px)!important;line-height:1.1;word-break:break-word}
+  main{min-width:0}.tw{max-width:100%;overflow-x:auto}
+  .bar{flex-wrap:wrap;gap:10px}.bar label,.bar select,.bar input{max-width:100%}
+  .dnav{flex-wrap:wrap}.dnav .dlab{flex:1 1 100%;order:-1;text-align:left}
+  .mcard .row{flex-wrap:wrap;gap:6px 8px}
+  .mcard .ttl{flex:1 1 100%;order:3}
+  .mcard .pa{display:flex;gap:6px}
+  .mcard .pa button{min-width:72px}
+  .who td,.who th{padding:8px 6px}
+}
+@media (max-width:640px){
+  .mcard .who thead{display:none}
+  .mcard .who,.mcard .who tbody,.mcard .who tr,.mcard .who td{display:block;width:100%}
+  .mcard .who tr{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px 8px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .mcard .who td{padding:0!important;border:0!important}
+  .mcard .who td:nth-child(3),.mcard .who td:nth-child(4){grid-column:2}
+  .mcard .who .pa{display:flex;gap:8px}.mcard .who .pa button{flex:1;min-height:46px}
+  .mcard .who select{width:100%;min-height:44px}
+  .mcard .who td:nth-child(4):not(:has(select)){display:none}
+}
+@media (max-width:640px){.mcard .who td{width:auto!important;min-width:0}.mcard .who .pa{width:100%}.mcard .who td:nth-child(3){min-width:0}}
+@media (max-width:640px){
+  .seg{display:flex!important;width:100%;max-width:100%}
+  .seg button{flex:1 1 0;min-width:0;padding:9px 4px!important;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+/* connexion : titre lisible en mode sombre */
+:root[data-theme="dark"] .authcard h1,:root[data-theme="dark"] .authcard h2{color:#f1f5f2!important}
+@media (max-width:640px){.bar .seg{flex:1 1 100%}.seg button{text-overflow:clip}}
+@media (max-width:640px){.tw td .btn.ghost.sm{display:none}.tw td .slot .pill{display:inline-block;margin-top:2px}}
