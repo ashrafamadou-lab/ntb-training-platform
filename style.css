@@ -325,3 +325,4 @@ main.enter .tiles .tile:nth-child(8),main.enter .grid2 .card:nth-child(8){animat
 body.authpage .app{display:block;min-height:100vh}
 .authprefs .prefs,.authprefs .lang{flex-direction:row}
 .authcard .btn.big{background:#046730;color:#fff}
+.authcard h1{font-size:28px;line-height:1.15}

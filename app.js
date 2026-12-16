@@ -1,4 +1,4 @@
-/* Plateforme formation NTB — Novarea Textiles Bénin */
+/* Novarea Training Platform — Novarea Textiles Bénin */
 (function(){
 'use strict';
 const GROUPS=['Store','Cutting','B1','B2','B3','B4','B5','B6','B7','Expatriés'];
@@ -175,7 +175,7 @@ function authScreen(msg){
     if(f.error){err.textContent=f.error.message==='Invalid login credentials'?T('E-mail ou mot de passe incorrect.'):f.error.message;return;}
     if(mode==='up'&&!f.data.session){err.className='autherr okmsg';err.textContent=T('Compte créé. Confirmez votre adresse via l’e-mail reçu, puis connectez-vous.');return;}
     start();}},
-    h('img',{class:'authlogo',alt:'Novarea',src:LOGOW}),h('h1',null,'Formation NTB'),h('p',null,'Plateforme de formation · Novarea Textiles Bénin'),em,pw,err,btn,sw);
+    h('img',{class:'authlogo',alt:'Novarea',src:LOGOW}),h('h1',null,'Novarea Training Platform'),h('p',null,'Novarea Textiles Bénin'),em,pw,err,btn,sw);
   sw.onclick=()=>{mode=mode==='in'?'up':'in';btn.textContent=T(mode==='in'?'Se connecter':'Créer mon accès');sw.textContent=T(mode==='in'?'Première connexion ? Créer mon accès':'J’ai déjà un accès');pw.autocomplete=mode==='in'?'current-password':'new-password';};
   app.append(h('div',{class:'authprefs'},prefsBar()),h('div',{class:'authwrap'},form));
 }
@@ -264,7 +264,7 @@ function buildShell(){
   const ic=p=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('fill','none');s.setAttribute('stroke','currentColor');s.setAttribute('stroke-width','1.8');s.setAttribute('stroke-linecap','round');s.setAttribute('stroke-linejoin','round');const q=document.createElementNS('http://www.w3.org/2000/svg','path');q.setAttribute('d',p);s.append(q);return s;};
   const items=NAV.concat(role==='rh'?[['equipe','Équipe','M16 11a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0']]:[]);
   const nav=h('header',{class:'gnav'},
-    h('a',{class:'brand',href:'#accueil','aria-label':'Accueil'},h('img',{src:LOGOW,alt:'Novarea'}),h('span',null,'Formation NTB')),
+    h('a',{class:'brand',href:'#accueil','aria-label':'Accueil'},h('img',{src:LOGOW,alt:'Novarea'}),h('span',null,'Novarea Training Platform')),
     h('nav',{class:'side','aria-label':'Navigation'},...items.map(([v,l,p])=>h('a',{href:'#'+v,'data-v':v,title:l},ic(p),h('span',null,l)))),
     h('div',{class:'gright'},prefsBar(),h('select',{id:'cycsel','aria-label':'Cycle',onchange:e=>{S.cyc=e.target.value;S.day=null;render();}}),
       h('span',{class:'who',title:user.email},ROLES[role]),
