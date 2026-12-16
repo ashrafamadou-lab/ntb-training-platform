@@ -8,6 +8,7 @@ const SLOTS=['12h00 – 13h30','13h45 – 15h15'];
 const TRACKS={PROD:'Production',CUT:'Cutting',STORE:'Store',QC:'Qualité',HR:'RH',NURSE:'Infirmerie',HSE:'HSE',  '5S':'5S',ENG:'Anglais',FR:'Français',EVAL:'Évaluation'};
 const JOURS=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const FORM_VIEWS=['mon','planning','presence','supports','evaluations','ntt'];
 const NAV=[['accueil','Accueil','M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
 ['mon','Mon programme','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2'],
 ['planning','Planning','M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z'],
@@ -115,7 +116,7 @@ function prefsBar(site){
   const ib=h('button',{class:'pbtn inst',type:'button',hidden:!deferredInstall,title:'Installer l\u2019application','aria-label':'Installer l\u2019application',onclick:async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;ib.hidden=true;}},'⬇');
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;ib.hidden=false;});
   window.addEventListener('appinstalled',()=>{deferredInstall=null;ib.hidden=true;});
-  const sb2=c=>h('button',{class:'pbtn'+((c==='NTT')===(S.view==='ntt')?' on':''),type:'button','data-site':c,title:c==='NTT'?'Novarea Textiles Togo — bientôt':'Novarea Textiles Bénin',onclick:()=>go(c==='NTT'?'ntt':'accueil')},c);
+  const sb2=c=>h('button',{class:'pbtn'+((c==='NTT')===(S.view==='ntt')?' on':''),type:'button','data-site':c,title:c==='NTT'?'Novarea Textiles Togo — bientôt':'Novarea Textiles Bénin',onclick:()=>go(c==='NTT'?'ntt':(role==='formateur'?'mon':'accueil'))},c);
   return h('div',{class:'prefs'},site?h('div',{class:'lang site',role:'group','aria-label':'Site'},sb2('NTB'),sb2('NTT')):null,h('div',{class:'lang',role:'group','aria-label':'Langue'},lb('FR'),lb('EN')),tb,ib);}
 
 /* ---------- utilitaires ---------- */
@@ -277,7 +278,7 @@ function brandEl(tag,href){const e=h(tag,{class:'lg','aria-label':'Novarea Train
 function buildShell(){
   const app=$('#app');app.replaceChildren();
   const ic=p=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('fill','none');s.setAttribute('stroke','currentColor');s.setAttribute('stroke-width','1.8');s.setAttribute('stroke-linecap','round');s.setAttribute('stroke-linejoin','round');const q=document.createElementNS('http://www.w3.org/2000/svg','path');q.setAttribute('d',p);s.append(q);return s;};
-  const items=NAV.concat(role==='rh'?[['equipe','Équipe','M16 11a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0']]:[]);
+  const items=NAV.filter(n=>role!=='formateur'||FORM_VIEWS.includes(n[0])).concat(role==='rh'?[['equipe','Équipe','M16 11a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0']]:[]);
   const sres=h('div',{class:'sres'});const gs=h('input',{id:'gs',type:'search',placeholder:'Rechercher… ( / )','aria-label':'Recherche globale',oninput:e=>runSearch(e.target.value,sres)});
   const top=h('header',{class:'ot'},h('button',{class:'colbtn',type:'button','aria-label':'Réduire le menu',onclick:()=>{document.body.classList.toggle('nc');try{localStorage.setItem('ntb_nc',document.body.classList.contains('nc')?'1':'0');}catch(e){}}},ic('M4 6h16M4 12h16M4 18h16')),brandEl('a','#accueil'),h('div',{class:'sbox'},gs,sres),h('span',{class:'sp'}),h('button',{id:'bell',class:'bell',type:'button','aria-label':'Alertes',onclick:e=>{e.stopPropagation();openBell(e.currentTarget);}},ic('M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0')),
     h('select',{id:'cycsel','aria-label':'Cycle',onchange:e=>{S.cyc=e.target.value;S.day=null;render();}}),prefsBar(true),
@@ -293,7 +294,7 @@ function buildShell(){
   setStatus();
 }
 let routed=false;
-function route(){const v=(location.hash||(role==='formateur'?'#mon':'#accueil')).slice(1);S.view=VIEWS[v]?v:(role==='formateur'?'mon':'accueil');const m=$('main');
+function route(){let v=(location.hash||(role==='formateur'?'#mon':'#accueil')).slice(1);if(role==='formateur'&&!FORM_VIEWS.includes(v))v='mon';S.view=VIEWS[v]?v:(role==='formateur'?'mon':'accueil');const m=$('main');
   const red=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const show=()=>{if(m){m.classList.remove('leave');m.classList.add('enter');clearTimeout(route.t);route.t=setTimeout(()=>m.classList.remove('enter'),1000);}render();window.scrollTo({top:0});};
   if(m&&routed&&!red){m.classList.add('leave');clearTimeout(route.l);route.l=setTimeout(show,140);}else show();routed=true;}
