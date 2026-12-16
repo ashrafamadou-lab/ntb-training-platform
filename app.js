@@ -33,7 +33,7 @@ let LANG='fr';try{LANG=localStorage.getItem('ntb_lang')==='en'?'en':'fr';}catch(
 document.documentElement.lang=LANG;
 const JOURS_EN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const MOIS_EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const EN={"● PLATEFORME":"● PLATFORM","● BÉNIN":"● BENIN",
+const EN={"Connexion":"Sign in","Ressources Humaines":"Human Resources","● PLATEFORME":"● PLATFORM","● BÉNIN":"● BENIN",
 "Accueil":"Home","Planning":"Schedule","Présence":"Attendance","Supports et quiz":"Materials and quizzes","Évaluations":"Assessments","Signalétique":"Signage","Images WhatsApp":"WhatsApp images","Équipe":"Team","Quitter":"Sign out",
 "Navigation":"Navigation","Cycle":"Cycle","Novembre 2026":"November 2026","Décembre 2026":"December 2026","Année 2027":"Year 2027",
 "RH":"HR","Formateur":"Trainer","Head de département":"Department head","Lecture seule":"Read only",
@@ -175,13 +175,13 @@ function authScreen(msg){
     if(f.error){err.textContent=f.error.message==='Invalid login credentials'?T('E-mail ou mot de passe incorrect.'):f.error.message;return;}
     if(mode==='up'&&!f.data.session){err.className='autherr okmsg';err.textContent=T('Compte créé. Confirmez votre adresse via l’e-mail reçu, puis connectez-vous.');return;}
     start();}},
-    h('img',{class:'authlogo',alt:'Novarea',src:'logo.png'}),h('h1',null,'Novarea Training Platform'),h('p',null,'Novarea Textiles Bénin'),em,pw,err,btn,sw);
+    brandEl('div'),h('h1',null,'Connexion'),h('p',null,'Novarea Textiles Bénin · Ressources Humaines'),em,pw,err,btn,sw);
   sw.onclick=()=>{mode=mode==='in'?'up':'in';btn.textContent=T(mode==='in'?'Se connecter':'Créer mon accès');sw.textContent=T(mode==='in'?'Première connexion ? Créer mon accès':'J’ai déjà un accès');pw.autocomplete=mode==='in'?'current-password':'new-password';};
   app.append(h('div',{class:'authprefs'},prefsBar()),h('div',{class:'authwrap'},form));
 }
 function pendingScreen(email){
   document.body.className='authpage';const app=$('#app');app.replaceChildren(h('div',{class:'authwrap'},h('div',{class:'authcard'},
-    h('img',{class:'authlogo',alt:'Novarea',src:'logo.png'}),h('h1',null,'Accès en attente'),
+    brandEl('div'),h('h1',null,'Accès en attente'),
     h('p',null,'Le compte '+email+' n’a pas encore de rôle. Demandez au service RH de vous inviter, puis reconnectez-vous.'),
     h('button',{class:'btn',onclick:async()=>{await sb.auth.signOut();authScreen();}},'Se déconnecter'))),h('div',{class:'authprefs'},prefsBar()));
 }
@@ -254,25 +254,27 @@ function schedule(){if(rt)return;rt=setTimeout(()=>{rt=null;const a=document.act
 function go(v){location.hash=v;}
 function render(){
   const c=cyc();ensure(c);
-  const side=$('nav.side');
+  const side=$('nav.snav');
   if(side)side.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.v===S.view));
   const m=$('main');const sy=window.scrollY;m.replaceChildren(VIEWS[S.view](c));window.scrollTo(0,sy);
   const sel=$('#cycsel');if(sel){sel.replaceChildren(...cycles().map(x=>h('option',{value:x.id,selected:x.id===S.cyc},x.name)));}
 }
+const MARK='<svg class="mk" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="npg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F6B3E"/><stop offset=".6" stop-color="#6FAE3E"/><stop offset="1" stop-color="#D4DC3C"/></linearGradient></defs><circle cx="24" cy="24" r="21" fill="none" stroke="url(#npg)" stroke-width="3.2"/><path d="M15.5 29.5a4.6 4.6 0 0 1-.6-9.1 5.6 5.6 0 0 1 5.6-6.6 6.2 6.2 0 0 1 7 0 5.6 5.6 0 0 1 5.6 6.6 4.6 4.6 0 0 1-.6 9.1" fill="none" stroke="#9CC23A" stroke-width="2" stroke-linecap="round"/><path d="M24 21v17M24 29l-4.5-2.2M24 29l4.5-2.2M24 34l-3-1.5M24 34l3-1.5" fill="none" stroke="#7FB13A" stroke-width="2" stroke-linecap="round"/></svg>';
+function brandEl(tag,href){const e=h(tag,{class:'lg',role:'img','aria-label':'Novarea Training Platform'});if(href)e.href=href;e.innerHTML=MARK+'<span><b>Novarea</b><b class="pp">Training</b></span>';return e;}
 function buildShell(){
   const app=$('#app');app.replaceChildren();
   const ic=p=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('fill','none');s.setAttribute('stroke','currentColor');s.setAttribute('stroke-width','1.8');s.setAttribute('stroke-linecap','round');s.setAttribute('stroke-linejoin','round');const q=document.createElementNS('http://www.w3.org/2000/svg','path');q.setAttribute('d',p);s.append(q);return s;};
   const items=NAV.concat(role==='rh'?[['equipe','Équipe','M16 11a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0']]:[]);
-  const nav=h('header',{class:'gnav'},
-    h('a',{class:'brand',href:'#accueil','aria-label':'Accueil'},h('img',{src:'logo.png',alt:'Novarea'}),h('span',null,'Novarea Training Platform')),
-    h('nav',{class:'side','aria-label':'Navigation'},...items.map(([v,l,p])=>h('a',{href:'#'+v,'data-v':v,title:l},ic(p),h('span',null,l)))),
-    h('div',{class:'gright'},prefsBar(),h('select',{id:'cycsel','aria-label':'Cycle',onchange:e=>{S.cyc=e.target.value;S.day=null;render();}}),
-      h('span',{class:'who',title:user.email},ROLES[role]),
-      h('button',{class:'gout',onclick:async()=>{await sb.auth.signOut();location.reload();}},'Quitter')));
-  app.append(nav,h('main',{id:'main'}),h('footer',{class:'foot'},
+  const top=h('header',{class:'ot'},brandEl('a','#accueil'),h('span',{class:'sp'}),
+    h('select',{id:'cycsel','aria-label':'Cycle',onchange:e=>{S.cyc=e.target.value;S.day=null;render();}}),prefsBar(),
+    h('div',{class:'usr',title:user.email},h('span',{class:'av'},(user.email||'?').slice(0,1).toUpperCase()),h('div',null,h('b',null,ROLES[role]),h('small',null,(user.email||'').split('@')[0]))),
+    h('button',{class:'gout',onclick:async()=>{await sb.auth.signOut();location.reload();}},'Quitter'));
+  const nav=h('nav',{class:'snav','aria-label':'Navigation'},...items.map(([v,l,p])=>h('a',{href:'#'+v,'data-v':v,title:l},ic(p),h('span',null,l))));
+  const foot=h('footer',{class:'foot'},
       h('div',{class:'fcol'},h('div',{class:'flabel on'},'● BÉNIN'),h('div',{class:'faddr'},'Villa n° 28 — Villas Fadoul, Quartier Haie Vive — Cocotiers, Cotonou, Bénin')),
       h('div',{class:'fcol'},h('div',{class:'flabel'},'● PLATEFORME'),h('div',{class:'faddr'},h('span',{id:'status'},''))),
-      h('div',{class:'fcol fcontact'},h('div',{class:'flabel'},'CONTACT'),h('div',{class:'faddr'},'info@novarea-textiles.com'),h('a',{class:'flink',href:'https://www.novarea-textiles.com',target:'_blank',rel:'noopener'},'www.novarea-textiles.com'))));
+      h('div',{class:'fcol fcontact'},h('div',{class:'flabel'},'CONTACT'),h('div',{class:'faddr'},'info@novarea-textiles.com'),h('a',{class:'flink',href:'https://www.novarea-textiles.com',target:'_blank',rel:'noopener'},'www.novarea-textiles.com')));
+  app.append(top,h('div',{class:'body2'},nav,h('div',{class:'col'},h('main',{id:'main'}),foot)));
   setStatus();
 }
 function route(){const v=(location.hash||'#accueil').slice(1);S.view=VIEWS[v]?v:'accueil';const m=$('main');if(m){m.classList.add('enter');clearTimeout(route.t);route.t=setTimeout(()=>m.classList.remove('enter'),900);}render();window.scrollTo({top:0});}
