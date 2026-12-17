@@ -873,3 +873,24 @@ html.ovlock{overflow:hidden}
 body.ovlock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .ov{overscroll-behavior:contain;touch-action:none}
 .ov .dlg{touch-action:pan-y;overscroll-behavior:contain}
+
+/* ===== POP-UP : apparition / disparition fluides ===== */
+@keyframes ovIn{from{opacity:0}to{opacity:1}}
+@keyframes ovOut{from{opacity:1}to{opacity:0}}
+@keyframes dlgIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes dlgOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(10px) scale(.97)}}
+@keyframes drOut{from{opacity:1;transform:none}to{opacity:0;transform:translateX(40px)}}
+.ov{animation:ovIn .22s ease both!important;will-change:opacity}
+.ov .dlg{animation:dlgIn .3s cubic-bezier(.2,.8,.2,1) both!important;will-change:transform,opacity}
+.ov.dr .dlg{animation:ntslide .32s cubic-bezier(.2,.8,.2,1) both!important}
+.ov.out{opacity:1;transition:none;animation:ovOut .2s ease both!important;pointer-events:none}
+.ov.out .dlg{animation:dlgOut .2s ease both!important}
+.ov.dr.out .dlg{animation:drOut .22s ease both!important}
+@media (prefers-reduced-motion:reduce){.ov,.ov .dlg,.ov.out,.ov.out .dlg{animation:none!important}}
+
+/* ===== PANNEAU ALERTES : apparition / disparition fluides ===== */
+@keyframes npIn{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes npOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-6px) scale(.97)}}
+.npanel{transform-origin:top right;animation:npIn .24s cubic-bezier(.2,.8,.2,1) both!important}
+.npanel.out{animation:npOut .18s ease both!important;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.npanel,.npanel.out{animation:none!important}}
