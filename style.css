@@ -867,3 +867,9 @@ main.leave{opacity:0;transform:translateY(4px);transition:opacity .08s ease,tran
 .mbody.sl-r{animation:slR .22s var(--ease,ease-out) both}
 .mbody.sl-l{animation:slL .22s var(--ease,ease-out) both}
 @media (prefers-reduced-motion:reduce){.mbody.sl-r,.mbody.sl-l{animation:none}.btn:active{transform:none}}
+
+/* ===== POP-UP : le fond ne bouge pas ===== */
+html.ovlock{overflow:hidden}
+body.ovlock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
+.ov{overscroll-behavior:contain;touch-action:none}
+.ov .dlg{touch-action:pan-y;overscroll-behavior:contain}

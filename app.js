@@ -477,6 +477,12 @@ function sel(label,opts,cur,on){return h('label',null,label,h('select',{onchange
 function slotCell(s,conf){return h('div',{class:'slot clk tr-'+s.track+(s.off?' off':'')+(conf?' conf':''),tabindex:0,role:'button',onclick:()=>sessionDrawer(s),onkeydown:e=>{if(e.key==='Enter')sessionDrawer(s);}},
   h('div',null,h('span',{class:'code'},s.code),' ',s.edited?h('span',{class:'pill lime'},'modifié'):null),
   h('div',{class:'ttl'},s.title),h('div',null,s.trainer));}
+/* pop-up ouvert : le fond ne bouge plus (défilement bloqué, position conservée) */
+(function(){let y=0,locked=false;const de=document.documentElement;
+  const sync=()=>{const open=!!document.querySelector('.ov');
+    if(open&&!locked){locked=true;y=window.scrollY;de.classList.add('ovlock');document.body.style.top='-'+y+'px';document.body.classList.add('ovlock');}
+    else if(!open&&locked){locked=false;de.classList.remove('ovlock');document.body.classList.remove('ovlock');document.body.style.top='';window.scrollTo(0,y);}};
+  new MutationObserver(sync).observe(document.body,{childList:true});})();
 function overlay(content){const o=h('div',{class:'ov',onclick:e=>{if(e.target===o)o.remove();}},h('div',{class:'dlg',role:'dialog','aria-modal':'true'},content));document.body.append(o);return o;}
 async function savePng(canvas,name){
   if(!dl){toast('Téléchargement indisponible ici.');return;}
