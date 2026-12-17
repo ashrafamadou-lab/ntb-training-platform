@@ -839,3 +839,7 @@ body.nc .snav a .soon{display:none}
 
 .foot .fplat{font-weight:600;letter-spacing:.02em;margin-bottom:2px}
 .foot .ftxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.foot .fone{white-space:nowrap;overflow:visible;text-overflow:clip;font-size:min(11.5px,2.5vw);padding:0 4px}
+.foot .fone b{font-weight:600}
+@media (max-width:640px){.foot .fone a{display:inline!important}}
