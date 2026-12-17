@@ -853,3 +853,17 @@ body.nc .snav a .soon{display:none}
 .econf .efix{display:grid;gap:8px;margin-top:10px}
 .econf .efix label{display:grid;gap:4px;font-size:13px}
 .econf .efix input,.econf .efix textarea{width:100%;box-sizing:border-box}
+
+/* ===== NAVIGATION PLUS FLUIDE ===== */
+a,button,.btn,.slot,.mc,select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.btn,.snav a,.seg button,.ibtn{transition:transform .12s ease,background .2s ease,color .2s ease,box-shadow .2s ease}
+.btn:active,.snav a:active,.seg button:active,.ibtn:active{transform:scale(.96)}
+main.leave{opacity:0;transform:translateY(4px);transition:opacity .08s ease,transform .08s ease}
+.snav{scroll-behavior:smooth;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+.snav a{scroll-snap-align:center}
+.monv{overscroll-behavior-x:contain}
+@keyframes slR{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes slL{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+.mbody.sl-r{animation:slR .22s var(--ease,ease-out) both}
+.mbody.sl-l{animation:slL .22s var(--ease,ease-out) both}
+@media (prefers-reduced-motion:reduce){.mbody.sl-r,.mbody.sl-l{animation:none}.btn:active{transform:none}}

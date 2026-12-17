@@ -80,7 +80,7 @@ const EN={"Rappel : vos effectifs ne sont pas encore confirmés.":"Reminder: you
 "Magasin":"Warehouse","Technique":"Technical","Personnel":"Staff",
 "Sur la ligne":"On the line","Magasins RMWH / FGWH":"RMWH / FGWH warehouses",
 "Une image par jour, au format téléphone, à partager dans les groupes. La langue de l’image suit celle de l’interface (FR ou EN).":"One image per day, in phone format, to share in the groups. The image language follows the interface language (FR or EN).",
-"Jour précédent":"Previous day","Jour suivant":"Next day","Copier le texte WhatsApp":"Copy the WhatsApp text","Aperçu de l'image WhatsApp":"WhatsApp image preview",
+"Aujourd’hui est avant le début du cycle : premier jour affiché.":"Today is before the start of the cycle: showing the first day.","Aujourd’hui est après la fin du cycle : dernier jour affiché.":"Today is after the end of the cycle: showing the last day.","Aujourd’hui n’est pas un jour travaillé : prochain jour travaillé affiché.":"Today is not a working day: showing the next working day.","Jour précédent":"Previous day","Jour suivant":"Next day","Copier le texte WhatsApp":"Copy the WhatsApp text","Aperçu de l'image WhatsApp":"WhatsApp image preview",
 "Équipe et accès":"Team and access","Invitez une personne par e-mail et choisissez son rôle. Elle crée son mot de passe à la première connexion.":"Invite a person by e-mail and choose their role. They create their password at first sign-in.",
 "Chargement…":"Loading…","e-mail":"e-mail","Nom (facultatif)":"Name (optional)","Inviter":"Invite","Accès actifs":"Active access","Invitations en attente":"Pending invitations","E-mail":"E-mail","Rôle":"Role",
 "Invitation impossible.":"Invitation failed.","Invitation enregistrée.":"Invitation saved.","Changement impossible.":"Change failed.","Rôle modifié.":"Role updated.",
@@ -260,6 +260,19 @@ const S={view:'accueil',cyc:'an2027',day:null,group:'B1',slot:0,pview:'jour',tra
 function cyc(){const l=cycles();return l.find(c=>c.id===S.cyc)||l[0];}
 function todayDay(c){const t=iso(new Date());const ds=daysOf(c);const i=ds.indexOf(t);if(i>=0)return i;return t<ds[0]?0:ds.length-1;}
 function ensure(c){if(S.day==null||S.day>=daysOf(c).length)S.day=todayDay(c);}
+/* « Aujourd’hui » : bascule sur le cycle qui contient la date du jour, puis sur le jour (ou le prochain jour travaillé) */
+function goToday(){
+  const t=iso(new Date());let c=cyc();let ds=daysOf(c);
+  if(!ds.includes(t)){const hit=cycles().find(x=>daysOf(x).includes(t));if(hit){c=hit;ds=daysOf(c);S.cyc=hit.id;}}
+  let i=ds.indexOf(t);
+  if(i<0){
+    if(t<ds[0]){i=0;toast(T('Aujourd’hui est avant le début du cycle : premier jour affiché.'));}
+    else if(t>ds[ds.length-1]){i=ds.length-1;toast(T('Aujourd’hui est après la fin du cycle : dernier jour affiché.'));}
+    else{i=ds.findIndex(d=>d>t);toast(T('Aujourd’hui n’est pas un jour travaillé : prochain jour travaillé affiché.'));}
+  }
+  S.day=i;S.calD=ds[i];S.calC=c.id;S.open=null;S.sl=null;render();window.scrollTo({top:0,behavior:'smooth'});}
+function moveDay(d){const c=cyc();const ds=daysOf(c);const n=(S.day==null?todayDay(c):S.day)+d;if(n<0||n>=ds.length)return;S.sl=d>0?'r':'l';S.day=n;S.open=null;render();}
+let cycInit=false;
 
 /* ---------- rendu ---------- */
 let rt=null;
@@ -267,10 +280,12 @@ function schedule(){if(rt)return;rt=setTimeout(()=>{rt=null;const a=document.act
   if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&$('main').contains(a)&&a.type!=='button'){schedule();return;}render();},120);}
 function go(v){location.hash=v;}
 function render(){
+  if(!cycInit){cycInit=true;const t=iso(new Date());const hit=cycles().find(x=>x.sessions.length&&daysOf(x).includes(t));if(hit&&hit.id!==S.cyc){S.cyc=hit.id;S.day=null;}}
   const c=cyc();ensure(c);setHello();
   const side=$('nav.snav');
   document.querySelectorAll('[data-site]').forEach(b=>b.classList.toggle('on',(b.dataset.site==='NTT')===(S.view==='ntt')));
-  if(side)side.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.v===(S.view==='profil'?'participants':S.view)));
+  if(side){side.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.v===(S.view==='profil'?'participants':S.view)));
+    const on=side.querySelector('a.on');if(on&&side.scrollWidth>side.clientWidth+4){const L=on.offsetLeft-(side.clientWidth-on.offsetWidth)/2;if(Math.abs(side.scrollLeft-L)>8)side.scrollTo({left:Math.max(0,L),behavior:'smooth'});}}
   const m=$('main');const sy=window.scrollY;m.replaceChildren(VIEWS[S.view](c));window.scrollTo(0,sy);post();
   $$('.cycsel').forEach(sel=>sel.replaceChildren(...cycles().map(x=>h('option',{value:x.id,selected:x.id===S.cyc},x.name))));
 }
@@ -452,7 +467,7 @@ let routed=false;
 function route(){if(!routed&&role)location.hash='#mon';let v=(location.hash||'#mon').slice(1);if(role==='formateur'&&!FORM_VIEWS.includes(v))v='mon';S.view=VIEWS[v]?v:'mon';const m=$('main');
   const red=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const show=()=>{if(m){m.classList.remove('leave');m.classList.add('enter');clearTimeout(route.t);route.t=setTimeout(()=>m.classList.remove('enter'),1000);}render();window.scrollTo({top:0});};
-  if(m&&routed&&!red){m.classList.add('leave');clearTimeout(route.l);route.l=setTimeout(show,140);}else show();routed=true;}
+  if(m&&routed&&!red){m.classList.add('leave');clearTimeout(route.l);route.l=setTimeout(show,80);}else show();routed=true;}
 
 /* ---------- composants ---------- */
 function head(t,s){return h('section',{class:'hero'},h('h1',null,t),h('p',{class:'sub'},s));}
@@ -850,7 +865,7 @@ function vCal(c){
     else{const i=Math.max(0,Math.min(ds.length-1,(idx[S.calD]??ds.findIndex(d=>d>=S.calD))+dir));S.calD=ds[i];S.day=i;}render();};
   let title;if(mode==='mois')title=cap((LANG==='en'?MOIS_EN:MOIS)[a.getMonth()])+' '+a.getFullYear();else if(mode==='semaine'){const m=parseISO(mondayOf(S.calD));title=dm(iso(m))+' – '+dm(iso(new Date(m.getFullYear(),m.getMonth(),m.getDate()+4)));}else title=dateLabel(S.calD);
   const top=h('div',{class:'bar'},h('div',{class:'seg'},['jour','semaine','mois'].map(v=>h('button',{class:mode===v?'on':'',onclick:()=>{S.cal=v;render();}},cap(v)))),
-    h('button',{class:'btn ghost sm','aria-label':'Précédent',onclick:()=>nav(-1)},'‹'),h('button',{class:'btn ghost sm',onclick:()=>{S.calD=ds[todayDay(c)];S.day=todayDay(c);render();}},'Aujourd’hui'),h('button',{class:'btn ghost sm','aria-label':'Suivant',onclick:()=>nav(1)},'›'),h('h2',{class:'ctitle'},title));
+    h('button',{class:'btn ghost sm','aria-label':'Précédent',onclick:()=>nav(-1)},'‹'),h('button',{class:'btn ghost sm',onclick:goToday},'Aujourd’hui'),h('button',{class:'btn ghost sm','aria-label':'Suivant',onclick:()=>nav(1)},'›'),h('h2',{class:'ctitle'},title));
   let body;
   if(mode==='jour'){const i=idx[S.calD];body=i==null?h('div',{class:'note'},'Pas de séance ce jour-là (week-end ou jour non travaillé).'):dayTable(sessionsOf(c).filter(s=>s.day===i),conf);}
   else if(mode==='semaine'){const m=parseISO(mondayOf(S.calD));const cols=[0,1,2,3,4].map(k=>iso(new Date(m.getFullYear(),m.getMonth(),m.getDate()+k)));
@@ -981,10 +996,10 @@ function vMon(c){
   const sel_=S.mt==='__me'?mine:(S.mt?[S.mt]:[]);
   const list=sessionsOf(c).filter(x=>x.day===S.day&&!x.off&&sel_.includes(x.trainer)).sort((a,b)=>a.slot-b.slot);
   const nav=h('div',{class:'row dnav'},
-    h('button',{class:'btn ghost sm',type:'button','aria-label':'Jour précédent',disabled:S.day<=0,onclick:()=>{S.day--;S.open=null;render();}},'‹'),
+    h('button',{class:'btn ghost sm',type:'button','aria-label':'Jour précédent',disabled:S.day<=0,onclick:()=>moveDay(-1)},'‹'),
     h('b',{class:'grow dlab'},dateLabel(ds[S.day])),
-    h('button',{class:'btn ghost sm',type:'button','aria-label':'Jour suivant',disabled:S.day>=ds.length-1,onclick:()=>{S.day++;S.open=null;render();}},'›'),
-    h('button',{class:'btn sm',type:'button',onclick:()=>{S.day=todayDay(c);S.open=null;render();}},'Aujourd’hui'),
+    h('button',{class:'btn ghost sm',type:'button','aria-label':'Jour suivant',disabled:S.day>=ds.length-1,onclick:()=>moveDay(1)},'›'),
+    h('button',{class:'btn sm'+(ds[S.day]===iso(new Date())?' ghost':''),type:'button',onclick:goToday},'Aujourd’hui'),
     h('button',{class:'btn lime sm',type:'button',onclick:()=>{S.wa=S.day;go('whatsapp');}},'Image WhatsApp du jour'));
   const who=picker?sel('Formateur',[...(mine.length?[['__me','Moi ('+mine.join(', ')+')']]:[]),['','— choisir —'],...all.map(t=>[t,t])],S.mt,v=>{S.mt=v;S.open=null;render();}):null;
   const body=!sel_.length?h('div',{class:'note'},mine.length?'Choisissez un formateur.':'Votre nom ('+(myName||user.email)+') ne correspond à aucun formateur du plan. Choisissez un formateur dans la liste pour voir son programme.')
@@ -998,8 +1013,15 @@ function vMon(c){
         h('div',{class:'row mute',style:'margin:6px 0 10px'},h('span',null,'Groupe ',h('b',null,x.group)),h('span',null,'Salle : ',h('b',null,ROOMS[x.group])),x.kind==='prop'?h('span',{class:'pill warn'},'à valider'):null),
         h('button',{class:'btn'+(open?' ghost':''),type:'button',onclick:()=>{S.open=open?null:x.key;render();}},open?'Fermer la feuille':'Pointer la présence'),
         open?attBlock(x):null);}));
-  return h('div',null,head('Mon programme du jour',mine.length?'Vos séances, créneau par créneau. Ouvrez une séance pour pointer les participants.':'Séances du jour par formateur.'),
-    nav,who?h('div',{class:'bar'},who):null,body);}
+  const sl=S.sl;S.sl=null;
+  const wrap=h('div',{class:'monv'},head('Mon programme du jour',mine.length?'Vos séances, créneau par créneau. Ouvrez une séance pour pointer les participants.':'Séances du jour par formateur.'),
+    nav,who?h('div',{class:'bar'},who):null,h('div',{class:'mbody'+(sl?' sl-'+sl:'')},body));
+  let x0=0,y0=0,ok=false;
+  wrap.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;ok=e.touches.length===1&&!e.target.closest('select,input,textarea,.tw,.nav');},{passive:true});
+  wrap.addEventListener('touchend',e=>{if(!ok)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)>70&&Math.abs(dx)>1.8*Math.abs(dy))moveDay(dx<0?1:-1);},{passive:true});
+  return wrap;}
+document.addEventListener('keydown',e=>{if(S.view!=='mon'||e.altKey||e.ctrlKey||e.metaKey||document.querySelector('.ov'))return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
+  if(e.key==='ArrowLeft'){moveDay(-1);}else if(e.key==='ArrowRight'){moveDay(1);}else if(e.key==='t'||e.key==='T'){goToday();}});
 
 function vNtt(){
   const li=t=>h('li',null,t);
