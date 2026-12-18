@@ -938,3 +938,24 @@ label .cs,.bar .cs{min-width:150px}
 @keyframes csUp{from{transform:translateY(100%)}to{transform:none}}
 @keyframes csDown{from{transform:none}to{transform:translateY(100%)}}
 @media (prefers-reduced-motion:reduce){.cs-menu,.cs-ov.out .cs-menu,.cs-sheet .cs-menu,.cs-sheet.out .cs-menu{animation:none!important}}
+
+/* ===== MESSAGES RH ===== */
+.msgpop{width:100%;max-width:440px}
+.msgbadge{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--gd,#034d24);color:#fff;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.msgpop h2{margin:10px 0 8px}
+.msgbody{white-space:pre-wrap;line-height:1.55;margin:0 0 10px;max-height:46vh;overflow:auto}
+.lbl{margin:14px 0 6px;font-weight:600;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.chks{display:flex;flex-wrap:wrap;gap:8px 18px}
+.chk{display:flex;align-items:center;gap:10px;cursor:pointer;padding:6px 0}
+.chk input{width:18px;height:18px;accent-color:var(--g)}
+.pklist{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:14px;padding:4px 10px}
+.pk{border-bottom:1px solid var(--line)}.pk:last-child{border-bottom:0}
+.pkn{flex:1;min-width:0}
+.wadlg{width:100%;max-width:560px}
+.wapre{white-space:pre-wrap;background:var(--wash,#edf3e7);border-radius:14px;padding:12px 14px;margin:0;font:inherit;font-size:14px;max-height:160px;overflow:auto}
+:root[data-theme="dark"] .wapre{background:#1f2b23}
+.walist{display:grid;gap:8px}
+.warow{display:grid;grid-template-columns:minmax(90px,1fr) minmax(110px,1.2fr) auto;gap:8px;align-items:center}
+.wan{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn.dis{opacity:.45}
+@media (max-width:640px){.warow{grid-template-columns:1fr auto}.warow .wan{grid-column:1/-1}}
