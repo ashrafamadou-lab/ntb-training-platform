@@ -80,7 +80,7 @@ const EN={"Rappel : vos effectifs ne sont pas encore confirmés.":"Reminder: you
 "Magasin":"Warehouse","Technique":"Technical","Personnel":"Staff",
 "Sur la ligne":"On the line","Magasins RMWH / FGWH":"RMWH / FGWH warehouses",
 "Une image par jour, au format téléphone, à partager dans les groupes. La langue de l’image suit celle de l’interface (FR ou EN).":"One image per day, in phone format, to share in the groups. The image language follows the interface language (FR or EN).",
-"Aujourd’hui est avant le début du cycle : premier jour affiché.":"Today is before the start of the cycle: showing the first day.","Aujourd’hui est après la fin du cycle : dernier jour affiché.":"Today is after the end of the cycle: showing the last day.","Aujourd’hui n’est pas un jour travaillé : prochain jour travaillé affiché.":"Today is not a working day: showing the next working day.","Jour précédent":"Previous day","Jour suivant":"Next day","Copier le texte WhatsApp":"Copy the WhatsApp text","Aperçu de l'image WhatsApp":"WhatsApp image preview",
+"Aujourd’hui est avant le début du cycle : premier jour affiché.":"Today is before the start of the cycle: showing the first day.","Aujourd’hui est après la fin du cycle : dernier jour affiché.":"Today is after the end of the cycle: showing the last day.","Aujourd’hui n’est pas un jour travaillé : prochain jour travaillé affiché.":"Today is not a working day: showing the next working day.","Rappels de séance":"Session reminders","Activer les rappels":"Enable reminders","Activer les rappels de séance":"Enable session reminders","Activer":"Enable","Plus tard":"Later","Désactiver":"Turn off","Envoyer un test":"Send a test","Recevez une notification 15 min et 5 min avant chaque training, même application fermée.":"Get a notification 15 min and 5 min before each training, even when the app is closed.","Rappels activés : 15 min et 5 min avant chaque training.":"Reminders on: 15 min and 5 min before each training.","Rappels activés.":"Reminders enabled.","Autorisation refusée.":"Permission denied.","Activation impossible.":"Could not enable.","Envoi impossible.":"Could not send.","Notification de test envoyée : elle arrive dans moins d’une minute.":"Test notification sent: it arrives within a minute.","Non disponible sur ce navigateur.":"Not available on this browser.","Sur iPhone, installez d’abord l’application sur l’écran d’accueil pour recevoir les rappels.":"On iPhone, first install the app on your home screen to receive reminders.","Notifications bloquées : autorisez-les dans les réglages du navigateur pour ce site.":"Notifications blocked: allow them in your browser settings for this site.","Jour précédent":"Previous day","Jour suivant":"Next day","Copier le texte WhatsApp":"Copy the WhatsApp text","Aperçu de l'image WhatsApp":"WhatsApp image preview",
 "Équipe et accès":"Team and access","Invitez une personne par e-mail et choisissez son rôle. Elle crée son mot de passe à la première connexion.":"Invite a person by e-mail and choose their role. They create their password at first sign-in.",
 "Chargement…":"Loading…","e-mail":"e-mail","Nom (facultatif)":"Name (optional)","Inviter":"Invite","Accès actifs":"Active access","Invitations en attente":"Pending invitations","E-mail":"E-mail","Rôle":"Role",
 "Invitation impossible.":"Invitation failed.","Invitation enregistrée.":"Invitation saved.","Changement impossible.":"Change failed.","Rôle modifié.":"Role updated.",
@@ -208,7 +208,7 @@ async function start(){
   try{const pr=await sb.from('ntb_profiles').select('full_name').eq('id',user.id).maybeSingle();myName=(pr.data&&pr.data.full_name)||'';}catch(e){}
   document.body.className='role-'+role;
   try{await loadPlans();}catch(e){console.error(e);}
-  buildShell();route();await loadDocs();subscribe();maybeConfirm();
+  buildShell();route();await loadDocs();subscribe();maybeConfirm();syncReminders().catch(()=>{});
 }
 async function boot(){
   applyTheme();await whiteLogo();
@@ -299,6 +299,75 @@ function siteSwitch(){
   const lg=h('div',{class:'lang langg',role:'group','aria-label':'Langue'},lb('FR'),lb('EN'));
   if(role==='formateur')return lg;
   return h('span',{class:'swrap'},h('div',{class:'lang site siteg',role:'group','aria-label':'Site'},b('NTB'),b('NTT')),lg);}
+/* ---------- rappels de séance (notifications push, 15 min et 5 min avant) ---------- */
+const VAPID_PUB='BF2FszV1h_IrJgLCR8cbWGBIACQb31rafdQ9bWXaAizD8AWTgN63rj7hwDmyBV0dFgqr7PnqYt_xO6DPm4n2_js';
+const PUSH_OK='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const SLOT_START=[[12,0],[13,45]],SLOT_HM=['12h00','13h45'];
+const b64u=x=>{const r=atob((x+'='.repeat((4-x.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0));};
+async function pushSub(){if(!PUSH_OK)return null;try{const reg=await navigator.serviceWorker.ready;return await reg.pushManager.getSubscription();}catch(e){return null;}}
+async function enablePush(){
+  if(!PUSH_OK)throw new Error('unsupported');
+  const perm=await Notification.requestPermission();if(perm!=='granted')throw new Error('denied');
+  const reg=await navigator.serviceWorker.ready;
+  const save=async sub=>{const j=sub.toJSON();return sb.from('ntb_push_subs').upsert({endpoint:j.endpoint,user_id:user.id,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:'endpoint'});};
+  const mk=()=>reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)});
+  let sub=await reg.pushManager.getSubscription()||await mk();
+  let r=await save(sub);
+  if(r.error){try{await sub.unsubscribe();}catch(e){}sub=await mk();r=await save(sub);}   // appareil déjà utilisé par un autre compte
+  if(r.error)throw r.error;
+  await syncReminders(true);
+}
+async function disablePush(){
+  const sub=await pushSub();
+  if(sub){try{await sb.from('ntb_push_subs').delete().eq('endpoint',sub.endpoint);}catch(e){}try{await sub.unsubscribe();}catch(e){}}
+  try{await sb.from('ntb_push_jobs').delete().eq('user_id',user.id).is('sent_at',null);}catch(e){}
+}
+let lastSync=0;document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncReminders().catch(()=>{});});
+async function syncReminders(force){
+  if(!PUSH_OK||!user||!role||Notification.permission!=='granted')return;
+  if(!force&&Date.now()-lastSync<30*60000)return;
+  const sub=await pushSub();if(!sub)return;
+  lastSync=Date.now();
+  const now=Date.now(),lim=now+21*864e5,jobs=[],seen=new Set(),en=LANG==='en';
+  cycles().forEach(c=>{
+    if(!c.sessions.length)return;
+    const names=myTrainerNames(c);if(!names.length)return;
+    const ds=daysOf(c),by={};
+    sessionsOf(c).filter(x=>!x.off&&names.includes(x.trainer)).forEach(x=>{(by[x.day+'_'+x.slot]=by[x.day+'_'+x.slot]||[]).push(x);});
+    Object.values(by).forEach(l=>{
+      const x0=l[0],d=parseISO(ds[x0.day]);if(!d)return;
+      const st=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),SLOT_START[x0.slot][0]-1,SLOT_START[x0.slot][1]);   // heure du Bénin = UTC+1
+      if(st>lim)return;
+      const what=l.map(x=>x.group+' · '+x.code+' ('+ROOMS[x.group]+')').join(' ; ');
+      [15,5].forEach(k=>{const fire=st-k*60000;if(fire<=now)return;const key=fire+'_'+k;if(seen.has(key))return;seen.add(key);
+        jobs.push({user_id:user.id,fire_at:new Date(fire).toISOString(),kind:k,
+          title:en?'Training in '+k+' min':'Training dans '+k+' min',
+          body:k===15?(en?'Starts at ':'Début à ')+SLOT_HM[x0.slot]+' : '+what+(en?'. Get ready.':'. Préparez-vous.'):(en?'Time to start: ':'C’est l’heure de démarrer : ')+what+'.',
+          trainer:names.join('|'),ed_keys:l.map(x=>x.key)});});
+    });
+  });
+  try{
+    await sb.from('ntb_push_jobs').delete().eq('user_id',user.id).is('sent_at',null).gt('fire_at',new Date().toISOString());
+    for(let i=0;i<jobs.length;i+=100)await sb.from('ntb_push_jobs').insert(jobs.slice(i,i+100));
+  }catch(e){console.error(e);}
+}
+async function pushTest(){
+  const r=await sb.from('ntb_push_jobs').insert({user_id:user.id,fire_at:new Date().toISOString(),kind:0,title:LANG==='en'?'Test reminder':'Rappel de test',body:LANG==='en'?'Reminders work on this device.':'Les rappels fonctionnent sur cet appareil.',trainer:'',ed_keys:[]});
+  return !r.error;}
+function pushRow(o){
+  const box=h('div',null);
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
+  const draw=async()=>{
+    box.replaceChildren();
+    if(!PUSH_OK||(ios&&!standalone)){box.append(h('span',{class:'mute'},ios&&!standalone?'Sur iPhone, installez d’abord l’application sur l’écran d’accueil pour recevoir les rappels.':'Non disponible sur ce navigateur.'));return;}
+    if(Notification.permission==='denied'){box.append(h('span',{class:'mute'},'Notifications bloquées : autorisez-les dans les réglages du navigateur pour ce site.'));return;}
+    const sub=Notification.permission==='granted'?await pushSub():null;
+    if(sub){box.append(h('p',{class:'mute',style:'margin:0 0 8px'},'✓ '+T('Rappels activés : 15 min et 5 min avant chaque training.')),
+      h('div',{class:'row'},h('button',{class:'btn ghost sm',type:'button',onclick:async e=>{e.target.disabled=true;toast(T(await pushTest()?'Notification de test envoyée : elle arrive dans moins d’une minute.':'Envoi impossible.'));e.target.disabled=false;}},'Envoyer un test'),
+        h('button',{class:'btn ghost sm',type:'button',onclick:async()=>{await disablePush();draw();}},'Désactiver')));}
+    else box.append(h('button',{class:'btn sm',type:'button',onclick:async e=>{e.target.disabled=true;try{await enablePush();toast(T('Rappels activés.'));}catch(err){toast(T(err&&err.message==='denied'?'Autorisation refusée.':'Activation impossible.'));}draw();}},'Activer les rappels'));
+  };
+  draw();return box;}
 function openSettings(){
   let o=null;
   const themeNow=()=>{let t=null;try{t=localStorage.getItem('ntb_theme');}catch(e){}return t==='dark'||t==='light'?t:'auto';};
@@ -319,6 +388,7 @@ function openSettings(){
       if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice;}catch(e){}deferredInstall=null;o.remove();}
       else{const n=o.querySelector('.ihelp');n.hidden=!n.hidden;}}},'Installer l’application'),
     h('p',{class:'mute ihelp',hidden:true,style:'margin:8px 0 0;line-height:1.5'},ios?'Sur iPhone : touchez le bouton Partager, puis « Sur l’écran d’accueil ».':'Ouvrez le menu du navigateur (⋮), puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».'))));
+  if(role==='formateur'||role==='rh')rows.push(row('Rappels de séance',pushRow(o)));
   if(role==='formateur'&&myGroups(cyc()).length)rows.push(row('Effectifs',h('button',{class:'btn ghost sm',type:'button',onclick:()=>{o.remove();showConfirm(false);}},'Revoir mes effectifs')));
   if(role==='formateur')rows.push(row('Aide',h('button',{class:'btn ghost sm',type:'button',onclick:()=>{o.remove();showTutorial();}},'Revoir le tutoriel')));
   rows.push(h('div',{class:'row',style:'margin-top:16px'},h('button',{class:'btn ghost',type:'button',onclick:()=>o.remove()},'Fermer'),
@@ -998,6 +1068,14 @@ function attBlock(s){
       h('tbody',null,rows.map((r,i)=>h('tr',null,h('td',{class:'num'},i+1),h('td',null,r.n),
         h('td',null,h('div',{class:'pa'},h('button',{class:'p'+(r.p===1?' on':''),onclick:()=>upd(r.n,{p:1})},'Présent'),h('button',{class:'a'+(r.p===0?' on':''),onclick:()=>upd(r.n,{p:0,q:null})},'Absent'))),
         h('td',null,r.p===1?h('select',{'aria-label':'Note du quiz pour '+r.n,onchange:e=>upd(r.n,{q:e.target.value===''?null:+e.target.value})},[h('option',{value:''},'—'),...[0,1,2,3,4,5].map(v=>h('option',{value:v,selected:r.q===v},v+' / 5'))]):'—')))))));}
+function pushBanner(){
+  if(role!=='formateur'||!PUSH_OK||Notification.permission!=='default')return null;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);if(ios&&!(matchMedia('(display-mode:standalone)').matches||navigator.standalone))return null;
+  const k='ntb_pushask_'+user.id;try{if(localStorage.getItem(k))return null;}catch(e){}
+  const b=h('section',{class:'panel pushask'},h('b',null,'Activer les rappels de séance'),h('p',{class:'mute',style:'margin:4px 0 10px'},'Recevez une notification 15 min et 5 min avant chaque training, même application fermée.'),
+    h('div',{class:'row'},h('button',{class:'btn sm',type:'button',onclick:async()=>{try{await enablePush();toast(T('Rappels activés.'));}catch(e){toast(T('Autorisation refusée.'));}try{localStorage.setItem(k,'1');}catch(e){}b.remove();}},'Activer'),
+      h('button',{class:'btn ghost sm',type:'button',onclick:()=>{try{localStorage.setItem(k,'1');}catch(e){}b.remove();}},'Plus tard')));
+  return b;}
 function vMon(c){
   ensure(c);const ds=daysOf(c);const mine=myTrainerNames(c);const all=trainerNames(c);
   if(S.mt==null||!all.includes(S.mt)&&S.mt!=='__me')S.mt=mine.length?'__me':'';
@@ -1024,7 +1102,7 @@ function vMon(c){
         open?attBlock(x):null);}));
   const sl=S.sl;S.sl=null;
   const wrap=h('div',{class:'monv'},head('Mon programme du jour',mine.length?'Vos séances, créneau par créneau. Ouvrez une séance pour pointer les participants.':'Séances du jour par formateur.'),
-    nav,who?h('div',{class:'bar'},who):null,h('div',{class:'mbody'+(sl?' sl-'+sl:'')},body));
+    pushBanner(),nav,who?h('div',{class:'bar'},who):null,h('div',{class:'mbody'+(sl?' sl-'+sl:'')},body));
   let x0=0,y0=0,ok=false;
   wrap.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;ok=e.touches.length===1&&!e.target.closest('select,input,textarea,.tw,.nav');},{passive:true});
   wrap.addEventListener('touchend',e=>{if(!ok)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)>70&&Math.abs(dx)>1.8*Math.abs(dy))moveDay(dx<0?1:-1);},{passive:true});

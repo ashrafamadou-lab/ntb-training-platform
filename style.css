@@ -894,3 +894,6 @@ body.ovlock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .npanel{transform-origin:top right;animation:npIn .24s cubic-bezier(.2,.8,.2,1) both!important}
 .npanel.out{animation:npOut .18s ease both!important;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.npanel,.npanel.out{animation:none!important}}
+
+/* ===== Rappels de séance ===== */
+.pushask{margin:0 0 12px;padding:14px 16px;border-left:4px solid var(--lime,#96BD08)}
