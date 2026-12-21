@@ -80,7 +80,7 @@ const EN={"Rappel : vos effectifs ne sont pas encore confirmés.":"Reminder: you
 "Magasin":"Warehouse","Technique":"Technical","Personnel":"Staff",
 "Sur la ligne":"On the line","Magasins RMWH / FGWH":"RMWH / FGWH warehouses",
 "Une image par jour, au format téléphone, à partager dans les groupes. La langue de l’image suit celle de l’interface (FR ou EN).":"One image per day, in phone format, to share in the groups. The image language follows the interface language (FR or EN).",
-"Aujourd’hui est avant le début du cycle : premier jour affiché.":"Today is before the start of the cycle: showing the first day.","Aujourd’hui est après la fin du cycle : dernier jour affiché.":"Today is after the end of the cycle: showing the last day.","Aujourd’hui n’est pas un jour travaillé : prochain jour travaillé affiché.":"Today is not a working day: showing the next working day.","Rappels de séance":"Session reminders","Activer les rappels":"Enable reminders","Activer les rappels de séance":"Enable session reminders","Activer":"Enable","Plus tard":"Later","Désactiver":"Turn off","Envoyer un test":"Send a test","Recevez une notification 15 min et 5 min avant chaque training, même application fermée.":"Get a notification 15 min and 5 min before each training, even when the app is closed.","Rappels activés : 15 min et 5 min avant chaque training.":"Reminders on: 15 min and 5 min before each training.","Rappels activés.":"Reminders enabled.","Autorisation refusée.":"Permission denied.","Activation impossible.":"Could not enable.","Envoi impossible.":"Could not send.","Notification de test envoyée : elle arrive dans moins d’une minute.":"Test notification sent: it arrives within a minute.","Non disponible sur ce navigateur.":"Not available on this browser.","Sur iPhone, installez d’abord l’application sur l’écran d’accueil pour recevoir les rappels.":"On iPhone, first install the app on your home screen to receive reminders.","Notifications bloquées : autorisez-les dans les réglages du navigateur pour ce site.":"Notifications blocked: allow them in your browser settings for this site.","Messages":"Messages","Messages aux formateurs":"Messages to trainers","Envoyez une annonce : pop-up dans l’interface des formateurs, notification sur le téléphone et WhatsApp, au choix.":"Send an announcement: pop-up in the trainers’ interface, phone notification and WhatsApp, as you choose.","Nouveau message":"New message","Titre":"Title","Message":"Message","Destinataires":"Recipients","Canaux":"Channels","Tous les formateurs":"All trainers","Choisir des personnes":"Pick people","Envoyer":"Send","Pop-up dans l’application":"Pop-up in the app","Notification sur le téléphone":"Phone notification","WhatsApp (ouvre les conversations)":"WhatsApp (opens the chats)","La notification téléphone n’arrive qu’aux personnes qui ont activé les rappels. WhatsApp s’ouvre avec le message prêt : il suffit d’appuyer sur Envoyer.":"The phone notification only reaches people who enabled reminders. WhatsApp opens with the message ready: just tap Send.","Messages envoyés":"Sent messages","Aucun message envoyé pour le moment.":"No message sent yet.","Lecture":"Read","Destinataires":"Recipients","Supprimer":"Delete","Supprimer ce message ?":"Delete this message?","Titre et message requis.":"Title and message required.","Choisissez au moins un destinataire.":"Pick at least one recipient.","Choisissez au moins un canal.":"Pick at least one channel.","Envoi impossible.":"Could not send.","Message des RH":"Message from HR","J’ai lu":"Got it","Plus tard":"Later","Envoyer sur WhatsApp":"Send on WhatsApp","Chaque bouton ouvre WhatsApp avec le message déjà écrit : il reste à appuyer sur Envoyer.":"Each button opens WhatsApp with the message already written: just tap Send.","Partager dans un groupe ou un contact":"Share to a group or contact","Copier le message":"Copy the message","Par personne":"Per person","Aucun destinataire.":"No recipient.","Message copié.":"Message copied.","Ajoutez d’abord un numéro.":"Add a number first.","Numéro WhatsApp":"WhatsApp number","Utilisé par les RH pour vous écrire sur WhatsApp.":"Used by HR to message you on WhatsApp.","Numéro enregistré.":"Number saved.","Enregistrement impossible.":"Could not save.","Jour précédent":"Previous day","Jour suivant":"Next day","Copier le texte WhatsApp":"Copy the WhatsApp text","Aperçu de l'image WhatsApp":"WhatsApp image preview",
+"Aujourd’hui est avant le début du cycle : premier jour affiché.":"Today is before the start of the cycle: showing the first day.","Aujourd’hui est après la fin du cycle : dernier jour affiché.":"Today is after the end of the cycle: showing the last day.","Aujourd’hui n’est pas un jour travaillé : prochain jour travaillé affiché.":"Today is not a working day: showing the next working day.","Rappels de séance":"Session reminders","Activer les rappels":"Enable reminders","Activer les rappels de séance":"Enable session reminders","Activer":"Enable","Plus tard":"Later","Désactiver":"Turn off","Envoyer un test":"Send a test","Recevez une notification 15 min et 5 min avant chaque training, même application fermée.":"Get a notification 15 min and 5 min before each training, even when the app is closed.","Rappels activés : 15 min et 5 min avant chaque training.":"Reminders on: 15 min and 5 min before each training.","Rappels activés.":"Reminders enabled.","Autorisation refusée.":"Permission denied.","Activation impossible.":"Could not enable.","Envoi impossible.":"Could not send.","Notification de test envoyée : elle arrive dans moins d’une minute.":"Test notification sent: it arrives within a minute.","Non disponible sur ce navigateur.":"Not available on this browser.","Sur iPhone, installez d’abord l’application sur l’écran d’accueil pour recevoir les rappels.":"On iPhone, first install the app on your home screen to receive reminders.","Notifications bloquées : autorisez-les dans les réglages du navigateur pour ce site.":"Notifications blocked: allow them in your browser settings for this site.","Messages":"Messages","Messages aux formateurs":"Messages to trainers","Envoyez une annonce : pop-up dans l’interface des formateurs, notification sur le téléphone et WhatsApp, au choix.":"Send an announcement: pop-up in the trainers’ interface, phone notification and WhatsApp, as you choose.","Nouveau message":"New message","Titre":"Title","Message":"Message","Destinataires":"Recipients","Canaux":"Channels","Tous les formateurs":"All trainers","Choisir des personnes":"Pick people","Envoyer":"Send","Pop-up dans l’application":"Pop-up in the app","Notification sur le téléphone":"Phone notification","WhatsApp (ouvre les conversations)":"WhatsApp (opens the chats)","La notification téléphone n’arrive qu’aux personnes qui ont activé les rappels. WhatsApp s’ouvre avec le message prêt : il suffit d’appuyer sur Envoyer.":"The phone notification only reaches people who enabled reminders. WhatsApp opens with the message ready: just tap Send.","Messages envoyés":"Sent messages","Aucun message envoyé pour le moment.":"No message sent yet.","Lecture":"Read","Destinataires":"Recipients","Supprimer":"Delete","Supprimer ce message ?":"Delete this message?","Titre et message requis.":"Title and message required.","Choisissez au moins un destinataire.":"Pick at least one recipient.","Choisissez au moins un canal.":"Pick at least one channel.","Envoi impossible.":"Could not send.","Message des RH":"Message from HR","J’ai lu":"Got it","Plus tard":"Later","Envoyer sur WhatsApp":"Send on WhatsApp","Chaque bouton ouvre WhatsApp avec le message déjà écrit : il reste à appuyer sur Envoyer.":"Each button opens WhatsApp with the message already written: just tap Send.","Partager dans un groupe ou un contact":"Share to a group or contact","Copier le message":"Copy the message","Par personne":"Per person","Aucun destinataire.":"No recipient.","Message copié.":"Message copied.","Ajoutez d’abord un numéro.":"Add a number first.","Numéro WhatsApp":"WhatsApp number","Utilisé par les RH pour vous écrire sur WhatsApp.":"Used by HR to message you on WhatsApp.","Numéro enregistré.":"Number saved.","Enregistrement impossible.":"Could not save.","Test programmé : la notification sonne dans 15 secondes. Vous pouvez fermer l’application.":"Test scheduled: the notification rings in 15 seconds. You can close the app.","Si une notification n’arrive pas : Réglages du téléphone > Applications > Novarea Training > Batterie > « Non restreinte ».":"If a notification does not arrive: phone Settings > Apps > Novarea Training > Battery > “Unrestricted”.","Jour précédent":"Previous day","Jour suivant":"Next day","Copier le texte WhatsApp":"Copy the WhatsApp text","Aperçu de l'image WhatsApp":"WhatsApp image preview",
 "Équipe et accès":"Team and access","Invitez une personne par e-mail et choisissez son rôle. Elle crée son mot de passe à la première connexion.":"Invite a person by e-mail and choose their role. They create their password at first sign-in.",
 "Chargement…":"Loading…","e-mail":"e-mail","Nom (facultatif)":"Name (optional)","Inviter":"Invite","Accès actifs":"Active access","Invitations en attente":"Pending invitations","E-mail":"E-mail","Rôle":"Role",
 "Invitation impossible.":"Invitation failed.","Invitation enregistrée.":"Invitation saved.","Changement impossible.":"Change failed.","Rôle modifié.":"Role updated.",
@@ -171,6 +171,12 @@ function subscribe(){
   if(role!=='rh')sb.channel('ntb_msgs').on('postgres_changes',{event:'INSERT',schema:'public',table:'ntb_msgs'},()=>checkMsgs()).subscribe();
 }
 const dl={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:'text/plain;charset=utf-8'});
+  const cap=window.Capacitor;
+  if(cap&&cap.isNativePlatform&&cap.isNativePlatform()){
+    const b64=await new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.onerror=ko;f.readAsDataURL(b);});
+    const w=await cap.Plugins.Filesystem.writeFile({path:filename,data:b64,directory:'CACHE'});
+    try{await cap.Plugins.Share.share({title:filename,files:[w.uri]});}catch(e){throw {code:'declined'};}
+    return;}
   const u=URL.createObjectURL(b);const a=h('a',{href:u,download:filename});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);}};
 function setStatus(m){const e=$('#status');if(!e)return;e.textContent=T(online?'Données partagées en ligne':'Connexion…');}
 /* ---------- connexion ---------- */
@@ -302,6 +308,10 @@ function siteSwitch(){
   return h('span',{class:'swrap'},h('div',{class:'lang site siteg',role:'group','aria-label':'Site'},b('NTB'),b('NTT')),lg);}
 /* ---------- rappels de séance (notifications push, 15 min et 5 min avant) ---------- */
 const VAPID_PUB='BF2FszV1h_IrJgLCR8cbWGBIACQb31rafdQ9bWXaAizD8AWTgN63rj7hwDmyBV0dFgqr7PnqYt_xO6DPm4n2_js';
+/* application Android (APK) : les rappels sont programmés sur le téléphone lui-même */
+const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const LN=NATIVE&&window.Capacitor.Plugins.LocalNotifications;
+const nativeOk=async()=>{try{return (await LN.checkPermissions()).display==='granted';}catch(e){return false;}};
 const PUSH_OK='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const SLOT_START=[[12,0],[13,45]],SLOT_HM=['12h00','13h45'];
 const b64u=x=>{const r=atob((x+'='.repeat((4-x.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0));};
@@ -325,9 +335,10 @@ async function disablePush(){
 }
 let lastSync=0;document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncReminders().catch(()=>{});});
 async function syncReminders(force){
-  if(!PUSH_OK||!user||!role||Notification.permission!=='granted')return;
+  if(!user||!role)return;
+  if(NATIVE){if(!await nativeOk())return;}else if(!PUSH_OK||Notification.permission!=='granted')return;
   if(!force&&Date.now()-lastSync<30*60000)return;
-  const sub=await pushSub();if(!sub)return;
+  if(!NATIVE&&!await pushSub())return;
   lastSync=Date.now();
   const now=Date.now(),lim=now+21*864e5,jobs=[],seen=new Set(),en=LANG==='en';
   cycles().forEach(c=>{
@@ -347,15 +358,40 @@ async function syncReminders(force){
           trainer:names.join('|'),ed_keys:l.map(x=>x.key)});});
     });
   });
+  if(NATIVE){await nativeSchedule(jobs);return;}
   try{
     await sb.from('ntb_push_jobs').delete().eq('user_id',user.id).is('sent_at',null).gt('fire_at',new Date().toISOString());
     for(let i=0;i<jobs.length;i+=100)await sb.from('ntb_push_jobs').insert(jobs.slice(i,i+100));
   }catch(e){console.error(e);}
 }
+async function nativeSchedule(jobs){
+  try{
+    await LN.createChannel({id:'rappels',name:'Rappels de séance',importance:5,visibility:1,vibration:true});
+    const old=(await LN.getPending()).notifications.filter(n=>n.id<900000);
+    if(old.length)await LN.cancel({notifications:old.map(n=>({id:n.id}))});
+    jobs.sort((a,b)=>a.fire_at<b.fire_at?-1:1);
+    const list=jobs.slice(0,200).map((j,i)=>({id:i+1,title:j.title,body:j.body,channelId:'rappels',schedule:{at:new Date(j.fire_at),allowWhileIdle:true}}));
+    if(list.length)await LN.schedule({notifications:list});
+  }catch(e){console.error(e);}}
+async function nativeEnable(){
+  const r=await LN.requestPermissions();if(r.display!=='granted')throw new Error('denied');
+  await syncReminders(true);}
+async function nativeTest(){
+  try{await LN.createChannel({id:'rappels',name:'Rappels de séance',importance:5,visibility:1,vibration:true});
+    await LN.schedule({notifications:[{id:900001,title:LANG==='en'?'Test reminder':'Rappel de test',body:LANG==='en'?'Reminders work on this phone.':'Les rappels fonctionnent sur ce téléphone.',channelId:'rappels',schedule:{at:new Date(Date.now()+15000),allowWhileIdle:true}}]});return true;}catch(e){return false;}}
+function nativeRow(){
+  const box=h('div',null);
+  const draw=async()=>{box.replaceChildren();
+    if(await nativeOk())box.append(h('p',{class:'mute',style:'margin:0 0 8px'},'✓ '+T('Rappels activés : 15 min et 5 min avant chaque training.')),
+      h('button',{class:'btn ghost sm',type:'button',onclick:async()=>toast(T(await nativeTest()?'Test programmé : la notification sonne dans 15 secondes. Vous pouvez fermer l’application.':'Envoi impossible.'))},'Envoyer un test'),
+      h('p',{class:'mute',style:'margin:8px 0 0;font-size:12.5px;line-height:1.5'},'Si une notification n’arrive pas : Réglages du téléphone > Applications > Novarea Training > Batterie > « Non restreinte ».'));
+    else box.append(h('button',{class:'btn sm',type:'button',onclick:async()=>{try{await nativeEnable();toast(T('Rappels activés.'));}catch(e){toast(T('Autorisation refusée.'));}draw();}},'Activer les rappels'));};
+  draw();return box;}
 async function pushTest(){
   const r=await sb.from('ntb_push_jobs').insert({user_id:user.id,fire_at:new Date().toISOString(),kind:0,title:LANG==='en'?'Test reminder':'Rappel de test',body:LANG==='en'?'Reminders work on this device.':'Les rappels fonctionnent sur cet appareil.',trainer:'',ed_keys:[]});
   return !r.error;}
 function pushRow(o){
+  if(NATIVE)return nativeRow();
   const box=h('div',null);
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
   const draw=async()=>{
@@ -381,7 +417,7 @@ function openSettings(){
     row('Langue',seg([['fr','Français'],['en','English']],LANG,setLang)),
     row('Apparence',seg([['auto','Auto'],['light','Clair'],['dark','Sombre']],themeNow(),setTheme))];
   if(role!=='formateur')rows.push(row('Cycle',h('select',{class:'cycsel','aria-label':'Cycle',onchange:e=>{S.cyc=e.target.value;S.day=null;o.remove();render();}},cycles().map(x=>h('option',{value:x.id,selected:x.id===S.cyc},x.name)))));
-  const standalone=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
+  const standalone=NATIVE||matchMedia('(display-mode:standalone)').matches||navigator.standalone;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
   if(standalone)rows.push(row('Application',h('span',{class:'mute'},'✓ '+T('Application installée'))));
   else rows.push(row('Application',h('div',null,
@@ -1261,12 +1297,13 @@ function attBlock(s){
         h('td',null,h('div',{class:'pa'},h('button',{class:'p'+(r.p===1?' on':''),onclick:()=>upd(r.n,{p:1})},'Présent'),h('button',{class:'a'+(r.p===0?' on':''),onclick:()=>upd(r.n,{p:0,q:null})},'Absent'))),
         h('td',null,r.p===1?h('select',{'aria-label':'Note du quiz pour '+r.n,onchange:e=>upd(r.n,{q:e.target.value===''?null:+e.target.value})},[h('option',{value:''},'—'),...[0,1,2,3,4,5].map(v=>h('option',{value:v,selected:r.q===v},v+' / 5'))]):'—')))))));}
 function pushBanner(){
-  if(role!=='formateur'||!PUSH_OK||Notification.permission!=='default')return null;
+  if(role!=='formateur'||(!NATIVE&&(!PUSH_OK||Notification.permission!=='default')))return null;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);if(ios&&!(matchMedia('(display-mode:standalone)').matches||navigator.standalone))return null;
   const k='ntb_pushask_'+user.id;try{if(localStorage.getItem(k))return null;}catch(e){}
   const b=h('section',{class:'panel pushask'},h('b',null,'Activer les rappels de séance'),h('p',{class:'mute',style:'margin:4px 0 10px'},'Recevez une notification 15 min et 5 min avant chaque training, même application fermée.'),
-    h('div',{class:'row'},h('button',{class:'btn sm',type:'button',onclick:async()=>{try{await enablePush();toast(T('Rappels activés.'));}catch(e){toast(T('Autorisation refusée.'));}try{localStorage.setItem(k,'1');}catch(e){}b.remove();}},'Activer'),
+    h('div',{class:'row'},h('button',{class:'btn sm',type:'button',onclick:async()=>{try{await (NATIVE?nativeEnable():enablePush());toast(T('Rappels activés.'));}catch(e){toast(T('Autorisation refusée.'));}try{localStorage.setItem(k,'1');}catch(e){}b.remove();}},'Activer'),
       h('button',{class:'btn ghost sm',type:'button',onclick:()=>{try{localStorage.setItem(k,'1');}catch(e){}b.remove();}},'Plus tard')));
+  if(NATIVE)nativeOk().then(ok=>{if(ok)b.remove();});
   return b;}
 function vMon(c){
   ensure(c);const ds=daysOf(c);const mine=myTrainerNames(c);const all=trainerNames(c);
