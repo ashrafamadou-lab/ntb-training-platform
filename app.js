@@ -595,6 +595,12 @@ function slotCell(s,conf){return h('div',{class:'slot clk tr-'+s.track+(s.off?' 
 const CS_CHEV='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
 const CS_CHECK='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function csClose(){document.querySelectorAll('.cs-ov').forEach(o=>o.remove());}
+function labelTables(){
+  document.querySelectorAll('.tw table').forEach(t=>{
+    const hd=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());if(!hd.length)return;
+    t.parentElement.classList.add('stack-m');
+    t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>{if(td.dataset.l!==(hd[i]||''))td.dataset.l=hd[i]||'';}));});}
+new MutationObserver(labelTables).observe(document.documentElement,{childList:true,subtree:true});
 function enhanceSelect(sel){
   if(sel._cs||sel.multiple||sel.hasAttribute('data-native')||!sel.parentNode)return;sel._cs=true;
   const wrap=h('span',{class:'cs'});
@@ -757,13 +763,13 @@ function vMessages(){
       if(chWa)msgShowWa(r.data,rc,contacts);
       drawHist();
     }},'Envoyer');
-    comp.replaceChildren(h('h2',null,'Nouveau message'),
+    comp.replaceChildren(...[h('h2',null,'Nouveau message'),
       h('label',null,'Titre',ti),h('label',null,'Message',ta),
       h('div',{class:'lbl'},'Destinataires'),seg,pick,
       h('div',{class:'lbl'},'Canaux'),
       h('div',{class:'chks'},chk('Pop-up dans l’application',chPopup,v=>chPopup=v),chk('Notification sur le téléphone',chPush,v=>chPush=v),chk('WhatsApp (ouvre les conversations)',chWa,v=>chWa=v)),
       h('p',{class:'mute',style:'margin:6px 0 0;font-size:12.5px'},'La notification téléphone n’arrive qu’aux personnes qui ont activé les rappels. WhatsApp s’ouvre avec le message prêt : il suffit d’appuyer sur Envoyer.'),
-      h('div',{class:'row',style:'margin-top:14px'},send));
+      h('div',{class:'row',style:'margin-top:14px'},send)].filter(Boolean));
   };
   const drawHist=async()=>{
     const [m,rd]=await Promise.all([sb.from('ntb_msgs').select('*').order('created_at',{ascending:false}).limit(30),sb.from('ntb_msg_reads').select('msg_id,user_id')]);

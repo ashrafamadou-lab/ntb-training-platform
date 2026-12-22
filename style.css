@@ -959,3 +959,27 @@ label .cs,.bar .cs{min-width:150px}
 .wan{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .btn.dis{opacity:.45}
 @media (max-width:640px){.warow{grid-template-columns:1fr auto}.warow .wan{grid-column:1/-1}}
+
+/* ===== DÉBORDEMENTS (téléphone) ===== */
+main,.dlg{min-width:0;overflow-wrap:break-word}
+.tw td,.card,.panel,.note{overflow-wrap:anywhere}
+.foot .fone{font-size:min(11.5px,2.3vw)!important;padding:0!important}
+@media (max-width:640px){
+  /* tableaux : une carte par ligne au lieu d'un défilement horizontal */
+  .tw.stack-m{overflow:visible!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0}
+  .tw.stack-m table,.tw.stack-m tbody,.tw.stack-m tr,.tw.stack-m td{display:block;width:auto!important;min-width:0!important;max-width:100%}
+  .tw.stack-m thead{display:none}
+  .tw.stack-m tr{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:10px}
+  .tw.stack-m td{border:0!important;padding:5px 0!important;text-align:left!important;white-space:normal!important}
+  .tw.stack-m td[data-l]:not([data-l=""])::before{content:attr(data-l);display:block;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
+  .tw.stack-m td:empty,.tw.stack-m td[data-l="N°"]{display:none}
+  .tw.stack-m td select,.tw.stack-m td input[type=text],.tw.stack-m td .cs{max-width:100%}
+  /* calendrier du mois : vraie grille de 5 jours */
+  .mg{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px}
+  .mg .mh{padding:2px 0;text-align:center;letter-spacing:0}
+  .mg .mc{min-height:64px;padding:6px 4px;border-radius:10px!important;gap:3px;align-items:center}
+  .mg .mc small{font-size:10px!important;text-align:center;line-height:1.2;overflow-wrap:normal}
+  .mg .mc .cchip{width:100%;height:4px;padding:0;border:0;border-radius:2px;background:var(--g);font-size:0}
+  .mg .mc>:not(.mn):not(small):not(.cchip){display:none}
+}
+@media (max-width:360px){.seg button{white-space:normal!important;line-height:1.25;padding-left:6px!important;padding-right:6px!important}}
