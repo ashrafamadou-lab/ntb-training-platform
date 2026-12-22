@@ -990,3 +990,19 @@ main,.dlg{min-width:0;overflow-wrap:break-word}
 :root[data-theme="dark"] .authcard input::placeholder{color:#a1a1a6}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .authcard h1,:root:not([data-theme="light"]) .authcard input{color:#fff!important}
 :root:not([data-theme="light"]) .authcard .linkbtn,:root:not([data-theme="light"]) .authcard .okmsg{color:#8fd3a6!important}}
+
+/* ===== GRAND ÉCRAN : la mise en page suit la largeur disponible ===== */
+@media (min-width:1500px){
+  .ot,.body2{max-width:2400px!important}
+}
+@media (min-width:1600px){
+  main .msgs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 20px;align-items:start}
+  main .msgs>:first-child{grid-column:1/-1}
+  main .msgs>.panel{margin-top:0;min-width:0}
+}
+@media (min-width:901px) and (min-height:800px){
+  .pklist{max-height:max(260px,42vh)}
+}
+/* historique des messages : boutons toujours visibles (la règle « au survol » vise le planning) */
+.msgs td>div>.btn.sm{position:static;opacity:1;min-height:30px}
+.msgs td>.row{flex-wrap:wrap;gap:6px}

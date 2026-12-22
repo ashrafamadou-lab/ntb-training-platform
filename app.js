@@ -84,9 +84,10 @@ const EN={"Rappel : vos effectifs ne sont pas encore confirmés.":"Reminder: you
 "Équipe et accès":"Team and access","Invitez une personne par e-mail et choisissez son rôle. Elle crée son mot de passe à la première connexion.":"Invite a person by e-mail and choose their role. They create their password at first sign-in.",
 "Chargement…":"Loading…","e-mail":"e-mail","Nom (facultatif)":"Name (optional)","Inviter":"Invite","Accès actifs":"Active access","Invitations en attente":"Pending invitations","E-mail":"E-mail","Rôle":"Role",
 "Invitation impossible.":"Invitation failed.","Invitation enregistrée.":"Invitation saved.","Changement impossible.":"Change failed.","Rôle modifié.":"Role updated.",
-"Votre rôle":"Your role","Mode clair":"Light mode","Mode sombre":"Dark mode","Langue":"Language"
+"Aucun":"None","Rechercher une personne…":"Search for a person…","accès non créé":"no access yet","sans pop-up":"no pop-up","Votre rôle":"Your role","Mode clair":"Light mode","Mode sombre":"Dark mode","Langue":"Language"
 };
 const RX=[
+[/^(\d+) sélectionné\(s\)$/,'$1 selected'],[/^(\d+) \/ (\d+) lu\(s\)$/,'$1 / $2 read'],
 [/^Métier (.+)$/,'Trade skill $1'],[/^Geste au poste (.+)$/,'Hands-on skill $1'],[/^Tronc commun (.+)$/,'Common core $1'],[/^Compréhension (.+)$/,'Comprehension $1'],[/^Entretien (.+)$/,'Interview $1'],
 [/^(\d+) séances en conflit de formateur$/,'$1 sessions with a trainer conflict'],[/^(\d+) séances sans formateur confirmé dans les 5 prochains jours$/,'$1 sessions without a confirmed trainer in the next 5 days'],[/^(\d+) feuilles de présence non saisies aujourd’hui$/,'$1 attendance sheets not entered today'],
 [/^(\d+) séances$/,'$1 sessions'],[/^(\d+) sourcées$/,'$1 sourced'],[/^(\d+) à valider$/,'$1 to validate'],[/^(\d+) participants$/,'$1 participants'],[/^Groupe (.+)$/,'Group $1'],[/^(.+) · (\d+) \/ 20 feuilles saisies$/,'$1 · $2 / 20 sheets entered'],
@@ -739,7 +740,7 @@ function msgShowWa(msg,rc,contacts){
     h('div',{class:'row',style:'margin-top:14px'},h('button',{class:'btn ghost',type:'button',onclick:()=>o.remove()},'Fermer'))));
 }
 function vMessages(){
-  const box=h('div',null,head('Messages aux formateurs','Envoyez une annonce : pop-up dans l’interface des formateurs, notification sur le téléphone et WhatsApp, au choix.'));
+  const box=h('div',{class:'msgs'},head('Messages aux formateurs','Envoyez une annonce : pop-up dans l’interface des formateurs, notification sur le téléphone et WhatsApp, au choix.'));
   const comp=h('div',{class:'panel'},h('p',{class:'mute'},'Chargement…')),hist=h('div',{class:'panel'});
   box.append(comp,hist);
   let people=[],contacts={},mode='all',query='';const sel=new Set();let chPopup=true,chPush=true,chWa=false;
@@ -764,7 +765,7 @@ function vMessages(){
     if(mode==='pick'){
       const list=h('div',{class:'pklist'});
       const fill=()=>{const qq=query.trim().toLowerCase();list.replaceChildren(...people.filter(x=>!qq||x.name.toLowerCase().includes(qq)||x.email.includes(qq)).map(x=>
-        h('label',{class:'chk pk'},h('input',{type:'checkbox',checked:sel.has(x.email),onchange:e=>{e.target.checked?sel.add(x.email):sel.delete(x.email);cnt.textContent=sel.size+' sélectionné(s)';}}),
+        h('label',{class:'chk pk'},h('input',{type:'checkbox',checked:sel.has(x.email),onchange:e=>{e.target.checked?sel.add(x.email):sel.delete(x.email);cnt.textContent=T(sel.size+' sélectionné(s)');}}),
           h('span',{class:'pkn'},x.name),h('small',{class:'mute'},ROLES[x.role]||''),x.uid?null:h('span',{class:'pill warn'},'accès non créé'))));
         if(!list.children.length)list.append(h('p',{class:'mute',style:'padding:8px'},'Aucun résultat.'));};
       const cnt=h('span',{class:'mute'},sel.size+' sélectionné(s)');
