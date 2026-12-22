@@ -612,7 +612,7 @@ function buildShell(){
     themeBtn(ic),
     h('button',{class:'ibtn',type:'button',title:'Paramètres','aria-label':'Paramètres',onclick:()=>openSettings()},ic(ICON_GEAR)),
     );
-  const nav=h('nav',{class:'snav','aria-label':'Navigation'},...items.map(([v,l,p])=>h('a',{href:'#'+v,'data-v':v,title:l},ic(p),h('span',{class:'lb'},l),h('span',{class:'sh'},SHORT[v]||l))));
+  const nav=h('nav',{class:'snav','aria-label':'Navigation'},h('div',{class:'navlist'},...items.map(([v,l,p])=>h('a',{href:'#'+v,'data-v':v,title:l},ic(p),h('span',{class:'lb'},l),h('span',{class:'sh'},SHORT[v]||l)))));
   nav.prepend(h('div',{class:'navh'},'Novarea Training'));
   const who=(myName||(user&&user.email)||'').trim(),ini=who.split(/[\s@._+-]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
   nav.append(h('div',{class:'navme'},h('span',{class:'av','aria-hidden':'true'},ini),h('span',{class:'who2',title:who},h('b',null,who),h('small',null,ROLES[role]||'')),

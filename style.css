@@ -1080,3 +1080,25 @@ main,.dlg{min-width:0;overflow-wrap:break-word}
 @media (max-width:900px){.body2>.snav .navme{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));padding:12px 4px calc(16px + env(safe-area-inset-bottom));margin-bottom:calc(-16px - env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 92%,transparent)}}
 .navme .who2{text-align:left;align-items:flex-start}
 @media (max-width:900px){.body2>.snav .navme{background:var(--surface)}}
+
+/* ===== PANNEAU LISSE : la liste défile seule, le profil fait corps avec le panneau, bord en halo flou ===== */
+.snav{overflow:hidden!important}
+.navlist{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:3px;overscroll-behavior:contain;scrollbar-width:none}
+.navlist::-webkit-scrollbar{display:none}
+.snav .navme{margin-top:8px;position:static;background:transparent}
+@media (max-width:900px){
+  .body2>.snav{width:min(300px,82vw);overflow:hidden!important;padding-right:14px!important;padding-left:14px!important;
+    -webkit-mask-image:none;mask-image:none;border-radius:0 30px 30px 0!important;
+    background:color-mix(in srgb,var(--surface) 86%,transparent)!important}
+  .body2>.snav,body.navopen .body2>.snav{box-shadow:0 0 28px 6px color-mix(in srgb,var(--surface) 62%,transparent),18px 0 70px 8px rgba(3,30,18,.26)!important}
+  .body2>.snav .navme{position:static;margin:8px 0 0;padding:14px 4px 0;background:transparent;border-top:1px solid var(--line)}
+  .navbg{background:rgba(5,18,11,.3)}
+}
+/* l'arrière-plan est flouté quand le panneau est ouvert */
+@media (max-width:900px){.navbg{-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);background:rgba(5,18,11,.22);will-change:opacity}}
+@media (max-width:900px){
+  body.navanim .navlist>a{animation:navIn .42s cubic-bezier(.32,.72,0,1) backwards}
+  body.navanim .navlist>a:nth-child(2){animation-delay:.02s}body.navanim .navlist>a:nth-child(3){animation-delay:.04s}body.navanim .navlist>a:nth-child(4){animation-delay:.06s}
+  body.navanim .navlist>a:nth-child(5){animation-delay:.08s}body.navanim .navlist>a:nth-child(6){animation-delay:.1s}body.navanim .navlist>a:nth-child(n+7){animation-delay:.12s}
+}
+@media (prefers-reduced-motion:reduce){body.navanim .navlist>a{animation:none!important}}
