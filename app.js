@@ -611,7 +611,7 @@ function buildShell(){
     h('select',{id:'cycsel',class:'cycsel','aria-label':'Cycle',onchange:e=>{S.cyc=e.target.value;S.day=null;render();}}),siteSwitch(),
     themeBtn(ic),
     h('button',{class:'ibtn',type:'button',title:'Paramètres','aria-label':'Paramètres',onclick:()=>openSettings()},ic(ICON_GEAR)),
-    h('button',{class:'ibtn',type:'button',title:'Se déconnecter','aria-label':'Se déconnecter',onclick:async()=>{await sb.auth.signOut();location.reload();}},ic(ICON_OUT)));
+    );
   const nav=h('nav',{class:'snav','aria-label':'Navigation'},...items.map(([v,l,p])=>h('a',{href:'#'+v,'data-v':v,title:l},ic(p),h('span',{class:'lb'},l),h('span',{class:'sh'},SHORT[v]||l))));
   nav.prepend(h('div',{class:'navh'},'Novarea Training'));
   const who=(myName||(user&&user.email)||'').trim(),ini=who.split(/[\s@._+-]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
