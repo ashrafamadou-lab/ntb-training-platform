@@ -1130,3 +1130,10 @@ body.authpage .aintro h2{font-family:var(--head);color:#fff!important;font-size:
 }
 :root[data-theme="dark"] .authcard .lgimg{filter:brightness(1.8)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .authcard .lgimg{filter:brightness(1.8)}}
+
+/* ===== TÉLÉPHONE : la barre du haut reste fixe au défilement ===== */
+@media (max-width:900px){
+  html body .ot{position:sticky!important;top:calc(8px + env(safe-area-inset-top))!important;z-index:40!important}
+}
+/* rien ne défile au-dessus de la barre */
+@media (max-width:900px){html body .ot::before{content:"";position:absolute;left:-14px;right:-14px;bottom:calc(100% + 1px);height:calc(10px + env(safe-area-inset-top));background:var(--bg);pointer-events:none}}
