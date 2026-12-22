@@ -582,9 +582,24 @@ function effPanel(){
   return wrap;}
 
 /* menu latéral du téléphone : ouverture, fermeture (lien, fond, glissement, Échap) */
-function navOpen(on){document.body.classList.toggle('navopen',on);document.documentElement.classList.toggle('navlock',on);const b=$('.colbtn');if(b)b.setAttribute('aria-expanded',on?'true':'false');}
-function swipeClose(el){let x=null,y=0;el.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY;},{passive:true});
-  el.addEventListener('touchend',e=>{if(x===null)return;const t=e.changedTouches[0],dx=t.clientX-x;if(dx<-50&&Math.abs(dx)>Math.abs(t.clientY-y))navOpen(false);x=null;},{passive:true});}
+function navOpen(on){if(!on)document.body.classList.remove('navanim');document.body.classList.toggle('navopen',on);document.documentElement.classList.toggle('navlock',on);const b=$('.colbtn');if(b)b.setAttribute('aria-expanded',on?'true':'false');}
+/* le panneau suit le doigt : glisser depuis le bord gauche pour ouvrir, vers la gauche pour fermer */
+(function(){let d=null;
+  const clear=()=>{const n=$('nav.snav'),bg=$('.navbg');if(n){n.style.transition=n.style.transform=n.style.visibility='';}if(bg){bg.style.transition=bg.style.opacity='';}};
+  document.addEventListener('touchstart',e=>{d=null;if(e.touches.length>1||!matchMedia('(max-width:900px)').matches||document.querySelector('.ov,.cs-ov'))return;
+    const n=$('nav.snav');if(!n)return;const open=document.body.classList.contains('navopen'),t=e.touches[0];
+    if(!open&&t.clientX>28)return;if(open&&!e.target.closest('.snav,.navbg'))return;
+    d={n,open,x:t.clientX,y:t.clientY,w:n.offsetWidth,on:false,p:open?1:0,lx:t.clientX,lt:e.timeStamp,v:0};},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!d)return;const t=e.touches[0],dx=t.clientX-d.x,dy=t.clientY-d.y;
+    if(!d.on){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;if(Math.abs(dy)>Math.abs(dx)){d=null;return;}
+      d.on=true;document.body.classList.remove('navanim');d.n.style.transition='none';d.n.style.visibility='visible';const bg=$('.navbg');if(bg)bg.style.transition='none';}
+    const dt=e.timeStamp-d.lt;if(dt>0)d.v=(t.clientX-d.lx)/dt;d.lx=t.clientX;d.lt=e.timeStamp;
+    d.p=Math.max(0,Math.min(1,(d.open?1:0)+dx/d.w));
+    d.n.style.transform='translate3d('+((d.p-1)*d.w)+'px,0,0)';const bg=$('.navbg');if(bg)bg.style.opacity=d.p;},{passive:true});
+  const end=e=>{if(!d)return;const c=d;d=null;if(!c.on)return;
+    const v=e.timeStamp-c.lt>90?0:c.v,go=v>.35?true:v<-.35?false:c.p>.5;
+    clear();navOpen(go);};
+  document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',end,{passive:true});})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('navopen'))navOpen(false);});
 matchMedia('(min-width:901px)').addEventListener('change',e=>{if(e.matches)navOpen(false);});
 function buildShell(){
@@ -592,7 +607,7 @@ function buildShell(){
   const ic=p=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('fill','none');s.setAttribute('stroke','currentColor');s.setAttribute('stroke-width','1.8');s.setAttribute('stroke-linecap','round');s.setAttribute('stroke-linejoin','round');const q=document.createElementNS('http://www.w3.org/2000/svg','path');q.setAttribute('d',p);s.append(q);return s;};
   const items=NAV.filter(n=>role!=='formateur'||FORM_VIEWS.includes(n[0])).concat(role==='rh'?[['messages','Messages','M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'],['equipe','Équipe','M16 11a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0']]:[]);
   const sres=h('div',{class:'sres'});const gs=h('input',{id:'gs',type:'search',placeholder:'Rechercher… ( / )','aria-label':'Recherche globale',oninput:e=>runSearch(e.target.value,sres)});
-  const top=h('header',{class:'ot'},h('button',{class:'colbtn',type:'button','aria-label':'Menu',onclick:()=>{if(matchMedia('(max-width:900px)').matches){navOpen(!document.body.classList.contains('navopen'));return;}document.body.classList.toggle('nc');try{localStorage.setItem('ntb_nc',document.body.classList.contains('nc')?'1':'0');}catch(e){}}},ic('M4 6h16M4 12h16M4 18h16')),brandEl('a','#accueil'),h('div',{class:'sbox'},gs,sres),h('span',{class:'sp'}),h('button',{id:'bell',class:'bell',type:'button','aria-label':'Alertes',onclick:e=>{e.stopPropagation();openBell(e.currentTarget);}},ic('M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0')),
+  const top=h('header',{class:'ot'},h('button',{class:'colbtn',type:'button','aria-label':'Menu',onclick:()=>{if(matchMedia('(max-width:900px)').matches){const o=!document.body.classList.contains('navopen');document.body.classList.toggle('navanim',o);navOpen(o);return;}document.body.classList.toggle('nc');try{localStorage.setItem('ntb_nc',document.body.classList.contains('nc')?'1':'0');}catch(e){}}},ic('M4 6h16M4 12h16M4 18h16')),brandEl('a','#accueil'),h('div',{class:'sbox'},gs,sres),h('span',{class:'sp'}),h('button',{id:'bell',class:'bell',type:'button','aria-label':'Alertes',onclick:e=>{e.stopPropagation();openBell(e.currentTarget);}},ic('M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0')),
     h('select',{id:'cycsel',class:'cycsel','aria-label':'Cycle',onchange:e=>{S.cyc=e.target.value;S.day=null;render();}}),siteSwitch(),
     themeBtn(ic),
     h('button',{class:'ibtn',type:'button',title:'Paramètres','aria-label':'Paramètres',onclick:()=>openSettings()},ic(ICON_GEAR)),
@@ -600,7 +615,7 @@ function buildShell(){
   const nav=h('nav',{class:'snav','aria-label':'Navigation'},...items.map(([v,l,p])=>h('a',{href:'#'+v,'data-v':v,title:l},ic(p),h('span',{class:'lb'},l),h('span',{class:'sh'},SHORT[v]||l))));
   nav.prepend(h('div',{class:'navh'},'Novarea Training'));
   nav.addEventListener('click',e=>{if(e.target.closest('a'))navOpen(false);});
-  const navbg=h('div',{class:'navbg',onclick:()=>navOpen(false)});swipeClose(nav);swipeClose(navbg);
+  const navbg=h('div',{class:'navbg',onclick:()=>navOpen(false)});
   const foot=h('footer',{class:'foot'},
       h('div',{class:'ftxt fone'},h('b',null,'Novarea Training Platform'),' · Novarea Textiles · ',h('a',{href:'mailto:info@novarea-textiles.com'},'info@novarea-textiles.com')),
       h('span',{id:'status',hidden:true},''));
