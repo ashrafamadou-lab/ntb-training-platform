@@ -84,7 +84,7 @@ const EN={"Rappel : vos effectifs ne sont pas encore confirmés.":"Reminder: you
 "Équipe et accès":"Team and access","Invitez une personne par e-mail et choisissez son rôle. Elle crée son mot de passe à la première connexion.":"Invite a person by e-mail and choose their role. They create their password at first sign-in.",
 "Chargement…":"Loading…","e-mail":"e-mail","Nom (facultatif)":"Name (optional)","Inviter":"Invite","Accès actifs":"Active access","Invitations en attente":"Pending invitations","E-mail":"E-mail","Rôle":"Role",
 "Invitation impossible.":"Invitation failed.","Invitation enregistrée.":"Invitation saved.","Changement impossible.":"Change failed.","Rôle modifié.":"Role updated.",
-"Aucun":"None","Rechercher une personne…":"Search for a person…","accès non créé":"no access yet","sans pop-up":"no pop-up","Votre rôle":"Your role","Mode clair":"Light mode","Mode sombre":"Dark mode","Langue":"Language"
+"Former, suivre, progresser.":"Train, track, progress.","La plateforme de formation de Novarea Textiles Bénin.":"The training platform of Novarea Textiles Bénin.","Programme du jour":"Today’s schedule","Chaque formateur voit ses séances, ses salles et ses groupes.":"Each trainer sees their sessions, rooms and groups.","Présences et quiz":"Attendance and quizzes","La feuille de présence se remplit en quelques touches.":"The attendance sheet is filled in a few taps.","Rappels de séance":"Session reminders","Une notification 15 et 5 minutes avant le début.":"A notification 15 and 5 minutes before the start.","Aucun":"None","Rechercher une personne…":"Search for a person…","accès non créé":"no access yet","sans pop-up":"no pop-up","Votre rôle":"Your role","Mode clair":"Light mode","Mode sombre":"Dark mode","Langue":"Language"
 };
 const RX=[
 [/^(\d+) sélectionné\(s\)$/,'$1 selected'],[/^(\d+) \/ (\d+) lu\(s\)$/,'$1 / $2 read'],
@@ -181,6 +181,18 @@ const dl={save:async({filename,data})=>{const b=data instanceof Blob?data:new Bl
   const u=URL.createObjectURL(b);const a=h('a',{href:u,download:filename});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);}};
 function setStatus(m){const e=$('#status');if(!e)return;e.textContent=T(online?'Données partagées en ligne':'Connexion…');}
 /* ---------- connexion ---------- */
+/* volet de présentation à côté du formulaire de connexion */
+function authIntro(){
+  const item=(ico,t,d)=>h('li',null,h('span',{class:'aic','aria-hidden':'true'},ico),h('div',null,h('b',null,t),h('span',null,d)));
+  return h('section',{class:'aintro'},
+    h('div',{class:'abrand'},h('img',{src:'icon-192.png?v=2',alt:'',width:44,height:44}),h('span',null,'Novarea Training')),
+    h('h2',null,'Former, suivre, progresser.'),
+    h('p',{class:'alead'},'La plateforme de formation de Novarea Textiles Bénin.'),
+    h('ul',null,
+      item('◷','Programme du jour','Chaque formateur voit ses séances, ses salles et ses groupes.'),
+      item('✓','Présences et quiz','La feuille de présence se remplit en quelques touches.'),
+      item('◉','Rappels de séance','Une notification 15 et 5 minutes avant le début.')));
+}
 function authScreen(msg){
   document.body.className='authpage';
   const app=$('#app');app.replaceChildren();document.body.classList.toggle('role-formateur',role==='formateur');
@@ -206,7 +218,7 @@ function authScreen(msg){
     start();}},
     brandEl('div'),h('h1',null,'Connexion'),h('p',null,'Novarea Textiles Bénin · Ressources Humaines'),em,pw,err,btn,forgot,sw);
   sw.onclick=()=>{mode=mode==='in'?'up':'in';btn.textContent=T(mode==='in'?'Se connecter':'Créer mon accès');sw.textContent=T(mode==='in'?'Première connexion ? Créer mon accès':'J’ai déjà un accès');forgot.hidden=mode!=='in';pw.autocomplete=mode==='in'?'current-password':'new-password';};
-  app.append(h('div',{class:'authprefs'},prefsBar()),h('div',{class:'authwrap'},form));
+  app.append(h('div',{class:'authprefs'},prefsBar()),h('div',{class:'authwrap two'},authIntro(),form));
 }
 function newPwScreen(){
   document.body.className='authpage';
@@ -221,7 +233,7 @@ function newPwScreen(){
     if(f.error){err.textContent=f.error.message;return;}
     history.replaceState(null,'',location.pathname);toast(T('Mot de passe modifié.'));start();}},
     brandEl('div'),h('h1',null,'Nouveau mot de passe'),a,b,err,btn);
-  app.append(h('div',{class:'authprefs'},prefsBar()),h('div',{class:'authwrap'},form));
+  app.append(h('div',{class:'authprefs'},prefsBar()),h('div',{class:'authwrap two'},authIntro(),form));
 }
 function pendingScreen(email){
   document.body.className='authpage';const app=$('#app');app.replaceChildren(h('div',{class:'authwrap'},h('div',{class:'authcard'},
