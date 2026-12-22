@@ -1,5 +1,5 @@
 /* Novarea Training Platform — coque hors ligne. Les données (Supabase) ne sont jamais mises en cache. */
-const CACHE='ntb-shell-v2';
+const CACHE='ntb-shell-v3';
 const SHELL=['/','/style.css','/app.js','/logo.png','/manifest.json','/icon-192.png','/icon-512.png',
 '/fonts/inter-latin-400-normal.woff2','/fonts/inter-latin-500-normal.woff2','/fonts/inter-latin-600-normal.woff2','/fonts/inter-latin-700-normal.woff2','/fonts/manrope-latin-700-normal.woff2','/fonts/manrope-latin-800-normal.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});

@@ -1102,3 +1102,5 @@ main,.dlg{min-width:0;overflow-wrap:break-word}
   body.navanim .navlist>a:nth-child(5){animation-delay:.08s}body.navanim .navlist>a:nth-child(6){animation-delay:.1s}body.navanim .navlist>a:nth-child(n+7){animation-delay:.12s}
 }
 @media (prefers-reduced-motion:reduce){body.navanim .navlist>a{animation:none!important}}
+
+@media (max-width:900px){.navh{display:flex;align-items:center;gap:10px}.navh img{border-radius:8px;flex:none}}
