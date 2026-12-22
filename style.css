@@ -983,3 +983,10 @@ main,.dlg{min-width:0;overflow-wrap:break-word}
   .mg .mc>:not(.mn):not(small):not(.cchip){display:none}
 }
 @media (max-width:360px){.seg button{white-space:normal!important;line-height:1.25;padding-left:6px!important;padding-right:6px!important}}
+
+/* lisibilité de l’écran de connexion en mode sombre */
+:root[data-theme="dark"] .authcard h1,:root[data-theme="dark"] .authcard input{color:#fff!important}
+:root[data-theme="dark"] .authcard .linkbtn,:root[data-theme="dark"] .authcard .okmsg{color:#8fd3a6!important}
+:root[data-theme="dark"] .authcard input::placeholder{color:#a1a1a6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .authcard h1,:root:not([data-theme="light"]) .authcard input{color:#fff!important}
+:root:not([data-theme="light"]) .authcard .linkbtn,:root:not([data-theme="light"]) .authcard .okmsg{color:#8fd3a6!important}}
