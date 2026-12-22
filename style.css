@@ -1059,3 +1059,24 @@ main,.dlg{min-width:0;overflow-wrap:break-word}
 }
 @keyframes navIn{from{opacity:0;transform:translate3d(-14px,0,0)}}
 @media (prefers-reduced-motion:reduce){.body2{transition:none!important}body.navanim .body2>.snav>*{animation:none!important}}
+
+/* ===== PROFIL ACTIF en bas du menu ===== */
+.snav .navme{margin-top:auto;position:sticky;bottom:0;z-index:2;display:flex;align-items:center;gap:10px;flex:0 0 auto;padding:10px 6px 4px;border-top:1px solid var(--line);background:var(--surface)}
+.navme .av{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;background:#046730;color:#fff;font-weight:700;font-size:13px}
+.navme .who2{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.navme .who2 b,.navme .who2 small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.navme .who2 b{font-size:13.5px;color:var(--ink)}.navme .who2 small{font-size:11.5px;color:var(--mute)}
+.navme button{width:36px;height:36px;flex:none;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.navme button svg{width:17px;height:17px}.navme button:hover{background:var(--wash)}
+@media (min-width:901px){body.nc .snav .navme{flex-direction:column;padding:10px 0 0}body.nc .navme .who2{display:none}}
+/* téléphone : bord du panneau fondu et flouté, sans trait net */
+@media (max-width:900px){
+  .body2>.snav{width:min(322px,86vw);border:0!important;border-radius:0!important;padding-right:34px!important;
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+  body.navopen .body2>.snav{box-shadow:none!important}
+  .body2>.snav .navme{background:transparent;border-top:1px solid var(--line);padding:12px 4px 2px;position:static}
+}
+/* le profil reste visible même quand la liste défile */
+@media (max-width:900px){.body2>.snav .navme{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));padding:12px 4px calc(16px + env(safe-area-inset-bottom));margin-bottom:calc(-16px - env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 92%,transparent)}}
+.navme .who2{text-align:left;align-items:flex-start}
+@media (max-width:900px){.body2>.snav .navme{background:var(--surface)}}
