@@ -1147,3 +1147,5 @@ body.authpage .aintro h2{font-family:var(--head);color:#fff!important;font-size:
 .nttf .btn{flex:none}
 @media (max-width:560px){.nttf{flex-wrap:wrap}.nttn{flex-basis:calc(100% - 60px)}.nttt td:first-child{white-space:normal}}
 .nttpage .hero::before{content:"NOVAREA TEXTILES · TOGO"!important}
+body.site-ntt .hero::before{content:"NOVAREA TEXTILES · TOGO"!important}
+body.site-ntt .cycsel{display:none!important}

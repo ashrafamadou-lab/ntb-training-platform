@@ -85,7 +85,8 @@ const EN={"Rappel : vos effectifs ne sont pas encore confirmés.":"Reminder: you
 "Chargement…":"Loading…","e-mail":"e-mail","Nom (facultatif)":"Name (optional)","Inviter":"Invite","Accès actifs":"Active access","Invitations en attente":"Pending invitations","E-mail":"E-mail","Rôle":"Role",
 "Invitation impossible.":"Invitation failed.","Invitation enregistrée.":"Invitation saved.","Changement impossible.":"Change failed.","Rôle modifié.":"Role updated.",
 "Former, suivre, progresser.":"Train, track, progress.","La plateforme de formation de Novarea Textiles Bénin.":"The training platform of Novarea Textiles Bénin.","Programme du jour":"Today’s schedule","Chaque formateur voit ses séances, ses salles et ses groupes.":"Each trainer sees their sessions, rooms and groups.","Présences et quiz":"Attendance and quizzes","La feuille de présence se remplit en quelques touches.":"The attendance sheet is filled in a few taps.","Rappels de séance":"Session reminders","Une notification 15 et 5 minutes avant le début.":"A notification 15 and 5 minutes before the start.","Aucun":"None","Rechercher une personne…":"Search for a person…","accès non créé":"no access yet","sans pop-up":"no pop-up","Votre rôle":"Your role","Mode clair":"Light mode","Mode sombre":"Dark mode","Langue":"Language",
-"Programme de formation et supports de l’usine du Togo.":"Training programme and materials of the Togo plant.","Cette section est réservée à l’équipe RH.":"This section is reserved for the HR team.","Supports de formation":"Training materials","Ajouter des documents":"Add documents","Documents internes, visibles uniquement après connexion.":"Internal documents, visible only after signing in.","Aucun document. Utilisez « Ajouter des documents ».":"No documents. Use “Add documents”.","Aucun document pour le moment.":"No documents yet.","Aucun planning NTT enregistré.":"No NTT schedule saved.","Télécharger":"Download","Téléchargement…":"Downloading…","Envoi":"Uploading","document(s) ajouté(s)":"document(s) added","échec(s)":"failed","Supprimer ce document ?":"Delete this document?","Formation NTT":"NTT training","Plannings":"Schedules","Cours d’anglais":"English classes","Affichages des départements":"Department displays","Discipline":"Discipline","Propreté et 5S":"Housekeeping and 5S","Ressources humaines et autres":"HR and other"
+"Programme de formation et supports de l’usine du Togo.":"Training programme and materials of the Togo plant.","Cette section est réservée à l’équipe RH.":"This section is reserved for the HR team.","Supports de formation":"Training materials","Ajouter des documents":"Add documents","Documents internes, visibles uniquement après connexion.":"Internal documents, visible only after signing in.","Aucun document. Utilisez « Ajouter des documents ».":"No documents. Use “Add documents”.","Aucun document pour le moment.":"No documents yet.","Aucun planning NTT enregistré.":"No NTT schedule saved.","Télécharger":"Download","Téléchargement…":"Downloading…","Envoi":"Uploading","document(s) ajouté(s)":"document(s) added","échec(s)":"failed","Supprimer ce document ?":"Delete this document?","Formation NTT":"NTT training","Plannings":"Schedules","Cours d’anglais":"English classes","Affichages des départements":"Department displays","Discipline":"Discipline","Propreté et 5S":"Housekeeping and 5S","Ressources humaines et autres":"HR and other",
+"Présence NTT":"NTT attendance","Participants NTT":"NTT participants","Profils NTT":"NTT profiles","Rapports NTT":"NTT reports","WhatsApp du jour NTT":"NTT WhatsApp of the day","Il manque les listes de participants.":"Participant lists are missing.","Il manque les listes de participants et les feuilles de présence.":"Participant lists and attendance sheets are missing.","Aucune image du jour n’est préparée pour NTT.":"No daily image has been prepared for NTT.","Pas encore disponible":"Not available yet","Pas encore disponible pour NTT":"Not available for NTT yet","Voir le planning NTT":"See the NTT schedule","Revenir à NTB":"Back to NTB","Planning NTT":"NTT schedule","Programme de formation de l’usine du Togo.":"Training programme of the Togo plant.","Supports NTT":"NTT materials","Documents de formation de l’usine du Togo.":"Training documents of the Togo plant.","Évaluations NTT":"NTT evaluations","Tests et quiz. Aucun résultat n’est encore enregistré pour NTT.":"Tests and quizzes. No results recorded for NTT yet.","Tests et quiz":"Tests and quizzes"
 };
 const RX=[
 [/^(\d+) sélectionné\(s\)$/,'$1 selected'],[/^(\d+) \/ (\d+) lu\(s\)$/,'$1 / $2 read'],
@@ -119,7 +120,7 @@ function prefsBar(site){
   const ib=h('button',{class:'pbtn inst',type:'button',hidden:!deferredInstall,title:'Installer l\u2019application','aria-label':'Installer l\u2019application',onclick:async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;ib.hidden=true;}},'⬇');
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;ib.hidden=false;});
   window.addEventListener('appinstalled',()=>{deferredInstall=null;ib.hidden=true;});
-  const sb2=c=>h('button',{class:'pbtn'+((c==='NTT')===(S.view==='ntt')?' on':''),type:'button','data-site':c,title:c==='NTT'?'Novarea Textiles Togo':'Novarea Textiles Bénin',onclick:()=>go(c==='NTT'?'ntt':(role==='formateur'?'mon':'accueil'))},c);
+  const sb2=c=>h('button',{class:'pbtn'+(c===siteNow()?' on':''),type:'button','data-site':c,title:c==='NTT'?'Novarea Textiles Togo':'Novarea Textiles Bénin',onclick:()=>setSite(c)},c);
   return h('div',{class:'prefs'},site?h('div',{class:'lang site',role:'group','aria-label':'Site'},sb2('NTB'),sb2('NTT')):null,h('div',{class:'lang',role:'group','aria-label':'Langue'},lb('FR'),lb('EN')),tb,ib);}
 
 /* ---------- utilitaires ---------- */
@@ -328,14 +329,27 @@ let rt=null;
 function schedule(){if(rt)return;rt=setTimeout(()=>{rt=null;const a=document.activeElement;
   if(document.querySelector('.cs-ov')||a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&$('main').contains(a)&&a.type!=='button'){schedule();return;}render();},120);}
 function go(v){location.hash=v;}
+/* site affiché : tant qu’on est sur NTT, chaque menu montre la version NTT (ou dit qu’elle n’existe pas encore) */
+const SHARED_VIEWS=['messages','equipe'];
+let SITE='NTB';try{if(sessionStorage.getItem('ntb_site')==='NTT')SITE='NTT';}catch(e){}
+function siteNow(){
+  if(role==='formateur')return 'NTB';
+  if(S.view==='ntt'&&SITE!=='NTT'){SITE='NTT';try{sessionStorage.setItem('ntb_site','NTT');}catch(e){}}
+  return SITE;}
+function setSite(c){
+  SITE=c;try{sessionStorage.setItem('ntb_site',c);}catch(e){}
+  const v=c==='NTT'?'ntt':(role==='formateur'?'mon':'accueil');
+  if(S.view===v||location.hash.slice(1)===v){S.view=v;render();}else go(v);
+}
 function render(){
   if(!cycInit){cycInit=true;const t=iso(new Date());const hit=cycles().find(x=>x.sessions.length&&daysOf(x).includes(t));if(hit&&hit.id!==S.cyc){S.cyc=hit.id;S.day=null;}}
   const c=cyc();ensure(c);setHello();
   const side=$('nav.snav');
-  document.querySelectorAll('[data-site]').forEach(b=>b.classList.toggle('on',(b.dataset.site==='NTT')===(S.view==='ntt')));
+  document.querySelectorAll('[data-site]').forEach(b=>b.classList.toggle('on',b.dataset.site===siteNow()));
+  document.body.classList.toggle('site-ntt',siteNow()==='NTT');
   if(side){side.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.v===(S.view==='profil'?'participants':S.view)));
     const on=side.querySelector('a.on');if(on&&side.scrollWidth>side.clientWidth+4){const L=on.offsetLeft-(side.clientWidth-on.offsetWidth)/2;if(Math.abs(side.scrollLeft-L)>8)side.scrollTo({left:Math.max(0,L),behavior:'smooth'});}}
-  const m=$('main');const sy=window.scrollY;m.replaceChildren(VIEWS[S.view](c));window.scrollTo(0,sy);post();
+  const m=$('main');const sy=window.scrollY;m.replaceChildren(siteNow()==='NTT'&&!SHARED_VIEWS.includes(S.view)?vNttPage(S.view):VIEWS[S.view](c));window.scrollTo(0,sy);post();
   $$('.cycsel').forEach(sel=>sel.replaceChildren(...cycles().map(x=>h('option',{value:x.id,selected:x.id===S.cyc},x.name))));
 }
 const MARK='<svg class="mk" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="npg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F6B3E"/><stop offset=".6" stop-color="#6FAE3E"/><stop offset="1" stop-color="#D4DC3C"/></linearGradient></defs><circle cx="24" cy="24" r="21" fill="none" stroke="url(#npg)" stroke-width="3.2"/><path d="M15.5 29.5a4.6 4.6 0 0 1-.6-9.1 5.6 5.6 0 0 1 5.6-6.6 6.2 6.2 0 0 1 7 0 5.6 5.6 0 0 1 5.6 6.6 4.6 4.6 0 0 1-.6 9.1" fill="none" stroke="#9CC23A" stroke-width="2" stroke-linecap="round"/><path d="M24 21v17M24 29l-4.5-2.2M24 29l4.5-2.2M24 34l-3-1.5M24 34l3-1.5" fill="none" stroke="#7FB13A" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -343,7 +357,7 @@ function brandEl(tag,href){const e=h(tag,{class:'lg','aria-label':'Novarea Train
 const ICON_GEAR='M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z';
 const ICON_OUT='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9';
 function siteSwitch(){
-  const b=c=>h('button',{class:'pbtn'+((c==='NTT')===(S.view==='ntt')?' on':''),type:'button','data-site':c,title:c==='NTT'?'Novarea Textiles Togo':'Novarea Textiles Bénin',onclick:()=>go(c==='NTT'?'ntt':(role==='formateur'?'mon':'accueil'))},c);
+  const b=c=>h('button',{class:'pbtn'+(c===siteNow()?' on':''),type:'button','data-site':c,title:c==='NTT'?'Novarea Textiles Togo':'Novarea Textiles Bénin',onclick:()=>setSite(c)},c);
   const lb=c=>h('button',{class:'pbtn'+(LANG===c.toLowerCase()?' on':''),type:'button',lang:c.toLowerCase(),onclick:()=>{if(LANG===c.toLowerCase())return;try{localStorage.setItem('ntb_lang',c.toLowerCase());}catch(e){}location.reload();}},c);
   const lg=h('div',{class:'lang langg',role:'group','aria-label':'Langue'},lb('FR'),lb('EN'));
   if(role==='formateur')return lg;
@@ -458,6 +472,7 @@ function openSettings(){
     h('div',{class:'sacct'},h('span',{class:'av'},(user.email||'?').slice(0,1).toUpperCase()),h('div',null,h('b',null,ROLES[role]||''),h('small',null,myName||user.email),myName?h('small',null,user.email):null)),
     row('Langue',seg([['fr','Français'],['en','English']],LANG,setLang)),
     row('Apparence',seg([['auto','Auto'],['light','Clair'],['dark','Sombre']],themeNow(),setTheme))];
+  if(role!=='formateur')rows.push(row('Site',h('div',{class:'row'},['NTB','NTT'].map(c=>h('button',{class:'btn sm'+(c===siteNow()?'':' ghost'),type:'button',onclick:()=>{o.remove();setSite(c);}},c)))));
   if(role!=='formateur')rows.push(row('Cycle',h('select',{class:'cycsel','aria-label':'Cycle',onchange:e=>{S.cyc=e.target.value;S.day=null;o.remove();render();}},cycles().map(x=>h('option',{value:x.id,selected:x.id===S.cyc},x.name)))));
   const standalone=NATIVE||matchMedia('(display-mode:standalone)').matches||navigator.standalone;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -1422,7 +1437,7 @@ async function nttLoad(){
   if(nttBusy)return;nttBusy=true;
   const r=await sb.storage.from('ntt-docs').list('',{limit:200,sortBy:{column:'name',order:'asc'}});
   nttBusy=false;nttErr=!!r.error;NTTFILES=r.error?[]:r.data.filter(f=>f.id);
-  if(S.view==='ntt')render();
+  if(siteNow()==='NTT')render();
 }
 async function nttGet(f){
   toast(T('Téléchargement…'));
@@ -1450,17 +1465,18 @@ async function nttDelete(f){
   if(r.error){toast('Suppression impossible.');return;}
   NTTFILES=NTTFILES.filter(x=>x.name!==f.name);render();
 }
-function vNtt(){
-  if(role==='formateur')return h('div',null,head('NTT · Novarea Textiles Togo','Cette section est réservée à l’équipe RH.'));
-  if(NTTFILES===null)nttLoad();
+function nttPlan(){
   const L=LANG==='en'?1:0,p=NTTPLAN;
   const plan=p?p.weeks.map(w=>h('section',{class:'panel'},h('h2',null,w.title[L]),
     h('div',{class:'tw'},h('table',{class:'nttt'},h('thead',null,h('tr',null,h('th',null,'Date'),p.slots.map(x=>h('th',null,x)))),
       h('tbody',null,w.rows.map(r=>h('tr',null,h('td',null,dateLabel(r[0],true)),h('td',null,r[1][L]),h('td',null,r[2][L])))))))):[h('div',{class:'panel'},h('p',{class:'mute'},'Aucun planning NTT enregistré.'))];
+  return plan;}
+function nttDocs(title,only){
+  if(NTTFILES===null)nttLoad();
   const up=h('input',{type:'file',multiple:true,accept:'.pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg',style:'display:none',onchange:()=>nttUpload(up)});
-  const groups={};(NTTFILES||[]).forEach(f=>{const c=NTT_CATS.find(x=>x[0].test(f.name))[1];(groups[c]=groups[c]||[]).push(f);});
-  const docs=h('section',{class:'panel'},
-    h('div',{class:'row'},h('h2',{class:'grow'},'Supports de formation'),role==='rh'?h('button',{class:'btn',type:'button',onclick:()=>up.click()},'Ajouter des documents'):null,up),
+  const groups={};(NTTFILES||[]).filter(f=>!only||only.test(f.name)).forEach(f=>{const c=NTT_CATS.find(x=>x[0].test(f.name))[1];(groups[c]=groups[c]||[]).push(f);});
+  return h('section',{class:'panel'},
+    h('div',{class:'row'},h('h2',{class:'grow'},title||'Supports de formation'),role==='rh'?h('button',{class:'btn',type:'button',onclick:()=>up.click()},'Ajouter des documents'):null,up),
     h('p',{class:'mute'},'Documents internes, visibles uniquement après connexion.'),
     NTTFILES===null?h('p',{class:'mute'},'Chargement…'):
     nttErr?h('p',{class:'mute'},'Chargement impossible.'):
@@ -1470,7 +1486,23 @@ function vNtt(){
       h('span',{class:'grow nttn'},f.name.replace(/\.\w+$/,'').replace(/_+/g,' ')),
       h('button',{class:'btn sm',type:'button',onclick:()=>nttGet(f)},'Télécharger'),
       role==='rh'?h('button',{class:'btn sm ghost',type:'button','aria-label':T('Supprimer')+' '+f.name,onclick:()=>nttDelete(f)},'✕'):null))):null));
-  return h('div',{class:'nttpage'},head('Formation NTT','Programme de formation et supports de l’usine du Togo.'),plan,docs);}
+}
+const nttWrap=(t,sub,...k)=>h('div',{class:'nttpage'},head(t,sub),...k);
+const NTT_MISSING={presence:['Présence NTT','Il manque les listes de participants.'],participants:['Participants NTT','Il manque les listes de participants.'],profil:['Profils NTT','Il manque les listes de participants.'],rapports:['Rapports NTT','Il manque les listes de participants et les feuilles de présence.'],whatsapp:['WhatsApp du jour NTT','Aucune image du jour n’est préparée pour NTT.']};
+function vNttPage(v){
+  const miss=NTT_MISSING[v];
+  if(miss)return nttWrap(miss[0],'Novarea Textiles Togo',h('div',{class:'panel soonp'},
+    h('span',{class:'soonb'},'Pas encore disponible'),h('h2',null,'Pas encore disponible pour NTT'),h('p',null,miss[1]),
+    h('div',{class:'row'},h('button',{class:'btn',type:'button',onclick:()=>go('planning')},'Voir le planning NTT'),
+      h('button',{class:'btn ghost',type:'button',onclick:()=>setSite('NTB')},'Revenir à NTB'))));
+  if(v==='planning'||v==='calendrier')return nttWrap('Planning NTT','Programme de formation de l’usine du Togo.',nttPlan());
+  if(v==='supports')return nttWrap('Supports NTT','Documents de formation de l’usine du Togo.',nttDocs());
+  if(v==='evaluations')return nttWrap('Évaluations NTT','Tests et quiz. Aucun résultat n’est encore enregistré pour NTT.',nttDocs('Tests et quiz',/test|quiz/i));
+  return vNtt();
+}
+function vNtt(){
+  if(role==='formateur')return h('div',null,head('NTT · Novarea Textiles Togo','Cette section est réservée à l’équipe RH.'));
+  return nttWrap('Formation NTT','Programme de formation et supports de l’usine du Togo.',nttPlan(),nttDocs());}
 
 const VIEWS={messages:vMessages,mon:vMon,ntt:vNtt,equipe:()=>vEquipe(),accueil:vAccueil,planning:vPlanning,calendrier:vCal,presence:vPresence,participants:vPeople,profil:vProfil,supports:vSupports,evaluations:vEval,rapports:vReports,whatsapp:vWa};
 window.addEventListener('hashchange',route);
