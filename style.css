@@ -1137,3 +1137,13 @@ body.authpage .aintro h2{font-family:var(--head);color:#fff!important;font-size:
 }
 /* rien ne défile au-dessus de la barre */
 @media (max-width:900px){html body .ot::before{content:"";position:absolute;left:-14px;right:-14px;bottom:calc(100% + 1px);height:calc(10px + env(safe-area-inset-top));background:var(--bg);pointer-events:none}}
+
+/* NTT : planning et documents */
+.nttt{width:100%}.nttt td:first-child{white-space:nowrap;font-weight:600}.nttt td{vertical-align:top}
+.nttg h3{margin:18px 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.nttf{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.nttx{flex:none;min-width:46px;text-align:center;font-size:11px;font-weight:700;padding:4px 6px;border-radius:8px;background:var(--card)}
+.nttn{min-width:0;overflow-wrap:anywhere}
+.nttf .btn{flex:none}
+@media (max-width:560px){.nttf{flex-wrap:wrap}.nttn{flex-basis:calc(100% - 60px)}.nttt td:first-child{white-space:normal}}
+.nttpage .hero::before{content:"NOVAREA TEXTILES · TOGO"!important}

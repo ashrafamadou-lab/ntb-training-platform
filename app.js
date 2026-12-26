@@ -84,7 +84,8 @@ const EN={"Rappel : vos effectifs ne sont pas encore confirmés.":"Reminder: you
 "Équipe et accès":"Team and access","Invitez une personne par e-mail et choisissez son rôle. Elle crée son mot de passe à la première connexion.":"Invite a person by e-mail and choose their role. They create their password at first sign-in.",
 "Chargement…":"Loading…","e-mail":"e-mail","Nom (facultatif)":"Name (optional)","Inviter":"Invite","Accès actifs":"Active access","Invitations en attente":"Pending invitations","E-mail":"E-mail","Rôle":"Role",
 "Invitation impossible.":"Invitation failed.","Invitation enregistrée.":"Invitation saved.","Changement impossible.":"Change failed.","Rôle modifié.":"Role updated.",
-"Former, suivre, progresser.":"Train, track, progress.","La plateforme de formation de Novarea Textiles Bénin.":"The training platform of Novarea Textiles Bénin.","Programme du jour":"Today’s schedule","Chaque formateur voit ses séances, ses salles et ses groupes.":"Each trainer sees their sessions, rooms and groups.","Présences et quiz":"Attendance and quizzes","La feuille de présence se remplit en quelques touches.":"The attendance sheet is filled in a few taps.","Rappels de séance":"Session reminders","Une notification 15 et 5 minutes avant le début.":"A notification 15 and 5 minutes before the start.","Aucun":"None","Rechercher une personne…":"Search for a person…","accès non créé":"no access yet","sans pop-up":"no pop-up","Votre rôle":"Your role","Mode clair":"Light mode","Mode sombre":"Dark mode","Langue":"Language"
+"Former, suivre, progresser.":"Train, track, progress.","La plateforme de formation de Novarea Textiles Bénin.":"The training platform of Novarea Textiles Bénin.","Programme du jour":"Today’s schedule","Chaque formateur voit ses séances, ses salles et ses groupes.":"Each trainer sees their sessions, rooms and groups.","Présences et quiz":"Attendance and quizzes","La feuille de présence se remplit en quelques touches.":"The attendance sheet is filled in a few taps.","Rappels de séance":"Session reminders","Une notification 15 et 5 minutes avant le début.":"A notification 15 and 5 minutes before the start.","Aucun":"None","Rechercher une personne…":"Search for a person…","accès non créé":"no access yet","sans pop-up":"no pop-up","Votre rôle":"Your role","Mode clair":"Light mode","Mode sombre":"Dark mode","Langue":"Language",
+"Programme de formation et supports de l’usine du Togo.":"Training programme and materials of the Togo plant.","Cette section est réservée à l’équipe RH.":"This section is reserved for the HR team.","Supports de formation":"Training materials","Ajouter des documents":"Add documents","Documents internes, visibles uniquement après connexion.":"Internal documents, visible only after signing in.","Aucun document. Utilisez « Ajouter des documents ».":"No documents. Use “Add documents”.","Aucun document pour le moment.":"No documents yet.","Aucun planning NTT enregistré.":"No NTT schedule saved.","Télécharger":"Download","Téléchargement…":"Downloading…","Envoi":"Uploading","document(s) ajouté(s)":"document(s) added","échec(s)":"failed","Supprimer ce document ?":"Delete this document?","Formation NTT":"NTT training","Plannings":"Schedules","Cours d’anglais":"English classes","Affichages des départements":"Department displays","Discipline":"Discipline","Propreté et 5S":"Housekeeping and 5S","Ressources humaines et autres":"HR and other"
 };
 const RX=[
 [/^(\d+) sélectionné\(s\)$/,'$1 selected'],[/^(\d+) \/ (\d+) lu\(s\)$/,'$1 / $2 read'],
@@ -118,7 +119,7 @@ function prefsBar(site){
   const ib=h('button',{class:'pbtn inst',type:'button',hidden:!deferredInstall,title:'Installer l\u2019application','aria-label':'Installer l\u2019application',onclick:async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;ib.hidden=true;}},'⬇');
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;ib.hidden=false;});
   window.addEventListener('appinstalled',()=>{deferredInstall=null;ib.hidden=true;});
-  const sb2=c=>h('button',{class:'pbtn'+((c==='NTT')===(S.view==='ntt')?' on':''),type:'button','data-site':c,title:c==='NTT'?'Novarea Textiles Togo — bientôt':'Novarea Textiles Bénin',onclick:()=>go(c==='NTT'?'ntt':(role==='formateur'?'mon':'accueil'))},c);
+  const sb2=c=>h('button',{class:'pbtn'+((c==='NTT')===(S.view==='ntt')?' on':''),type:'button','data-site':c,title:c==='NTT'?'Novarea Textiles Togo':'Novarea Textiles Bénin',onclick:()=>go(c==='NTT'?'ntt':(role==='formateur'?'mon':'accueil'))},c);
   return h('div',{class:'prefs'},site?h('div',{class:'lang site',role:'group','aria-label':'Site'},sb2('NTB'),sb2('NTT')):null,h('div',{class:'lang',role:'group','aria-label':'Langue'},lb('FR'),lb('EN')),tb,ib);}
 
 /* ---------- utilitaires ---------- */
@@ -272,6 +273,7 @@ async function loadPlans(){
   const {data:rows,error}=await sb.from('ntb_plans').select('*').order('sort');
   if(error||!rows||!rows.length)throw new Error('plans');
   const byId={nov2026:NOVCYC,dec2026:DECCYC,an2027:Y27CYC};
+  const nt=rows.find(x=>x.id==='ntt_oct2026');NTTPLAN=nt?nt.data:null;
   rows.forEach(row=>{const c=byId[row.id];if(!c)return;
     const o=row.data,g=Uint8Array.from(atob(o.grid),x=>x.charCodeAt(0)),src=new Set(o.src);
     c.name=row.name;c.start=row.start_date;c.exclude=row.exclude||[];
@@ -341,7 +343,7 @@ function brandEl(tag,href){const e=h(tag,{class:'lg','aria-label':'Novarea Train
 const ICON_GEAR='M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z';
 const ICON_OUT='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9';
 function siteSwitch(){
-  const b=c=>h('button',{class:'pbtn'+((c==='NTT')===(S.view==='ntt')?' on':''),type:'button','data-site':c,title:c==='NTT'?'Novarea Textiles Togo — bientôt':'Novarea Textiles Bénin',onclick:()=>go(c==='NTT'?'ntt':(role==='formateur'?'mon':'accueil'))},c);
+  const b=c=>h('button',{class:'pbtn'+((c==='NTT')===(S.view==='ntt')?' on':''),type:'button','data-site':c,title:c==='NTT'?'Novarea Textiles Togo':'Novarea Textiles Bénin',onclick:()=>go(c==='NTT'?'ntt':(role==='formateur'?'mon':'accueil'))},c);
   const lb=c=>h('button',{class:'pbtn'+(LANG===c.toLowerCase()?' on':''),type:'button',lang:c.toLowerCase(),onclick:()=>{if(LANG===c.toLowerCase())return;try{localStorage.setItem('ntb_lang',c.toLowerCase());}catch(e){}location.reload();}},c);
   const lg=h('div',{class:'lang langg',role:'group','aria-label':'Langue'},lb('FR'),lb('EN'));
   if(role==='formateur')return lg;
@@ -1412,14 +1414,63 @@ function vMon(c){
 document.addEventListener('keydown',e=>{if(S.view!=='mon'||e.altKey||e.ctrlKey||e.metaKey||document.querySelector('.ov'))return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
   if(e.key==='ArrowLeft'){moveDay(-1);}else if(e.key==='ArrowRight'){moveDay(1);}else if(e.key==='t'||e.key==='T'){goToday();}});
 
+/* ---------- NTT · Novarea Textiles Togo : planning et documents privés ---------- */
+let NTTPLAN=null,NTTFILES=null,nttErr=false,nttBusy=false;
+const NTT_CATS=[[/schedule|planning/i,'Plannings'],[/french|english|level ?\d/i,'Cours d’anglais'],[/disp\d/i,'Affichages des départements'],[/quality|qualit/i,'Qualité'],[/discipline/i,'Discipline'],[/housekeeping|5s/i,'Propreté et 5S'],[/./,'Ressources humaines et autres']];
+const nttKey=n=>n.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[\u2013\u2014]/g,'-').replace(/[^A-Za-z0-9._ ()&-]+/g,'-');
+async function nttLoad(){
+  if(nttBusy)return;nttBusy=true;
+  const r=await sb.storage.from('ntt-docs').list('',{limit:200,sortBy:{column:'name',order:'asc'}});
+  nttBusy=false;nttErr=!!r.error;NTTFILES=r.error?[]:r.data.filter(f=>f.id);
+  if(S.view==='ntt')render();
+}
+async function nttGet(f){
+  toast(T('Téléchargement…'));
+  const r=await sb.storage.from('ntt-docs').download(f.name);
+  if(r.error){toast('Téléchargement impossible.');return;}
+  try{await dl.save({filename:f.name,data:r.data});}catch(e){if(!e||e.code!=='declined')toast('Téléchargement impossible.');}
+}
+async function nttUpload(input){
+  const all=[...input.files];input.value='';
+  /* les copies « nom (1).pdf » d’un fichier présent dans la sélection sont ignorées */
+  const names=new Set(all.map(f=>f.name));
+  const files=all.filter(f=>!(/ \(\d+\)(\.\w+)$/.test(f.name)&&names.has(f.name.replace(/ \(\d+\)(\.\w+)$/,'$1'))));
+  let ok=0,ko=0;
+  for(const [i,f] of files.entries()){
+    toast(T('Envoi')+' '+(i+1)+' / '+files.length+'…');
+    const r=await sb.storage.from('ntt-docs').upload(nttKey(f.name),f,{upsert:true,contentType:f.type||'application/octet-stream'});
+    if(r.error)ko++;else ok++;
+  }
+  toast(ok+' '+T('document(s) ajouté(s)')+(ko?' · '+ko+' '+T('échec(s)'):''));
+  NTTFILES=null;nttLoad();
+}
+async function nttDelete(f){
+  if(!confirm(T('Supprimer ce document ?')+'\n'+f.name))return;
+  const r=await sb.storage.from('ntt-docs').remove([f.name]);
+  if(r.error){toast('Suppression impossible.');return;}
+  NTTFILES=NTTFILES.filter(x=>x.name!==f.name);render();
+}
 function vNtt(){
-  const li=t=>h('li',null,t);
-  return h('div',null,head('NTT · Novarea Textiles Togo','Le programme de formation de l\u2019usine du Togo rejoindra la plateforme.'),
-    h('div',{class:'panel soonp'},h('span',{class:'soonb'},'Bientôt disponible'),
-      h('h2',null,'En préparation'),
-      h('p',null,'Cette section accueillera le planning, les présences, les supports et les évaluations de Novarea Textiles Togo, avec les mêmes outils que NTB.'),
-      h('ul',null,li('Planning et calendrier des formations'),li('Listes de participants et présence'),li('Supports, quiz et évaluations'),li('Rapports par cycle')),
-      h('button',{class:'btn',onclick:()=>go('accueil')},'Retour à l\u2019accueil')));}
+  if(role==='formateur')return h('div',null,head('NTT · Novarea Textiles Togo','Cette section est réservée à l’équipe RH.'));
+  if(NTTFILES===null)nttLoad();
+  const L=LANG==='en'?1:0,p=NTTPLAN;
+  const plan=p?p.weeks.map(w=>h('section',{class:'panel'},h('h2',null,w.title[L]),
+    h('div',{class:'tw'},h('table',{class:'nttt'},h('thead',null,h('tr',null,h('th',null,'Date'),p.slots.map(x=>h('th',null,x)))),
+      h('tbody',null,w.rows.map(r=>h('tr',null,h('td',null,dateLabel(r[0],true)),h('td',null,r[1][L]),h('td',null,r[2][L])))))))):[h('div',{class:'panel'},h('p',{class:'mute'},'Aucun planning NTT enregistré.'))];
+  const up=h('input',{type:'file',multiple:true,accept:'.pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg',style:'display:none',onchange:()=>nttUpload(up)});
+  const groups={};(NTTFILES||[]).forEach(f=>{const c=NTT_CATS.find(x=>x[0].test(f.name))[1];(groups[c]=groups[c]||[]).push(f);});
+  const docs=h('section',{class:'panel'},
+    h('div',{class:'row'},h('h2',{class:'grow'},'Supports de formation'),role==='rh'?h('button',{class:'btn',type:'button',onclick:()=>up.click()},'Ajouter des documents'):null,up),
+    h('p',{class:'mute'},'Documents internes, visibles uniquement après connexion.'),
+    NTTFILES===null?h('p',{class:'mute'},'Chargement…'):
+    nttErr?h('p',{class:'mute'},'Chargement impossible.'):
+    !NTTFILES.length?h('p',{class:'mute'},role==='rh'?'Aucun document. Utilisez « Ajouter des documents ».':'Aucun document pour le moment.'):
+    NTT_CATS.map(c=>groups[c[1]]?h('div',{class:'nttg'},h('h3',null,c[1]),groups[c[1]].map(f=>h('div',{class:'nttf'},
+      h('span',{class:'nttx'},f.name.split('.').pop().toUpperCase()),
+      h('span',{class:'grow nttn'},f.name.replace(/\.\w+$/,'').replace(/_+/g,' ')),
+      h('button',{class:'btn sm',type:'button',onclick:()=>nttGet(f)},'Télécharger'),
+      role==='rh'?h('button',{class:'btn sm ghost',type:'button','aria-label':T('Supprimer')+' '+f.name,onclick:()=>nttDelete(f)},'✕'):null))):null));
+  return h('div',{class:'nttpage'},head('Formation NTT','Programme de formation et supports de l’usine du Togo.'),plan,docs);}
 
 const VIEWS={messages:vMessages,mon:vMon,ntt:vNtt,equipe:()=>vEquipe(),accueil:vAccueil,planning:vPlanning,calendrier:vCal,presence:vPresence,participants:vPeople,profil:vProfil,supports:vSupports,evaluations:vEval,rapports:vReports,whatsapp:vWa};
 window.addEventListener('hashchange',route);
