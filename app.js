@@ -1530,6 +1530,52 @@ function nttSupports(){
     role==='rh'?h('button',{class:'btn lime',type:'button',onclick:()=>up.click()},'Ajouter des documents'):null,up);
   return nttWrap('Supports et quiz','Documents de formation de l’usine du Togo, visibles uniquement après connexion.',bar,nttCards());}
 const nttNote=(t,sub,msg,...k)=>nttWrap(t,sub,...k,h('div',{class:'note'},msg));
+/* image WhatsApp du jour pour le Togo, sur le modèle de NTB (pas de groupes : une carte par créneau) */
+function drawWaNtt(cv,i){
+  const L=LANG==='en'?1:0,r=nttDays()[i],n=nttDays().length,FF='Calibri,Carlito,Arial,sans-serif';
+  const W=1080,pad=24,gap=22,ix=26,tw=130,cx=pad+ix+tw+16,cardW=W-pad-ix-cx,top=316;
+  const x0=document.createElement('canvas').getContext('2d');x0.font='bold 36px '+FF;
+  const slots=NTTPLAN.slots.map((t,k)=>({t:t.split(/\s*[–-]\s*/).map(h=>L?h:h.replace(':','h')),txt:r[k+1][L],lines:wrap(x0,r[k+1][L],cardW-44),en:/anglais|english/i.test(r[k+1][0]+r[k+1][1])}));
+  const hs=slots.map(s=>Math.max(170,62+s.lines.length*44+52));
+  const H=top+hs.reduce((a,h)=>a+h+ix*2+gap,0)+60;cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  x.fillStyle='#F2F5EE';x.fillRect(0,0,W,H);x.fillStyle='#046730';x.fillRect(0,0,W,top-22);
+  x.save();x.beginPath();x.rect(0,0,W,top-22);x.clip();x.fillStyle='rgba(255,255,255,.06)';x.beginPath();x.arc(W-30,10,190,0,7);x.fill();x.restore();
+  x.fillStyle='#fff';rr(x,46,34,232,72,10);x.fill();
+  if(logoImg.complete&&logoImg.naturalWidth){const sh=Math.round(logoImg.naturalHeight*0.76),lw=188,lh=lw*sh/logoImg.naturalWidth;x.drawImage(logoImg,0,0,logoImg.naturalWidth,sh,68,42,lw,lh);}
+  x.textAlign='center';x.fillStyle='#666';x.font='bold 12px Arial,sans-serif';if('letterSpacing' in x)x.letterSpacing='3px';x.fillText('TEXTILES TOGO',163,95);
+  x.textAlign='left';x.fillStyle='#96BD08';x.font='bold 22px Arial,sans-serif';if('letterSpacing' in x)x.letterSpacing='4px';x.fillText(L?'TRAINING PROGRAMME':'PROGRAMME DE FORMATION',46,142);if('letterSpacing' in x)x.letterSpacing='0px';
+  x.fillStyle='#fff';x.font='bold 52px Arial,sans-serif';x.fillText(cap(dateLabel(r[0])),46,206);
+  const span=slots[0].t[0]+' - '+slots[slots.length-1].t[1];
+  x.font='bold 24px Arial,sans-serif';const pw=x.measureText(span).width+40;x.fillStyle='#96BD08';rr(x,46,224,pw,40,20);x.fill();
+  x.fillStyle='#04401F';x.fillText(span,66,252);x.fillStyle='#fff';x.font='24px Arial,sans-serif';x.fillText((L?'Day ':'Jour ')+(i+1)+'/'+n,46+pw+14,252);
+  let y=top;
+  slots.forEach((s,k)=>{const h0=hs[k];
+    x.save();x.shadowColor='rgba(4,103,48,.10)';x.shadowBlur=10;x.shadowOffsetY=2;x.fillStyle='#fff';rr(x,pad,y,W-pad*2,h0+ix*2,20);x.fill();x.restore();
+    x.fillStyle='#046730';rr(x,pad+ix,y+ix,tw,h0,12);x.fill();
+    x.fillStyle='#fff';x.textAlign='center';x.font='bold 27px Arial,sans-serif';x.fillText(s.t[0],pad+ix+tw/2,y+ix+h0/2-6);x.fillText(s.t[1],pad+ix+tw/2,y+ix+h0/2+32);x.textAlign='left';
+    x.fillStyle=s.en?'#E6DDF3':'#E3F0C6';rr(x,cx,y+ix,cardW,h0,12);x.fill();
+    let ty=y+ix+40;x.fillStyle='#046730';x.font='bold 22px Arial,sans-serif';x.fillText((L?'SESSION ':'SÉANCE ')+(k+1),cx+22,ty);ty+=46;
+    x.fillStyle='#1c2a22';x.font='bold 36px '+FF;s.lines.forEach(l=>{x.fillText(l,cx+22,ty);ty+=44;});
+    x.fillStyle='#5d6b62';x.font='italic 24px '+FF;x.fillText(L?'Trainer to be confirmed':'Formateur à confirmer',cx+22,ty);
+    y+=h0+ix*2+gap;});
+  x.fillStyle='#5d6b62';x.font='19px '+FF;x.fillText(L?'Novarea Textiles Togo · Human Resources':'Novarea Textiles Togo · Ressources Humaines',46,H-28);
+}
+function nttWaText(i){
+  const L=LANG==='en'?1:0,r=nttDays()[i];
+  return '*'+(L?'Training programme — ':'Formation du jour — ')+cap(dateLabel(r[0]))+'*\nNovarea Textiles Togo\n'+NTTPLAN.slots.map((t,k)=>'• '+t+' : '+r[k+1][L]).join('\n');}
+function nttWa(){
+  const days=nttDays();
+  if(!days.length)return nttNote('Images WhatsApp','L’image du jour à partager.','Aucun planning NTT enregistré.');
+  if(S.nwa==null){const t=iso(new Date()),k=days.findIndex(d=>d[0]>=t);S.nwa=k<0?0:k;}
+  const i=Math.max(0,Math.min(days.length-1,S.nwa)),r=days[i];
+  const cv=h('canvas',{class:'prev','aria-label':'Aperçu de l\'image WhatsApp',style:'max-width:540px'});
+  setTimeout(()=>{drawWaNtt(cv,i);if(!logoImg.complete)logoImg.onload=()=>drawWaNtt(cv,i);},0);
+  return nttWrap('Images WhatsApp','Une image par jour, au format téléphone, à partager dans les groupes. La langue de l’image suit celle de l’interface (FR ou EN).',
+    h('div',{class:'bar'},h('label',null,'Date',h('select',{onchange:e=>{S.nwa=+e.target.value;render();}},days.map((d,k)=>h('option',{value:k,selected:k===i},dateLabel(d[0],true))))),
+      h('button',{class:'btn ghost',disabled:i<=0,onclick:()=>{S.nwa=i-1;render();}},'Jour précédent'),h('button',{class:'btn ghost',disabled:i>=days.length-1,onclick:()=>{S.nwa=i+1;render();}},'Jour suivant'),
+      h('button',{class:'btn lime',onclick:()=>savePng(cv,'NTT_'+(LANG==='en'?'Training_':'Formation_')+r[0]+'.png')},'Télécharger l\'image'),
+      h('button',{class:'btn ghost',onclick:()=>copy(nttWaText(i))},'Copier le texte WhatsApp')),
+    cv);}
 function vNttPage(v){
   if(v==='mon')return nttToday();
   if(v==='planning')return nttWrap('Planning','Programme de formation de l’usine du Togo.',
@@ -1541,7 +1587,7 @@ function vNttPage(v){
   if(v==='participants'||v==='profil')return nttNote('Participants','Les listes de groupe, avec leur assiduité.','Aucune liste de participants NTT pour le moment.',h('div',{class:'bar'},h('span',{class:'pill'},'0 participants')));
   if(v==='rapports')return nttNote('Rapports','Présences et évaluations par période.','Les rapports NTT apparaîtront après les premiers pointages.',
     h('div',{class:'tiles'},tile(nttDays().length*2,'séances planifiées','',true),tile(0,'feuilles de présence saisies'),tile('—','taux de présence saisi'),tile('—','évaluations validées')));
-  if(v==='whatsapp')return nttNote('Images WhatsApp','L’image du jour à partager.','Aucune image du jour n’est préparée pour NTT.');
+  if(v==='whatsapp')return nttWa();
   return nttHome();
 }
 function vNtt(){
