@@ -1148,9 +1148,10 @@ body.authpage .aintro h2{font-family:var(--head);color:#fff!important;font-size:
 @media (max-width:560px){.nttf{flex-wrap:wrap}.nttn{flex-basis:calc(100% - 60px)}.nttt td:first-child{white-space:normal}}
 .nttpage .hero::before{content:"NOVAREA TEXTILES · TOGO"!important}
 body.site-ntt .hero::before{content:"NOVAREA TEXTILES · TOGO"!important}
-body.site-ntt .cycsel{display:none!important}
 .mg.mg6{grid-template-columns:repeat(6,minmax(0,1fr))!important}
 .nttpage .card .nttn{margin:6px 0}
-/* sur NTT : pas de cycle ni de recherche NTB dans la barre du haut */
-body.site-ntt .ot .cs{display:none!important}
-body.site-ntt .ot .sbox{visibility:hidden}
+.body2 .mg:has(>.mh:nth-child(6):not(.mc)){grid-template-columns:repeat(6,minmax(0,1fr))!important}
+body.site-ntt .wk{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:900px){body.site-ntt .wk{grid-template-columns:1fr}}
+/* sur NTT, le logo ne doit pas afficher « BENIN » */
+body.site-ntt .ot .lgimg{clip-path:inset(0 0 24% 0)}
