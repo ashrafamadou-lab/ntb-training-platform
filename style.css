@@ -1149,3 +1149,8 @@ body.authpage .aintro h2{font-family:var(--head);color:#fff!important;font-size:
 .nttpage .hero::before{content:"NOVAREA TEXTILES · TOGO"!important}
 body.site-ntt .hero::before{content:"NOVAREA TEXTILES · TOGO"!important}
 body.site-ntt .cycsel{display:none!important}
+.mg.mg6{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+.nttpage .card .nttn{margin:6px 0}
+/* sur NTT : pas de cycle ni de recherche NTB dans la barre du haut */
+body.site-ntt .ot .cs{display:none!important}
+body.site-ntt .ot .sbox{visibility:hidden}

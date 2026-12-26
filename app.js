@@ -86,9 +86,11 @@ const EN={"Rappel : vos effectifs ne sont pas encore confirmés.":"Reminder: you
 "Invitation impossible.":"Invitation failed.","Invitation enregistrée.":"Invitation saved.","Changement impossible.":"Change failed.","Rôle modifié.":"Role updated.",
 "Former, suivre, progresser.":"Train, track, progress.","La plateforme de formation de Novarea Textiles Bénin.":"The training platform of Novarea Textiles Bénin.","Programme du jour":"Today’s schedule","Chaque formateur voit ses séances, ses salles et ses groupes.":"Each trainer sees their sessions, rooms and groups.","Présences et quiz":"Attendance and quizzes","La feuille de présence se remplit en quelques touches.":"The attendance sheet is filled in a few taps.","Rappels de séance":"Session reminders","Une notification 15 et 5 minutes avant le début.":"A notification 15 and 5 minutes before the start.","Aucun":"None","Rechercher une personne…":"Search for a person…","accès non créé":"no access yet","sans pop-up":"no pop-up","Votre rôle":"Your role","Mode clair":"Light mode","Mode sombre":"Dark mode","Langue":"Language",
 "Programme de formation et supports de l’usine du Togo.":"Training programme and materials of the Togo plant.","Cette section est réservée à l’équipe RH.":"This section is reserved for the HR team.","Supports de formation":"Training materials","Ajouter des documents":"Add documents","Documents internes, visibles uniquement après connexion.":"Internal documents, visible only after signing in.","Aucun document. Utilisez « Ajouter des documents ».":"No documents. Use “Add documents”.","Aucun document pour le moment.":"No documents yet.","Aucun planning NTT enregistré.":"No NTT schedule saved.","Télécharger":"Download","Téléchargement…":"Downloading…","Envoi":"Uploading","document(s) ajouté(s)":"document(s) added","échec(s)":"failed","Supprimer ce document ?":"Delete this document?","Formation NTT":"NTT training","Plannings":"Schedules","Cours d’anglais":"English classes","Affichages des départements":"Department displays","Discipline":"Discipline","Propreté et 5S":"Housekeeping and 5S","Ressources humaines et autres":"HR and other",
-"Présence NTT":"NTT attendance","Participants NTT":"NTT participants","Profils NTT":"NTT profiles","Rapports NTT":"NTT reports","WhatsApp du jour NTT":"NTT WhatsApp of the day","Il manque les listes de participants.":"Participant lists are missing.","Il manque les listes de participants et les feuilles de présence.":"Participant lists and attendance sheets are missing.","Aucune image du jour n’est préparée pour NTT.":"No daily image has been prepared for NTT.","Pas encore disponible":"Not available yet","Pas encore disponible pour NTT":"Not available for NTT yet","Voir le planning NTT":"See the NTT schedule","Revenir à NTB":"Back to NTB","Planning NTT":"NTT schedule","Programme de formation de l’usine du Togo.":"Training programme of the Togo plant.","Supports NTT":"NTT materials","Documents de formation de l’usine du Togo.":"Training documents of the Togo plant.","Évaluations NTT":"NTT evaluations","Tests et quiz. Aucun résultat n’est encore enregistré pour NTT.":"Tests and quizzes. No results recorded for NTT yet.","Tests et quiz":"Tests and quizzes"
+"Présence NTT":"NTT attendance","Participants NTT":"NTT participants","Profils NTT":"NTT profiles","Rapports NTT":"NTT reports","WhatsApp du jour NTT":"NTT WhatsApp of the day","Il manque les listes de participants.":"Participant lists are missing.","Il manque les listes de participants et les feuilles de présence.":"Participant lists and attendance sheets are missing.","Aucune image du jour n’est préparée pour NTT.":"No daily image has been prepared for NTT.","Pas encore disponible":"Not available yet","Pas encore disponible pour NTT":"Not available for NTT yet","Voir le planning NTT":"See the NTT schedule","Revenir à NTB":"Back to NTB","Planning NTT":"NTT schedule","Programme de formation de l’usine du Togo.":"Training programme of the Togo plant.","Supports NTT":"NTT materials","Documents de formation de l’usine du Togo.":"Training documents of the Togo plant.","Évaluations NTT":"NTT evaluations","Tests et quiz. Aucun résultat n’est encore enregistré pour NTT.":"Tests and quizzes. No results recorded for NTT yet.","Tests et quiz":"Tests and quizzes",
+"documents de formation":"training documents","Aucune séance NTT aujourd’hui.":"No NTT session today.","Les séances par jour et par mois. Cliquez sur un jour pour voir le détail.":"Sessions by day and month. Click a day to see the details.","2 séances":"2 sessions","Sam":"Sat","titre":"title","Aucun document ne correspond.":"No matching document.","Documents de formation de l’usine du Togo, visibles uniquement après connexion.":"Training documents of the Togo plant, visible only after signing in.","Tests et quiz de l’usine du Togo.":"Tests and quizzes of the Togo plant.","Aucun résultat n’est encore enregistré pour NTT.":"No results recorded for NTT yet.","Pointez chaque participant et notez le quiz.":"Mark each participant and grade the quiz.","Aucune liste de participants NTT pour le moment. Le pointage sera possible dès leur réception.":"No NTT participant list yet. Attendance can be marked once received.","Les listes de groupe, avec leur assiduité.":"Group lists with attendance.","Aucune liste de participants NTT pour le moment.":"No NTT participant list yet.","Présences et évaluations par période.":"Attendance and evaluations by period.","Les rapports NTT apparaîtront après les premiers pointages.":"NTT reports will appear after the first attendance records.","L’image du jour à partager.":"The image of the day to share."
 };
 const RX=[
+[/^Novarea Textiles Togo : (\d+) jours, (\d+) séances, de 13h30 à 15h25\.$/,'Novarea Textiles Togo: $1 days, $2 sessions, from 13:30 to 15:25.'],
 [/^(\d+) sélectionné\(s\)$/,'$1 selected'],[/^(\d+) \/ (\d+) lu\(s\)$/,'$1 / $2 read'],
 [/^Métier (.+)$/,'Trade skill $1'],[/^Geste au poste (.+)$/,'Hands-on skill $1'],[/^Tronc commun (.+)$/,'Common core $1'],[/^Compréhension (.+)$/,'Comprehension $1'],[/^Entretien (.+)$/,'Interview $1'],
 [/^(\d+) séances en conflit de formateur$/,'$1 sessions with a trainer conflict'],[/^(\d+) séances sans formateur confirmé dans les 5 prochains jours$/,'$1 sessions without a confirmed trainer in the next 5 days'],[/^(\d+) feuilles de présence non saisies aujourd’hui$/,'$1 attendance sheets not entered today'],
@@ -1465,44 +1467,86 @@ async function nttDelete(f){
   if(r.error){toast('Suppression impossible.');return;}
   NTTFILES=NTTFILES.filter(x=>x.name!==f.name);render();
 }
-function nttPlan(){
-  const L=LANG==='en'?1:0,p=NTTPLAN;
-  const plan=p?p.weeks.map(w=>h('section',{class:'panel'},h('h2',null,w.title[L]),
-    h('div',{class:'tw'},h('table',{class:'nttt'},h('thead',null,h('tr',null,h('th',null,'Date'),p.slots.map(x=>h('th',null,x)))),
-      h('tbody',null,w.rows.map(r=>h('tr',null,h('td',null,dateLabel(r[0],true)),h('td',null,r[1][L]),h('td',null,r[2][L])))))))):[h('div',{class:'panel'},h('p',{class:'mute'},'Aucun planning NTT enregistré.'))];
-  return plan;}
-function nttDocs(title,only){
-  if(NTTFILES===null)nttLoad();
-  const up=h('input',{type:'file',multiple:true,accept:'.pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg',style:'display:none',onchange:()=>nttUpload(up)});
-  const groups={};(NTTFILES||[]).filter(f=>!only||only.test(f.name)).forEach(f=>{const c=NTT_CATS.find(x=>x[0].test(f.name))[1];(groups[c]=groups[c]||[]).push(f);});
-  return h('section',{class:'panel'},
-    h('div',{class:'row'},h('h2',{class:'grow'},title||'Supports de formation'),role==='rh'?h('button',{class:'btn',type:'button',onclick:()=>up.click()},'Ajouter des documents'):null,up),
-    h('p',{class:'mute'},'Documents internes, visibles uniquement après connexion.'),
-    NTTFILES===null?h('p',{class:'mute'},'Chargement…'):
-    nttErr?h('p',{class:'mute'},'Chargement impossible.'):
-    !NTTFILES.length?h('p',{class:'mute'},role==='rh'?'Aucun document. Utilisez « Ajouter des documents ».':'Aucun document pour le moment.'):
-    NTT_CATS.map(c=>groups[c[1]]?h('div',{class:'nttg'},h('h3',null,c[1]),groups[c[1]].map(f=>h('div',{class:'nttf'},
-      h('span',{class:'nttx'},f.name.split('.').pop().toUpperCase()),
-      h('span',{class:'grow nttn'},f.name.replace(/\.\w+$/,'').replace(/_+/g,' ')),
-      h('button',{class:'btn sm',type:'button',onclick:()=>nttGet(f)},'Télécharger'),
-      role==='rh'?h('button',{class:'btn sm ghost',type:'button','aria-label':T('Supprimer')+' '+f.name,onclick:()=>nttDelete(f)},'✕'):null))):null));
-}
+/* les pages NTT reprennent les mêmes titres et les mêmes composants que NTB */
 const nttWrap=(t,sub,...k)=>h('div',{class:'nttpage'},head(t,sub),...k);
-const NTT_MISSING={presence:['Présence NTT','Il manque les listes de participants.'],participants:['Participants NTT','Il manque les listes de participants.'],profil:['Profils NTT','Il manque les listes de participants.'],rapports:['Rapports NTT','Il manque les listes de participants et les feuilles de présence.'],whatsapp:['WhatsApp du jour NTT','Aucune image du jour n’est préparée pour NTT.']};
+const nttDays=()=>NTTPLAN?NTTPLAN.weeks.flatMap(w=>w.rows):[];
+const nttCat=f=>NTT_CATS.find(x=>x[0].test(f.name))[1];
+function nttTable(rows){
+  const L=LANG==='en'?1:0,sl=NTTPLAN?NTTPLAN.slots:['—','—'];
+  return h('div',{class:'tw'},h('table',{class:'nttt'},h('thead',null,h('tr',null,h('th',null,'Date'),sl.map(x=>h('th',null,x)))),
+    h('tbody',null,rows.map(r=>h('tr',null,h('td',null,dateLabel(r[0],true)),h('td',null,r[1][L]),h('td',null,r[2][L]))))));}
+function nttWeeks(){
+  if(!NTTPLAN)return h('div',{class:'note'},'Aucun planning NTT enregistré.');
+  return h('div',null,NTTPLAN.weeks.map(w=>h('div',null,h('h2',null,w.title[LANG==='en'?1:0]),nttTable(w.rows))));}
+function nttCsv(){
+  const L=LANG==='en'?1:0,q=x=>'"'+String(x).replace(/"/g,'""')+'"';
+  const rows=[['date','creneau','theme']];nttDays().forEach(r=>NTTPLAN.slots.forEach((t,i)=>rows.push([r[0],t,r[i+1][L]])));
+  saveText('planning_ntt.csv','\ufeff'+rows.map(r=>r.map(q).join(';')).join('\n'));}
+function nttHome(){
+  if(NTTFILES===null)nttLoad();
+  const days=nttDays(),n=NTTFILES?NTTFILES.length:'—';
+  const hero=head('Programme de formation','Novarea Textiles Togo : '+days.length+' jours, '+(days.length*2)+' séances, de 13h30 à 15h25.');
+  hero.append(h('div',{class:'hact'},h('button',{class:'btn lime',onclick:()=>go('planning')},'Ouvrir le planning'),h('button',{class:'btn ghost',onclick:()=>go('supports')},'Supports et quiz')));
+  const tiles=h('div',{class:'tiles'},tile(days.length*2,'séances planifiées','',true),tile(n,'documents de formation'),tile(0,'participants'),tile(0,'feuilles de présence saisies'),tile('—','taux de présence saisi'),tile('—','évaluations validées'));
+  return h('div',{class:'nttpage'},hero,tiles,nttWeeks());}
+function nttToday(){
+  const today=iso(new Date()),rows=nttDays().filter(r=>r[0]===today);
+  return nttWrap('Mon programme du jour','Vos séances, créneau par créneau.',
+    rows.length?nttTable(rows):h('div',{class:'note'},'Aucune séance NTT aujourd’hui.'),
+    h('div',{class:'bar'},h('button',{class:'btn',type:'button',onclick:()=>go('planning')},'Ouvrir le planning')));}
+function nttCalendar(){
+  const days=nttDays(),L=LANG==='en'?1:0;
+  if(!days.length)return nttWrap('Calendrier','',nttWeeks());
+  const by={};days.forEach(r=>by[r[0]]=r);
+  const months=[...new Set(days.map(r=>r[0].slice(0,7)))];
+  S.nttM=Math.max(0,Math.min(months.length-1,S.nttM||0));
+  const a=parseISO(months[S.nttM]+'-01'),last=new Date(a.getFullYear(),a.getMonth()+1,0);
+  let m=parseISO(mondayOf(iso(a)));const cells=[];
+  /* le samedi est travaillé à NTT : la semaine va du lundi au samedi */
+  while(m<=last){for(let k=0;k<6;k++)cells.push(new Date(m.getFullYear(),m.getMonth(),m.getDate()+k));m=new Date(m.getFullYear(),m.getMonth(),m.getDate()+7);}
+  const sel_=by[S.nttD]?S.nttD:null;
+  const top=h('div',{class:'bar'},h('button',{class:'btn ghost sm','aria-label':'Précédent',onclick:()=>{S.nttM--;render();}},'‹'),h('button',{class:'btn ghost sm','aria-label':'Suivant',onclick:()=>{S.nttM++;render();}},'›'),
+    h('h2',{class:'ctitle'},cap((L?MOIS_EN:MOIS)[a.getMonth()])+' '+a.getFullYear()));
+  const grid=h('div',{class:'mg mg6'},['Lun','Mar','Mer','Jeu','Ven','Sam'].map(x=>h('div',{class:'mh'},T(x))),cells.map(d=>{const k=iso(d),r=by[k];
+    return h('div',{class:'mc'+(d.getMonth()!==a.getMonth()?' out':'')+(k===iso(new Date())?' today':'')+(r?' has':''),tabindex:r?0:-1,onclick:()=>{if(r){S.nttD=k;render();}}},
+      h('div',{class:'mn'},d.getDate()),r?h('small',{class:'mute'},'2 séances'):null);}));
+  return nttWrap('Calendrier','Les séances par jour et par mois. Cliquez sur un jour pour voir le détail.',top,grid,sel_?nttTable([by[sel_]]):null);}
+function nttCards(only){
+  if(NTTFILES===null){nttLoad();return h('div',{class:'note'},'Chargement…');}
+  if(nttErr)return h('div',{class:'note'},'Chargement impossible.');
+  const q=(S.nq||'').toLowerCase();
+  const list=NTTFILES.filter(f=>(!only||only.test(f.name))&&(!S.nt||nttCat(f)===S.nt)&&(!q||f.name.toLowerCase().includes(q)));
+  if(!list.length)return h('div',{class:'note'},NTTFILES.length?'Aucun document ne correspond.':'Aucun document pour le moment.');
+  return h('div',{class:'grid2'},list.map(f=>h('div',{class:'card'},
+    h('div',{class:'row'},h('span',{class:'code grow'},f.name.split('.').pop().toUpperCase()),h('span',{class:'pill'},nttCat(f))),
+    h('div',{class:'nttn'},f.name.replace(/\.\w+$/,'').replace(/_+/g,' ')),
+    h('div',{class:'row'},h('button',{class:'btn sm',type:'button',onclick:()=>nttGet(f)},'Télécharger'),
+      role==='rh'?h('button',{class:'btn ghost sm',type:'button','aria-label':T('Supprimer')+' '+f.name,onclick:()=>nttDelete(f)},'Supprimer'):null))));}
+function nttSupports(){
+  const up=h('input',{type:'file',multiple:true,accept:'.pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg',style:'display:none',onchange:()=>nttUpload(up)});
+  const bar=h('div',{class:'bar'},h('label',null,'Recherche',h('input',{type:'text',value:S.nq||'',placeholder:'titre',oninput:e=>{S.nq=e.target.value;}})),
+    sel('Thème',[['','Tous'],...NTT_CATS.map(c=>[c[1],c[1]])],S.nt||'',v=>{S.nt=v;render();}),
+    h('button',{class:'btn',onclick:()=>render()},'Filtrer'),
+    role==='rh'?h('button',{class:'btn lime',type:'button',onclick:()=>up.click()},'Ajouter des documents'):null,up);
+  return nttWrap('Supports et quiz','Documents de formation de l’usine du Togo, visibles uniquement après connexion.',bar,nttCards());}
+const nttNote=(t,sub,msg,...k)=>nttWrap(t,sub,...k,h('div',{class:'note'},msg));
 function vNttPage(v){
-  const miss=NTT_MISSING[v];
-  if(miss)return nttWrap(miss[0],'Novarea Textiles Togo',h('div',{class:'panel soonp'},
-    h('span',{class:'soonb'},'Pas encore disponible'),h('h2',null,'Pas encore disponible pour NTT'),h('p',null,miss[1]),
-    h('div',{class:'row'},h('button',{class:'btn',type:'button',onclick:()=>go('planning')},'Voir le planning NTT'),
-      h('button',{class:'btn ghost',type:'button',onclick:()=>setSite('NTB')},'Revenir à NTB'))));
-  if(v==='planning'||v==='calendrier')return nttWrap('Planning NTT','Programme de formation de l’usine du Togo.',nttPlan());
-  if(v==='supports')return nttWrap('Supports NTT','Documents de formation de l’usine du Togo.',nttDocs());
-  if(v==='evaluations')return nttWrap('Évaluations NTT','Tests et quiz. Aucun résultat n’est encore enregistré pour NTT.',nttDocs('Tests et quiz',/test|quiz/i));
-  return vNtt();
+  if(v==='mon')return nttToday();
+  if(v==='planning')return nttWrap('Planning','Programme de formation de l’usine du Togo.',
+    h('div',{class:'bar'},NTTPLAN?h('button',{class:'btn ghost',onclick:nttCsv},'Exporter en CSV'):null),nttWeeks());
+  if(v==='calendrier')return nttCalendar();
+  if(v==='supports')return nttSupports();
+  if(v==='evaluations'){S.nq='';S.nt='';return nttWrap('Évaluations','Tests et quiz de l’usine du Togo.',h('div',{class:'note'},'Aucun résultat n’est encore enregistré pour NTT.'),nttCards(/test|quiz/i));}
+  if(v==='presence')return nttNote('Présence et quiz oral','Pointez chaque participant et notez le quiz.','Aucune liste de participants NTT pour le moment. Le pointage sera possible dès leur réception.');
+  if(v==='participants'||v==='profil')return nttNote('Participants','Les listes de groupe, avec leur assiduité.','Aucune liste de participants NTT pour le moment.',h('div',{class:'bar'},h('span',{class:'pill'},'0 participants')));
+  if(v==='rapports')return nttNote('Rapports','Présences et évaluations par période.','Les rapports NTT apparaîtront après les premiers pointages.',
+    h('div',{class:'tiles'},tile(nttDays().length*2,'séances planifiées','',true),tile(0,'feuilles de présence saisies'),tile('—','taux de présence saisi'),tile('—','évaluations validées')));
+  if(v==='whatsapp')return nttNote('Images WhatsApp','L’image du jour à partager.','Aucune image du jour n’est préparée pour NTT.');
+  return nttHome();
 }
 function vNtt(){
   if(role==='formateur')return h('div',null,head('NTT · Novarea Textiles Togo','Cette section est réservée à l’équipe RH.'));
-  return nttWrap('Formation NTT','Programme de formation et supports de l’usine du Togo.',nttPlan(),nttDocs());}
+  return nttHome();}
 
 const VIEWS={messages:vMessages,mon:vMon,ntt:vNtt,equipe:()=>vEquipe(),accueil:vAccueil,planning:vPlanning,calendrier:vCal,presence:vPresence,participants:vPeople,profil:vProfil,supports:vSupports,evaluations:vEval,rapports:vReports,whatsapp:vWa};
 window.addEventListener('hashchange',route);
