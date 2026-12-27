@@ -1170,3 +1170,4 @@ body.site-ntt .ot .lgimg{clip-path:inset(0 0 24% 0)}
 .matmiss summary{cursor:pointer;font-weight:700;text-align:center}
 .matmiss ul{list-style:none;margin:8px 0 0;padding:0;max-height:180px;overflow:auto}
 .matmiss li{padding:4px 0;font-size:13px}
+.matb .btn{max-width:100%;white-space:normal;text-align:left}

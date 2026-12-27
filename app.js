@@ -92,7 +92,8 @@ const EN={"Rappel : vos effectifs ne sont pas encore confirmés.":"Reminder: you
 "Feuilles saisies par jour et par créneau":"Sheets filled by day and slot","Documents de formation":"Training documents",
 "Le support de chaque séance du jour, à télécharger en PDF ou PowerPoint.":"The material for each of today's sessions, to download as PDF or PowerPoint.","Les documents NTT sont dans « Supports et quiz ».":"NTT documents are under “Materials and quizzes”.","Les supports ne sont pas accessibles. ":"The materials cannot be reached. ","Support non disponible":"No material yet","Ajouter le support":"Add the material","Importer les supports":"Import the materials","modules du cycle avec support":"cycle modules with material","nom(s) non reconnu(s)":"unrecognised file name(s)","Choisissez un formateur dans la liste pour voir ses supports.":"Choose a trainer in the list to see their materials.","Réessayer":"Retry",
 "Training material du jour":"Today's training material","Les supports des modules du jour, en PDF ou PowerPoint":"Materials for the day's modules, as PDF or PowerPoint","Aucune séance ce jour.":"No session on this day.","Voir par formateur":"View by trainer","Le support du jour, à télécharger en PDF ou PowerPoint.":"Today's material, to download as PDF or PowerPoint.",
-"Training material disponible":"Training material available","Modules du cycle avec et sans support sur la plateforme":"Cycle modules with and without material on the platform","disponibles":"available","avec support":"with material","sans support":"without material","Voir les modules sans support":"See modules without material"
+"Training material disponible":"Training material available","Modules du cycle avec et sans support sur la plateforme":"Cycle modules with and without material on the platform","disponibles":"available","avec support":"with material","sans support":"without material","Voir les modules sans support":"See modules without material",
+"Les documents des séances du jour":"Documents for the day's sessions","Voir par séance":"View by session","Tous les documents NTT":"All NTT documents","Tous les modules du cycle":"All modules this cycle"
 };
 const RX=[
 [/^Tous mes modules du cycle \((\d+)\)$/,'All my modules this cycle ($1)'],
@@ -1265,29 +1266,29 @@ function card(title,sub,body,cls){return h('section',{class:'card dc '+(cls||'')
 /* accueil : part des modules du cycle dont le support est sur la plateforme */
 function matCoverage(c,list){
   const card_=body=>card('Training material disponible','Modules du cycle avec et sans support sur la plateforme',body,'c4');
-  if(!MATS){matLoad();return card_(h('div',{class:'note'},'Chargement…'));}
-  if(matErr)return card_(h('div',{class:'note'},'Les supports ne sont pas accessibles. ',h('button',{class:'btn sm',type:'button',onclick:()=>{MATS=null;render();}},'Réessayer')));
+  if(!matReady()){matFetch();return card_(h('div',{class:'note'},'Chargement…'));}
+  if(matFail())return card_(h('div',{class:'note'},'Les supports ne sont pas accessibles. ',h('button',{class:'btn sm',type:'button',onclick:matRetry},'Réessayer')));
   const mods=new Map();list.forEach(x=>{const k=matKey(c,x);if(!mods.has(k))mods.set(k,x);});
-  const miss=[...mods].filter(([k])=>!MATS.has(k+'.pdf')&&!MATS.has(k+'.pptx')).map(([,x])=>x).sort((a,b)=>a.code.localeCompare(b.code));
+  const miss=[...mods.values()].filter(x=>!matHas(c,x)).sort((a,b)=>a.code.localeCompare(b.code));
   const have=mods.size-miss.length,pct=mods.size?Math.round(100*have/mods.size):0;
   return card_(h('div',null,h('div',{class:'dnw'},donut(pct,176,18),h('div',{class:'dnm'},h('b',null,pct+'%'),h('small',null,'disponibles'))),
     h('div',{class:'lgd',style:'justify-content:center'},h('span',null,h('i',{style:'background:var(--g)'}),have+' '+T('avec support')),h('span',null,h('i',{style:'background:rgba(128,128,128,.35)'}),miss.length+' '+T('sans support'))),
     miss.length?h('details',{class:'matmiss'},h('summary',null,'Voir les modules sans support'),h('ul',null,miss.map(x=>h('li',null,h('b',null,x.code),' ',x.title)))):null));}
 /* accueil : les supports des modules enseignés le jour affiché */
 function matHome(c,day){
-  const card_=body=>card('Training material du jour','Les supports des modules du jour, en PDF ou PowerPoint',body,'matday');
-  if(!MATS){matLoad();return card_(h('div',{class:'note'},'Chargement…'));}
-  if(matErr)return card_(h('div',{class:'note'},'Les supports ne sont pas accessibles. ',h('button',{class:'btn sm',type:'button',onclick:()=>{MATS=null;render();}},'Réessayer')));
+  const card_=body=>card('Training material du jour',CTX==='NTT'?'Les documents des séances du jour':'Les supports des modules du jour, en PDF ou PowerPoint',body,'matday');
+  if(!matReady()){matFetch();return card_(h('div',{class:'note'},'Chargement…'));}
+  if(matFail())return card_(h('div',{class:'note'},'Les supports ne sont pas accessibles. ',h('button',{class:'btn sm',type:'button',onclick:matRetry},'Réessayer')));
   const mods=new Map();day.filter(x=>!x.off).sort((a,b)=>a.slot-b.slot||a.code.localeCompare(b.code)).forEach(x=>{const k=matKey(c,x);if(!mods.has(k))mods.set(k,x);});
   return card_(h('div',null,!mods.size?h('div',{class:'note'},'Aucune séance ce jour.'):h('ul',{class:'matlist'},[...mods.values()].map(x=>h('li',null,
       h('div',{class:'matn'},h('span',{class:'code'},x.code),h('span',{class:'ttl'},x.title)),matButtons(c,x)))),
-    h('button',{class:'btn ghost sm',type:'button',onclick:()=>go('materiel')},'Voir par formateur')));}
+    h('button',{class:'btn ghost sm',type:'button',onclick:()=>go('materiel')},CTX==='NTT'?'Voir par séance':'Voir par formateur')));}
 function vAccueil(c){
   const list=sessionsOf(c).filter(s=>!s.off);const ds=daysOf(c);const all=sessionsOf(c);
   const src=list.filter(s=>s.kind==='src').length;const att=attOf(c);const ps=pStats(att);const es=evStats(c);const conf=conflicts(all);
   const day=all.filter(s=>s.day===S.day);
   const hero=head('Programme de formation',CTX==='NTT'?'Novarea Textiles Togo : '+ds.length+' jours, '+list.length+' séances, de 13h30 à 15h25.':'Cycle '+T(c.name)+' : '+ds.length+' jours, '+list.length+' séances, 10 groupes, de 12h00 à 15h30.');
-  hero.append(h('div',{class:'hact'},h('button',{class:'btn lime',onclick:()=>{S.pview='jour';go('planning');}},'Ouvrir le planning'),CTX==='NTT'?null:h('button',{class:'btn ghost',onclick:()=>go('materiel')},'Training material'),h('button',{class:'btn ghost',onclick:()=>{S.wa=S.day;go('whatsapp');}},'Image WhatsApp du jour')));
+  hero.append(h('div',{class:'hact'},h('button',{class:'btn lime',onclick:()=>{S.pview='jour';go('planning');}},'Ouvrir le planning'),h('button',{class:'btn ghost',onclick:()=>go('materiel')},'Training material'),h('button',{class:'btn ghost',onclick:()=>{S.wa=S.day;go('whatsapp');}},'Image WhatsApp du jour')));
   const tiles=h('div',{class:'tiles'},tile(list.length,'séances planifiées','',true),tile(list.length?Math.round(100*src/list.length):0,'sourcées sur un document réel','%'),
     tile(conf.size,'conflits de formateur'),tile(all.filter(s=>s.trainer==='À confirmer').length,'séances sans formateur confirmé'),tile(att.length,'feuilles de présence saisies'),
     ps.rate==null?tile('—','taux de présence saisi'):tile(ps.rate,'taux de présence saisi','%'),es.rate==null?tile('—','évaluations validées'):tile(es.rate,'évaluations validées','%'));
@@ -1296,9 +1297,6 @@ function vAccueil(c){
   const wl=Object.keys(wk).sort();
   const chart=card('Charge hebdomadaire','Séances planifiées et feuilles de présence saisies par semaine',lineChart(wl.map(dm),[{n:T('Planifiées'),v:wl.map(k=>wk[k].p),c:'#076A34'},{n:T('Feuilles saisies'),v:wl.map(k=>wk[k].f),c:'#96BD08'}]),'c8');
   chart.append(h('div',{class:'lgd'},h('span',null,h('i',{style:'background:#076A34'}),'Planifiées'),h('span',null,h('i',{style:'background:#96BD08'}),'Feuilles saisies')));
-  const pct=list.length?Math.round(100*src/list.length):0;
-  const dn=h('div',{class:'dnw'},donut(pct,176,18),h('div',{class:'dnm'},h('b',null,pct+'%'),h('small',null,'sourcées')));
-  const donutCard=card('Fiabilité du programme','Séances appuyées par un document réel',h('div',null,dn,h('div',{class:'lgd',style:'justify-content:center'},h('span',null,h('i',{style:'background:var(--g)'}),src+' sourcées'))),'c4');
   // présence par groupe
   const gp=GROUPS.map(g=>({g,s:pStats(att.filter(a=>a.group===g))}));
   const gb=card('Présence par groupe','Taux de présence saisi',gp.some(x=>x.s.rate!=null)?hbars(gp.filter(x=>x.s.rate!=null).map(x=>({l:x.g,v:x.s.rate,max:100,t:x.s.rate+'%'}))):h('div',{class:'note'},'Aucune présence saisie pour ce cycle. Elle apparaîtra ici dès le premier pointage.'),'c6');
@@ -1309,7 +1307,7 @@ function vAccueil(c){
   const heat=card('Saisie des présences',CTX==='NTT'?'Feuilles saisies par jour et par créneau':'Feuilles saisies par jour (20 attendues : 10 groupes × 2 créneaux)',h('div',{class:'heat',style:'grid-template-columns:repeat('+weeks.length+',minmax(0,1fr));max-width:'+Math.max(300,weeks.length*26)+'px'},
     weeks.flatMap((m,wi)=>weekDays().map(k=>cells[wi*weekDays().length+k]))),'c6');
   const dayBar=h('div',{class:'bar'},dayPicker(c),h('button',{class:'btn',onclick:()=>{S.pview='jour';go('planning');}},'Ouvrir le planning'));
-  return h('div',null,hero,tiles,CTX==='NTT'?null:matHome(c,day),h('div',{class:'dash'},chart,CTX==='NTT'?donutCard:matCoverage(c,list),gb,heat),h('h2',null,dateLabel(ds[S.day])),dayBar,dayTable(day,conf));}
+  return h('div',null,hero,tiles,matHome(c,day),h('div',{class:'dash'},chart,matCoverage(c,list),gb,heat),h('h2',null,dateLabel(ds[S.day])),dayBar,dayTable(day,conf));}
 /* ----- calendrier ----- */
 function vCal(c){
   const ds=daysOf(c),all=sessionsOf(c).filter(s=>!s.off);const conf=conflicts(sessionsOf(c));
@@ -1454,7 +1452,7 @@ function pushBanner(){
   if(NATIVE)nativeOk().then(ok=>{if(ok)b.remove();});
   return b;}
 function vMon(c){
-  if(!MATS&&CTX!=='NTT')matLoad();
+  if(!matReady())matFetch();
   ensure(c);const ds=daysOf(c);const mine=myTrainerNames(c);const all=trainerNames(c);
   if(S.mt==null||!all.includes(S.mt)&&S.mt!=='__me')S.mt=mine.length?'__me':'';
   const picker=(role!=='formateur'||!mine.length);
@@ -1477,7 +1475,7 @@ function vMon(c){
         h('div',{class:'row'},h('span',{class:'pill lime'},SLOTS[x.slot]),h('span',{class:'code'},x.code),h('span',{class:'ttl grow'},x.title),st),
         h('div',{class:'row mute',style:'margin:6px 0 10px'},h('span',null,'Groupe ',h('b',null,x.group)),h('span',null,'Salle : ',h('b',null,ROOMS[x.group]))),
         h('button',{class:'btn'+(open?' ghost':''),type:'button',onclick:()=>{S.open=open?null:x.key;render();}},open?'Fermer la feuille':'Pointer la présence'),
-        MATS&&CTX!=='NTT'&&(MATS.has(matKey(c,x)+'.pdf')||MATS.has(matKey(c,x)+'.pptx'))?matButtons(c,x):null,
+        matReady()&&matHas(c,x)?matButtons(c,x):null,
         open?attBlock(x):null);}));
   const sl=S.sl;S.sl=null;
   const wrap=h('div',{class:'monv'},head('Mon programme du jour',mine.length?'Vos séances, créneau par créneau. Ouvrez une séance pour pointer les participants.':'Séances du jour par formateur.'),
@@ -1519,7 +1517,25 @@ async function matUpload(input,key){
     if(r.error)ko++;else ok++;}
   toast(ok+' '+T('document(s) ajouté(s)')+(ko?' · '+ko+' '+T('échec(s)'):'')+(bad?' · '+bad+' '+T('nom(s) non reconnu(s)'):''));
   MATS=null;matLoad();}
+/* NTT : les documents reçus sont rattachés aux séances d'après leur thème */
+const NTT_MAT=[[/^test.*objectifs/i,[]],[/^politique/i,['Novarea_Quality_Policy_FR_EN.pdf']],[/auprès des ouvriers/i,['Quality_Deep_Analysis_20_Slides.pptx']],
+  [/anglais.*2.*test$/i,['Level2_French_to_English_Test_Paper.docx','Level2_French_to_English_Words_Training.pptx']],[/anglais.*2/i,['Level2_French_to_English_Words_Training.pptx']],
+  [/anglais/i,['French_to_English_Basic_Words_Training_Daywise.pptx','French_to_English_Test_Sheet.pdf']],
+  [/^test.*discipline/i,['Worker_Discipline_Quiz_FR.docx','Worker_Discipline_Quiz_EN.docx']],[/discipline/i,['Discipline_Deep_Analysis_20_Slides.pptx','Garment_Worker_Discipline.pptx']]];
+function nttFor(x){
+  const r=nttDays()[x.day],t=r?r[x.slot+1][0]:'',hit=NTT_MAT.find(m=>m[0].test(t));
+  return hit?hit[1].map(n=>(NTTFILES||[]).find(f=>f.name===n)).filter(Boolean):[];}
+/* les mêmes écrans servent aux deux sites : état du stockage et présence d'un support */
+const matReady=()=>CTX==='NTT'?!!NTTFILES:!!MATS;
+const matFail=()=>CTX==='NTT'?nttErr:matErr;
+const matFetch=()=>CTX==='NTT'?nttLoad():matLoad();
+const matRetry=()=>{if(CTX==='NTT')NTTFILES=null;else MATS=null;render();};
+const matHas=(c,x)=>CTX==='NTT'?nttFor(x).length>0:MATS.has(matKey(c,x)+'.pdf')||MATS.has(matKey(c,x)+'.pptx');
 function matButtons(c,x){
+  if(CTX==='NTT'){const fs=nttFor(x);
+    return h('div',{class:'matb'},fs.map(f=>{const ext=f.name.split('.').pop().toLowerCase();
+      return h('button',{class:'btn sm'+(ext==='pdf'?' lime':''),type:'button',title:f.name,onclick:()=>nttGet(f)},f.name.replace(/\.\w+$/,'').replace(/_+/g,' ')+' · '+(ext==='pptx'?'PowerPoint':ext==='docx'?'Word':'PDF'));}),
+      fs.length?null:h('span',{class:'mute'},'Support non disponible'));}
   const key=matKey(c,x),have=['.pdf','.pptx'].filter(e=>MATS.has(key+e));
   const up=role==='rh'?h('input',{type:'file',multiple:true,accept:'.pdf,.pptx',style:'display:none',onchange:()=>matUpload(up,key)}):null;
   return h('div',{class:'matb'},have.map(e=>h('button',{class:'btn sm'+(e==='.pdf'?' lime':''),type:'button','aria-label':'Télécharger en '+(e==='.pdf'?'PDF':'PowerPoint')+' : '+x.code,onclick:()=>matGet(key,e,x.code)},e==='.pdf'?'PDF':'PowerPoint')),
@@ -1527,13 +1543,13 @@ function matButtons(c,x){
     !have.length&&up?h('button',{class:'btn ghost sm',type:'button',onclick:()=>up.click()},'Ajouter le support'):null,up);}
 function vMat(c){
   const title='Training material',sub='Le support de chaque séance du jour, à télécharger en PDF ou PowerPoint.';
-  if(CTX==='NTT')return h('div',null,head(title,sub),h('div',{class:'note'},'Les documents NTT sont dans « Supports et quiz ».'));
-  if(!MATS){matLoad();return h('div',null,head(title,sub),h('div',{class:'note'},'Chargement…'));}
-  if(matErr)return h('div',null,head(title,sub),h('div',{class:'note'},'Les supports ne sont pas accessibles. ',h('button',{class:'btn sm',type:'button',onclick:()=>{MATS=null;render();}},'Réessayer')));
+  if(!matReady()){matFetch();return h('div',null,head(title,sub),h('div',{class:'note'},'Chargement…'));}
+  if(matFail())return h('div',null,head(title,sub),h('div',{class:'note'},'Les supports ne sont pas accessibles. ',h('button',{class:'btn sm',type:'button',onclick:matRetry},'Réessayer')));
+  const ntt=CTX==='NTT';
   ensure(c);const ds=daysOf(c),mine=myTrainerNames(c),all=trainerNames(c);
   if(S.mt==null||!all.includes(S.mt)&&S.mt!=='__me')S.mt=mine.length?'__me':'';
   const sel_=S.mt==='__me'?mine:(S.mt?[S.mt]:[]);
-  const ses=sessionsOf(c).filter(x=>!x.off&&sel_.includes(x.trainer));
+  const ses=sessionsOf(c).filter(x=>!x.off&&(ntt||sel_.includes(x.trainer)));
   const list=ses.filter(x=>x.day===S.day).sort((a,b)=>a.slot-b.slot);
   const card_=(x,pill)=>h('section',{class:'panel mcard'},
     h('div',{class:'row'},h('span',{class:'pill lime'},pill),h('span',{class:'code'},x.code),h('span',{class:'ttl grow'},x.title)),
@@ -1544,17 +1560,18 @@ function vMat(c){
     h('b',{class:'grow dlab'},dateLabel(ds[S.day])),
     h('button',{class:'btn ghost sm',type:'button','aria-label':'Jour suivant',disabled:S.day>=ds.length-1,onclick:()=>moveDay(1)},'›'),
     h('button',{class:'btn sm'+(ds[S.day]===iso(new Date())?' ghost':''),type:'button',onclick:goToday},'Aujourd’hui'));
-  const who=(role!=='formateur'||!mine.length)?sel('Formateur',[...(mine.length?[['__me','Moi ('+mine.join(', ')+')']]:[]),['','— choisir —'],...all.map(t=>[t,t])],S.mt,v=>{S.mt=v;render();}):null;
+  const who=!ntt&&(role!=='formateur'||!mine.length)?sel('Formateur',[...(mine.length?[['__me','Moi ('+mine.join(', ')+')']]:[]),['','— choisir —'],...all.map(t=>[t,t])],S.mt,v=>{S.mt=v;render();}):null;
   const mods=[];const seen=new Set();ses.slice().sort((a,b)=>a.code.localeCompare(b.code)||a.day-b.day).forEach(x=>{const k=matKey(c,x);if(!seen.has(k)){seen.add(k);mods.push(x);}});
-  const up=role==='rh'?h('input',{type:'file',multiple:true,accept:'.pdf,.pptx',style:'display:none',onchange:()=>matUpload(up)}):null;
-  const keys=role==='rh'?new Set(sessionsOf(c).filter(x=>!x.off).map(x=>matKey(c,x))):null;
+  const up=!ntt&&role==='rh'?h('input',{type:'file',multiple:true,accept:'.pdf,.pptx',style:'display:none',onchange:()=>matUpload(up)}):null;
+  const keys=!ntt&&role==='rh'?new Set(sessionsOf(c).filter(x=>!x.off).map(x=>matKey(c,x))):null;
   const rh=up?h('div',{class:'bar'},h('button',{class:'btn',type:'button',onclick:()=>up.click()},'Importer les supports'),
     h('span',{class:'mute'},[...keys].filter(k=>MATS.has(k+'.pdf')||MATS.has(k+'.pptx')).length+' / '+keys.size+' '+T('modules du cycle avec support')),up):null;
   return h('div',{class:'monv'},head(title,sub),nav,who?h('div',{class:'bar'},who):null,rh,
-    !sel_.length?h('div',{class:'note'},mine.length?'Choisissez un formateur.':'Choisissez un formateur dans la liste pour voir ses supports.')
-    :!list.length?h('div',{class:'note'},'Aucune séance ce jour pour '+sel_.join(', ')+'. Utilisez ‹ › pour changer de jour.')
+    ntt&&role==='rh'?h('div',{class:'bar'},h('button',{class:'btn ghost sm',type:'button',onclick:()=>go('supports')},'Tous les documents NTT')):null,
+    !ntt&&!sel_.length?h('div',{class:'note'},mine.length?'Choisissez un formateur.':'Choisissez un formateur dans la liste pour voir ses supports.')
+    :!list.length?h('div',{class:'note'},ntt?'Aucune séance ce jour.':'Aucune séance ce jour pour '+sel_.join(', ')+'. Utilisez ‹ › pour changer de jour.')
     :h('div',null,list.map(x=>card_(x,SLOTS[x.slot]))),
-    mods.length?h('details',{class:'matall',open:!!S.matall,ontoggle:e=>{S.matall=e.target.open;}},h('summary',null,'Tous mes modules du cycle ('+mods.length+')'),h('div',null,mods.map(x=>card_(x,dateLabel(ds[x.day],true))))):null);}
+    mods.length?h('details',{class:'matall',open:!!S.matall,ontoggle:e=>{S.matall=e.target.open;}},h('summary',null,ntt?T('Tous les modules du cycle')+' ('+mods.length+')':'Tous mes modules du cycle ('+mods.length+')'),h('div',null,mods.map(x=>card_(x,dateLabel(ds[x.day],true))))):null);}
 
 /* ---------- NTT · Novarea Textiles Togo : planning et documents privés ---------- */
 let NTTPLAN=null,NTTFILES=null,nttErr=false,nttBusy=false;
