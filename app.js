@@ -101,7 +101,8 @@ const EN={"Rappel : vos effectifs ne sont pas encore confirmés.":"Reminder: you
 "Quiz de 10 questions VRAI ou FAUX, 7 sur 10 pour réussir.":"A 10-question TRUE or FALSE quiz, 7 out of 10 to pass.","Évaluation validée":"Assessment passed","Quiz d’évaluation réussi":"Assessment quiz passed",
 "Quiz compréhension":"Comprehension quiz","Quiz métier":"Trade quiz","Quiz tronc commun":"Common core quiz",
 "Quiz de compréhension : 7 sur 10 pour réussir. Entretien noté sur 8 : 5 pour réussir.":"Comprehension quiz: 7 out of 10 to pass. Interview scored out of 8: 5 to pass.","Entretien /8":"Interview /8","entretien":"interview",
-"Consultation seule.":"Read only.","Saisie fermée : elle ouvre uniquement le jour de l’évaluation.":"Entry closed: it opens only on the assessment day.","Saisie ouverte aujourd’hui pour votre épreuve uniquement.":"Entry open today for your own test only.","Saisie fermée : vous n’évaluez pas ce groupe aujourd’hui.":"Entry closed: you are not assessing this group today."
+"Consultation seule.":"Read only.","Saisie fermée : elle ouvre uniquement le jour de l’évaluation.":"Entry closed: it opens only on the assessment day.","Saisie ouverte aujourd’hui pour votre épreuve uniquement.":"Entry open today for your own test only.","Saisie fermée : vous n’évaluez pas ce groupe aujourd’hui.":"Entry closed: you are not assessing this group today.",
+"Droits de saisie des évaluations non mis à jour.":"Assessment entry rights were not updated."
 };
 const RX=[
 [/^Télécharger en (PDF|PowerPoint) : (.+)$/,'Download as $1: $2'],
@@ -431,7 +432,7 @@ function render(){
   document.body.classList.toggle('site-ntt',siteNow()==='NTT');
   if(side){side.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.v===(S.view==='profil'?'participants':S.view)));
     const on=side.querySelector('a.on');if(on&&side.scrollWidth>side.clientWidth+4){const L=on.offsetLeft-(side.clientWidth-on.offsetWidth)/2;if(Math.abs(side.scrollLeft-L)>8)side.scrollTo({left:Math.max(0,L),behavior:'smooth'});}}
-  const m=$('main');const sy=window.scrollY;m.replaceChildren(CTX==='NTT'?vNttPage(S.view,c):VIEWS[S.view](c));examBanner(c,m);window.scrollTo(0,sy);post();
+  const m=$('main');const sy=window.scrollY;m.replaceChildren(CTX==='NTT'?vNttPage(S.view,c):VIEWS[S.view](c));examBanner(c,m);syncEvalRights();window.scrollTo(0,sy);post();
   $$('.cycsel').forEach(sel=>sel.replaceChildren(...cycles().map(x=>h('option',{value:x.id,selected:x.id===S.cyc},x.name))));
 }
 const MARK='<svg class="mk" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="npg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F6B3E"/><stop offset=".6" stop-color="#6FAE3E"/><stop offset="1" stop-color="#D4DC3C"/></linearGradient></defs><circle cx="24" cy="24" r="21" fill="none" stroke="url(#npg)" stroke-width="3.2"/><path d="M15.5 29.5a4.6 4.6 0 0 1-.6-9.1 5.6 5.6 0 0 1 5.6-6.6 6.2 6.2 0 0 1 7 0 5.6 5.6 0 0 1 5.6 6.6 4.6 4.6 0 0 1-.6 9.1" fill="none" stroke="#9CC23A" stroke-width="2" stroke-linecap="round"/><path d="M24 21v17M24 29l-4.5-2.2M24 29l4.5-2.2M24 34l-3-1.5M24 34l3-1.5" fill="none" stroke="#7FB13A" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -1103,6 +1104,19 @@ function evFields(c,day,group){
   sessionsOf(c).filter(s=>s.track==='EVAL'&&!s.off&&s.day===day&&s.group===group&&mine.includes(s.trainer))
     .forEach(s=>(group==='Expatriés'?['m','e']:/COMMUN/.test(s.code)?['c']:/MÉTIER/.test(s.code)?['m']:['m','c']).forEach(x=>f.add(x)));
   return [...f];}
+/* la base applique la même règle : le compte RH lui transmet qui évalue quoi, à partir du planning */
+const evSent={};let evT=null;
+function syncEvalRights(){
+  if(role!=='rh')return;clearTimeout(evT);evT=setTimeout(async()=>{
+    for(const c of (CTX==='NTT'?[nttCycle()]:cycles())){
+      try{const ds=daysOf(c),rows=[];
+        sessionsOf(c).forEach(s=>{if(s.track!=='EVAL'||s.off)return;
+          const fs=s.group==='Expatriés'?['m','e']:/COMMUN/.test(s.code)?['c']:/MÉTIER/.test(s.code)?['m']:['m','c'];
+          parts(s.trainer).forEach(t=>{const n=nrm(t).split(/\s+/)[0];if(n)fs.forEach(f=>rows.push([c.id+'_'+s.day+'_'+GID[s.group],f,ds[s.day],n]));});});
+        const sig=JSON.stringify(rows);if(evSent[c.id]===sig)continue;
+        const r=await sb.rpc('ntb_set_eval_rights',{p_cycle:c.id,p_rows:rows});if(r.error)throw r.error;evSent[c.id]=sig;
+      }catch(e){console.error(e);toast('Droits de saisie des évaluations non mis à jour.');}
+    }},1500);}
 function vEval(c){
   const list=sessionsOf(c);const ds=daysOf(c);
   const evDays=[...new Set(list.filter(s=>s.track==='EVAL').map(s=>s.day))].sort((a,b)=>a-b);
