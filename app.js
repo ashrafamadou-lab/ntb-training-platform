@@ -91,7 +91,8 @@ const EN={"Rappel : vos effectifs ne sont pas encore confirmés.":"Reminder: you
 "documents de formation":"training documents","Aucune séance NTT aujourd’hui.":"No NTT session today.","Les séances par jour et par mois. Cliquez sur un jour pour voir le détail.":"Sessions by day and month. Click a day to see the details.","2 séances":"2 sessions","Sam":"Sat","titre":"title","Aucun document ne correspond.":"No matching document.","Documents de formation de l’usine du Togo, visibles uniquement après connexion.":"Training documents of the Togo plant, visible only after signing in.","Tests et quiz de l’usine du Togo.":"Tests and quizzes of the Togo plant.","Aucun résultat n’est encore enregistré pour NTT.":"No results recorded for NTT yet.","Pointez chaque participant et notez le quiz.":"Mark each participant and grade the quiz.","Aucune liste de participants NTT pour le moment. Le pointage sera possible dès leur réception.":"No NTT participant list yet. Attendance can be marked once received.","Les listes de groupe, avec leur assiduité.":"Group lists with attendance.","Aucune liste de participants NTT pour le moment.":"No NTT participant list yet.","Présences et évaluations par période.":"Attendance and evaluations by period.","Les rapports NTT apparaîtront après les premiers pointages.":"NTT reports will appear after the first attendance records.","L’image du jour à partager.":"The image of the day to share.",
 "Feuilles saisies par jour et par créneau":"Sheets filled by day and slot","Documents de formation":"Training documents",
 "Le support de chaque séance du jour, à télécharger en PDF ou PowerPoint.":"The material for each of today's sessions, to download as PDF or PowerPoint.","Les documents NTT sont dans « Supports et quiz ».":"NTT documents are under “Materials and quizzes”.","Les supports ne sont pas accessibles. ":"The materials cannot be reached. ","Support non disponible":"No material yet","Ajouter le support":"Add the material","Importer les supports":"Import the materials","modules du cycle avec support":"cycle modules with material","nom(s) non reconnu(s)":"unrecognised file name(s)","Choisissez un formateur dans la liste pour voir ses supports.":"Choose a trainer in the list to see their materials.","Réessayer":"Retry",
-"Training material du jour":"Today's training material","Les supports des modules du jour, en PDF ou PowerPoint":"Materials for the day's modules, as PDF or PowerPoint","Aucune séance ce jour.":"No session on this day.","Voir par formateur":"View by trainer","Le support du jour, à télécharger en PDF ou PowerPoint.":"Today's material, to download as PDF or PowerPoint."
+"Training material du jour":"Today's training material","Les supports des modules du jour, en PDF ou PowerPoint":"Materials for the day's modules, as PDF or PowerPoint","Aucune séance ce jour.":"No session on this day.","Voir par formateur":"View by trainer","Le support du jour, à télécharger en PDF ou PowerPoint.":"Today's material, to download as PDF or PowerPoint.",
+"Training material disponible":"Training material available","Modules du cycle avec et sans support sur la plateforme":"Cycle modules with and without material on the platform","disponibles":"available","avec support":"with material","sans support":"without material","Voir les modules sans support":"See modules without material"
 };
 const RX=[
 [/^Tous mes modules du cycle \((\d+)\)$/,'All my modules this cycle ($1)'],
@@ -1261,6 +1262,17 @@ function tile(n,l,sfx,dark){const v=(typeof n==='number');
   return h('div',{class:'tile'+(dark?' dk':'')},h('b',v?{'data-n':n,'data-s':sfx||''}:null,v?'0':n),h('span',null,l));}
 function card(title,sub,body,cls){return h('section',{class:'card dc '+(cls||'')},h('div',{class:'dch'},h('div',null,h('h3',null,title),sub?h('p',null,sub):null)),body);}
 /* ----- accueil ----- */
+/* accueil : part des modules du cycle dont le support est sur la plateforme */
+function matCoverage(c,list){
+  const card_=body=>card('Training material disponible','Modules du cycle avec et sans support sur la plateforme',body,'c4');
+  if(!MATS){matLoad();return card_(h('div',{class:'note'},'Chargement…'));}
+  if(matErr)return card_(h('div',{class:'note'},'Les supports ne sont pas accessibles. ',h('button',{class:'btn sm',type:'button',onclick:()=>{MATS=null;render();}},'Réessayer')));
+  const mods=new Map();list.forEach(x=>{const k=matKey(c,x);if(!mods.has(k))mods.set(k,x);});
+  const miss=[...mods].filter(([k])=>!MATS.has(k+'.pdf')&&!MATS.has(k+'.pptx')).map(([,x])=>x).sort((a,b)=>a.code.localeCompare(b.code));
+  const have=mods.size-miss.length,pct=mods.size?Math.round(100*have/mods.size):0;
+  return card_(h('div',null,h('div',{class:'dnw'},donut(pct,176,18),h('div',{class:'dnm'},h('b',null,pct+'%'),h('small',null,'disponibles'))),
+    h('div',{class:'lgd',style:'justify-content:center'},h('span',null,h('i',{style:'background:var(--g)'}),have+' '+T('avec support')),h('span',null,h('i',{style:'background:rgba(128,128,128,.35)'}),miss.length+' '+T('sans support'))),
+    miss.length?h('details',{class:'matmiss'},h('summary',null,'Voir les modules sans support'),h('ul',null,miss.map(x=>h('li',null,h('b',null,x.code),' ',x.title)))):null));}
 /* accueil : les supports des modules enseignés le jour affiché */
 function matHome(c,day){
   const card_=body=>card('Training material du jour','Les supports des modules du jour, en PDF ou PowerPoint',body,'matday');
@@ -1297,7 +1309,7 @@ function vAccueil(c){
   const heat=card('Saisie des présences',CTX==='NTT'?'Feuilles saisies par jour et par créneau':'Feuilles saisies par jour (20 attendues : 10 groupes × 2 créneaux)',h('div',{class:'heat',style:'grid-template-columns:repeat('+weeks.length+',minmax(0,1fr));max-width:'+Math.max(300,weeks.length*26)+'px'},
     weeks.flatMap((m,wi)=>weekDays().map(k=>cells[wi*weekDays().length+k]))),'c6');
   const dayBar=h('div',{class:'bar'},dayPicker(c),h('button',{class:'btn',onclick:()=>{S.pview='jour';go('planning');}},'Ouvrir le planning'));
-  return h('div',null,hero,tiles,CTX==='NTT'?null:matHome(c,day),h('div',{class:'dash'},chart,donutCard,gb,heat),h('h2',null,dateLabel(ds[S.day])),dayBar,dayTable(day,conf));}
+  return h('div',null,hero,tiles,CTX==='NTT'?null:matHome(c,day),h('div',{class:'dash'},chart,CTX==='NTT'?donutCard:matCoverage(c,list),gb,heat),h('h2',null,dateLabel(ds[S.day])),dayBar,dayTable(day,conf));}
 /* ----- calendrier ----- */
 function vCal(c){
   const ds=daysOf(c),all=sessionsOf(c).filter(s=>!s.off);const conf=conflicts(sessionsOf(c));
