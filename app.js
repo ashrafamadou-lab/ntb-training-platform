@@ -1280,7 +1280,7 @@ function matCoverage(c,list){
   const have=mods.size-miss.length,pct=mods.size?Math.round(100*have/mods.size):0;
   return card_(h('div',null,h('div',{class:'dnw'},donut(pct,176,18),h('div',{class:'dnm'},h('b',null,pct+'%'),h('small',null,'disponibles'))),
     h('div',{class:'lgd',style:'justify-content:center'},h('span',null,h('i',{style:'background:var(--g)'}),have+' '+T('avec support')),h('span',null,h('i',{style:'background:rgba(128,128,128,.35)'}),miss.length+' '+T('sans support'))),
-    miss.length?h('details',{class:'matmiss'},h('summary',null,'Voir les modules sans support'),h('ul',null,miss.map(x=>h('li',null,h('b',null,x.code),' ',x.title)))):null));}
+    miss.length?h('details',{class:'matmiss'},h('summary',null,'Voir les modules sans support'),h('ul',null,miss.map(x=>h('li',null,h('b',null,x.code),' ',matName(x))))):null));}
 /* accueil : les supports des modules enseignés le jour affiché */
 function matHome(c,day){
   const card_=body=>card('Supports du jour',CTX==='NTT'?'Les documents des séances du jour':'Les supports des modules du jour, en PDF ou PowerPoint',body,'matday');
@@ -1288,7 +1288,7 @@ function matHome(c,day){
   if(matFail())return card_(h('div',{class:'note'},'Les supports ne sont pas accessibles. ',h('button',{class:'btn sm',type:'button',onclick:matRetry},'Réessayer')));
   const mods=new Map();day.filter(x=>!x.off).sort((a,b)=>a.slot-b.slot||a.code.localeCompare(b.code)).forEach(x=>{const k=matKey(c,x);if(!mods.has(k))mods.set(k,x);});
   return card_(h('div',null,!mods.size?h('div',{class:'note'},'Aucune séance ce jour.'):h('ul',{class:'matlist'},[...mods.values()].map(x=>h('li',null,
-      h('div',{class:'matn'},h('span',{class:'code'},x.code),h('span',{class:'ttl'},x.title)),matButtons(c,x)))),
+      h('div',{class:'matn'},h('span',{class:'code'},x.code),h('span',{class:'ttl'},matName(x))),matButtons(c,x)))),
     h('button',{class:'btn ghost sm',type:'button',onclick:()=>go('materiel')},CTX==='NTT'?'Voir par séance':'Voir par formateur')));}
 function vAccueil(c){
   const list=sessionsOf(c).filter(s=>!s.off);const ds=daysOf(c);const all=sessionsOf(c);
@@ -1499,10 +1499,13 @@ let MATS=null,matErr=false,matBusy=false;
 const FR_PARTS=[4,3,4,3,3,4,3,4,3,3,4,3,4,3,3,4,3,4,3,3];   // séances par unité de « Français pour l'usine »
 const matSlug=code=>code.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 function matKey(c,x){
+  if(matExam(x))return (x.code.startsWith('RATT')?'RATT':'EVAL')+'_'+daysOf(c)[x.day].slice(5).replace('-','')+'_'+matSlug(x.group);   // un livret par date et par groupe
   if(x.code!=='FR - TR (04)')return matSlug(x.code.replace(/^QD - /,'QUALITY DOWNSTREAM - '));   // nom des fichiers importés
   let n=sessionsOf(c).filter(y=>y.code===x.code&&!y.off).sort((a,b)=>a.day-b.day||a.slot-b.slot).findIndex(y=>y.key===x.key);
   const u=FR_PARTS.findIndex(k=>(n-=k)<0);
   return matSlug(x.code)+'_U'+String(u<0?FR_PARTS.length:u+1).padStart(2,'0');}
+const matExam=x=>/^(ÉVAL|RATT)/.test(x.code);
+const matName=x=>CTX!=='NTT'&&matExam(x)?x.title+' · '+T(x.group):x.title;
 async function matLoad(){
   if(matBusy)return;matBusy=true;
   let r;try{r=await sb.storage.from('ntb-supports').list('',{limit:1000});}catch(e){r={error:e};}
@@ -1512,13 +1515,13 @@ async function matGet(key,ext,code){
   toast(T('Téléchargement…'));
   const r=await sb.storage.from('ntb-supports').download(key+ext);
   if(r.error){toast('Téléchargement impossible.');return;}
-  try{await dl.save({filename:'Novarea_'+matSlug(code)+(key.includes('_U')?key.slice(key.indexOf('_U')):'')+ext,data:r.data});}catch(e){if(!e||e.code!=='declined')toast('Téléchargement impossible.');}}
+  try{await dl.save({filename:'Novarea_'+(/^(EVAL|RATT)_/.test(key)?key:matSlug(code)+(key.includes('_U')?key.slice(key.indexOf('_U')):''))+ext,data:r.data});}catch(e){if(!e||e.code!=='declined')toast('Téléchargement impossible.');}}
 /* envoi RH : « key » impose le nom (ajout depuis une séance), sinon le nom du fichier est la clé */
 async function matUpload(input,key){
   const files=[...input.files];input.value='';let ok=0,ko=0,bad=0;
   for(const [i,f] of files.entries()){
     const ext=(f.name.match(/\.(pdf|pptx)$/i)||[''])[0].toLowerCase(),name=(key||f.name.slice(0,-ext.length))+ext;
-    if(!ext||!/^[A-Z0-9]+(_U\d\d)?\.(pdf|pptx)$/.test(name)){bad++;continue;}
+    if(!ext||!/^([A-Z0-9]+(_U\d\d)?|(EVAL|RATT)_\d{4}_[A-Z0-9]+(_EN)?)\.(pdf|pptx)$/.test(name)){bad++;continue;}
     toast(T('Envoi')+' '+(i+1)+' / '+files.length+'…');
     const r=await sb.storage.from('ntb-supports').upload(name,f,{upsert:true,contentType:ext==='.pdf'?'application/pdf':'application/vnd.openxmlformats-officedocument.presentationml.presentation'});
     if(r.error)ko++;else ok++;}
@@ -1546,6 +1549,7 @@ function matButtons(c,x){
   const key=matKey(c,x),have=['.pdf','.pptx'].filter(e=>MATS.has(key+e));
   const up=role==='rh'?h('input',{type:'file',multiple:true,accept:'.pdf,.pptx',style:'display:none',onchange:()=>matUpload(up,key)}):null;
   return h('div',{class:'matb'},have.map(e=>h('button',{class:'btn sm'+(e==='.pdf'?' lime':''),type:'button','aria-label':'Télécharger en '+(e==='.pdf'?'PDF':'PowerPoint')+' : '+x.code,onclick:()=>matGet(key,e,x.code)},e==='.pdf'?'PDF':'PowerPoint')),
+    MATS.has(key+'_EN.pdf')?h('button',{class:'btn ghost sm',type:'button',onclick:()=>matGet(key+'_EN','.pdf',x.code)},'PDF (English)'):null,
     have.length?null:h('span',{class:'mute'},'Support non disponible'),
     !have.length&&up?h('button',{class:'btn ghost sm',type:'button',onclick:()=>up.click()},'Ajouter le support'):null,up);}
 function vMat(c){
@@ -1559,7 +1563,7 @@ function vMat(c){
   const ses=sessionsOf(c).filter(x=>!x.off&&(ntt||sel_.includes(x.trainer)));
   const list=ses.filter(x=>x.day===S.day).sort((a,b)=>a.slot-b.slot);
   const card_=(x,pill)=>h('section',{class:'panel mcard'},
-    h('div',{class:'row'},h('span',{class:'pill lime'},pill),h('span',{class:'code'},x.code),h('span',{class:'ttl grow'},x.title)),
+    h('div',{class:'row'},h('span',{class:'pill lime'},pill),h('span',{class:'code'},x.code),h('span',{class:'ttl grow'},matName(x))),
     pill===SLOTS[x.slot]?h('div',{class:'row mute',style:'margin:6px 0 10px'},h('span',null,'Groupe ',h('b',null,x.group)),h('span',null,'Salle : ',h('b',null,ROOMS[x.group]))):null,
     matButtons(c,x));
   const nav=h('div',{class:'row dnav'},
