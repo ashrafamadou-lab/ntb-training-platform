@@ -1189,3 +1189,4 @@ body.examday main .hero{background:linear-gradient(120deg,#4a2800 0%,#8a4b00 62%
 @media (prefers-reduced-motion:reduce){.examic{animation:none}}
 /* page figee derriere un popup : ne rien couper sous la hauteur de l ecran */
 body.ovlock{overflow:visible;height:auto!important}
+.evlock{margin:0 0 10px}

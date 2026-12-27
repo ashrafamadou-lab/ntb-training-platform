@@ -100,7 +100,8 @@ const EN={"Rappel : vos effectifs ne sont pas encore confirmés.":"Reminder: you
 "Prochain rattrapage":"Next resit","Prochaine évaluation":"Next assessment","aujourd’hui":"today","Jour de rattrapage !":"Resit day!","Jour d’évaluation !":"Assessment day!","groupes concernés":"groups concerned","groupe concerné":"group concerned","Vous évaluez":"You are assessing","Ouvrir les livrets":"Open the booklets","Saisir les résultats":"Enter results",
 "Quiz de 10 questions VRAI ou FAUX, 7 sur 10 pour réussir.":"A 10-question TRUE or FALSE quiz, 7 out of 10 to pass.","Évaluation validée":"Assessment passed","Quiz d’évaluation réussi":"Assessment quiz passed",
 "Quiz compréhension":"Comprehension quiz","Quiz métier":"Trade quiz","Quiz tronc commun":"Common core quiz",
-"Quiz de compréhension : 7 sur 10 pour réussir. Entretien noté sur 8 : 5 pour réussir.":"Comprehension quiz: 7 out of 10 to pass. Interview scored out of 8: 5 to pass.","Entretien /8":"Interview /8","entretien":"interview"
+"Quiz de compréhension : 7 sur 10 pour réussir. Entretien noté sur 8 : 5 pour réussir.":"Comprehension quiz: 7 out of 10 to pass. Interview scored out of 8: 5 to pass.","Entretien /8":"Interview /8","entretien":"interview",
+"Consultation seule.":"Read only.","Saisie fermée : elle ouvre uniquement le jour de l’évaluation.":"Entry closed: it opens only on the assessment day.","Saisie ouverte aujourd’hui pour votre épreuve uniquement.":"Entry open today for your own test only.","Saisie fermée : vous n’évaluez pas ce groupe aujourd’hui.":"Entry closed: you are not assessing this group today."
 };
 const RX=[
 [/^Télécharger en (PDF|PowerPoint) : (.+)$/,'Download as $1: $2'],
@@ -1094,24 +1095,37 @@ function quizEdit(code,title){
     h('div',{class:'mute'},'Écrivez les questions d\'après le support de séance : aucune question n\'est inventée par la plateforme.')]);}
 
 /* ---------- ÉVALUATIONS ---------- */
+/* saisie des résultats : le RH saisit tout ; un formateur, seulement le jour même et pour l'épreuve qu'il fait passer */
+function evFields(c,day,group){
+  if(role==='rh')return ['m','c','e'];
+  if(role!=='formateur'||daysOf(c)[day]!==iso(new Date()))return [];
+  const mine=myTrainerNames(c),f=new Set();
+  sessionsOf(c).filter(s=>s.track==='EVAL'&&!s.off&&s.day===day&&s.group===group&&mine.includes(s.trainer))
+    .forEach(s=>(group==='Expatriés'?['m','e']:/COMMUN/.test(s.code)?['c']:/MÉTIER/.test(s.code)?['m']:['m','c']).forEach(x=>f.add(x)));
+  return [...f];}
 function vEval(c){
   const list=sessionsOf(c);const ds=daysOf(c);
   const evDays=[...new Set(list.filter(s=>s.track==='EVAL').map(s=>s.day))].sort((a,b)=>a-b);
   if(!evDays.length)return h('div',null,head('Évaluations',''),h('div',{class:'note'},'Ce cycle ne contient pas de séance d\'évaluation.'));
-  if(S.evday==null||!evDays.includes(S.evday))S.evday=evDays[0];
+  const now=iso(new Date()),todayEv=evDays.find(d=>ds[d]===now);
+  if(S.evday==null||!evDays.includes(S.evday))S.evday=todayEv!=null?todayEv:(evDays.find(d=>ds[d]>now)??evDays[0]);
+  if(role==='formateur'&&evFields(c,S.evday,S.group).length===0){const g=GROUPS.find(x=>evFields(c,S.evday,x).length);if(g&&S.evAuto!==S.evday)S.group=g;}
+  S.evAuto=S.evday;   // à l'arrivée sur la journée, on ouvre un groupe que l'examinateur évalue
+  const can=evFields(c,S.evday,S.group);
   const exam=list.filter(s=>s.track==='EVAL'&&s.day===S.evday&&s.group===S.group);
   const key=c.id+'_'+S.evday+'_'+GID[S.group];const ev=cache.ev[key]||{rows:[]};
   const names=roster(S.group);const exp=S.group==='Expatriés';
   const fresh=()=>names.map(n=>{const e=cache.ev[key];return e&&e.rows&&e.rows.find(r=>r.n===n)||{n,m:null,c:null,e:null};});
   const rows=fresh();
-  const upd=(n,patch)=>save('ev',key,{rows:fresh().map(r=>r.n===n?{...r,...patch}:r)});
+  const upd=(n,patch)=>{if(!Object.keys(patch).every(k=>evFields(c,S.evday,S.group).includes(k))){deny();return;}save('ev',key,{rows:fresh().map(r=>r.n===n?{...r,...patch}:r)});};
   const status=r=>evStatus(r,exp);
   const done=rows.filter(r=>status(r)!==null);const val=rows.filter(r=>status(r)===true),rat=rows.filter(r=>status(r)===false);
-  const num=(r,f,lab,max=10)=>h('select',{'aria-label':lab+' '+r.n,onchange:e=>upd(r.n,{[f]:e.target.value===''?null:+e.target.value})},[h('option',{value:''},'—'),...Array.from({length:max+1},(_,v)=>h('option',{value:v,selected:r[f]===v},v+' / '+max))]);
+  const num=(r,f,lab,max=10)=>h('select',{'aria-label':lab+' '+r.n,disabled:can.includes(f)?null:true,onchange:e=>upd(r.n,{[f]:e.target.value===''?null:+e.target.value})},[h('option',{value:''},'—'),...Array.from({length:max+1},(_,v)=>h('option',{value:v,selected:r[f]===v},v+' / '+max))]);
   const lm=exp?'Quiz compréhension':'Quiz métier',lc='Quiz tronc commun';
   return h('div',null,head('Évaluations',exp?'Quiz de compréhension : 7 sur 10 pour réussir. Entretien noté sur 8 : 5 pour réussir.':'Quiz de 10 questions VRAI ou FAUX, 7 sur 10 pour réussir.'),
     h('div',{class:'bar'},sel('Journée',evDays.map(d=>[d,dateLabel(ds[d],true)]),S.evday,v=>{S.evday=+v;render();}),sel('Groupe',GROUPS,S.group,v=>{S.group=v;render();})),
     h('div',{class:'row',style:'margin-bottom:10px'},h('span',{class:'ttl'},'Examinateurs : '),...[...new Set(exam.map(s=>s.trainer))].map(t=>h('span',{class:'pill'},t)),exam.length?null:h('span',{class:'mute'},'aucune séance d\'évaluation pour ce groupe ce jour-là')),
+    role==='rh'?null:h('div',{class:'note evlock',role:'status'},role!=='formateur'?'Consultation seule.':ds[S.evday]!==now?'Saisie fermée : elle ouvre uniquement le jour de l’évaluation.':can.length?'Saisie ouverte aujourd’hui pour votre épreuve uniquement.':'Saisie fermée : vous n’évaluez pas ce groupe aujourd’hui.'),
     names.length?h('div',null,
       h('div',{class:'row',style:'margin-bottom:10px'},h('span',{class:'pill ok'},val.length+' validés'),h('span',{class:'pill bad'},rat.length+' à rattraper'),h('span',{class:'pill'},(rows.length-done.length)+' à saisir'),
         rat.length?h('button',{class:'btn ghost sm',onclick:()=>copy('Rattrapage '+S.group+' — évaluation du '+dateLabel(ds[S.evday])+'\n'+rat.map(r=>'- '+r.n).join('\n'))},'Copier la liste de rattrapage'):null),
