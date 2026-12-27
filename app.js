@@ -95,7 +95,8 @@ const EN={"Rappel : vos effectifs ne sont pas encore confirmés.":"Reminder: you
 "Supports disponibles":"Training materials available","Modules du cycle avec et sans support sur la plateforme":"Cycle modules with and without material on the platform","disponibles":"available","avec support":"with material","sans support":"without material","Voir les modules sans support":"See modules without material",
 "Les documents des séances du jour":"Documents for the day's sessions","Voir par séance":"View by session","Tous les documents NTT":"All NTT documents","Tous les modules du cycle":"All modules this cycle",
 "Supports de formation":"Training materials",
-"Expatriés":"Expatriates","Groupe ":"Group ","Salle : ":"Room: ","Titre (ex. Changement de salle demain)":"Title (e.g. Room change tomorrow)","Votre message…":"Your message…","✓ Tous les formateurs ont confirmé leurs effectifs.":"✓ All trainers have confirmed their headcount.","Effectifs confirmés par les formateurs":"Headcounts confirmed by trainers","Aucune confirmation pour le moment.":"No confirmation yet.","Les trois défauts les plus fréquents":"Top 3 defects","Contrôle A (A Check)":"A Check","Carton vert, carton jaune, carton rouge":"Green card, Yellow card, Red card","Les opérations critiques":"Critical operations","Le rapport 7/0":"7/0 Report","La carte des 10 défauts":"10 Defect card","La codification des défauts":"Defect codes","Inspection des tissus":"Fabric inspection","Inspection de la coupe":"Cutting inspection","Audit AQL":"AQL audit","Avant l’arrivée et documentation":"Pre-arrival & documentation","Réception, déchargement et bon de réception (GRN)":"Receiving, offloading & GRN","Inspection, empilage et étiquetage":"Inspection, stacking & labeling","Confirmation du style et planification ERP (Tracker360)":"Style confirmation & ERP planning (Tracker360)","Sorties, rapprochement et rapports":"Issuance, reconciliation & reporting","Entrées en production et bordereau (challan)":"Production intake & challan","CTPAT, détection d’aiguilles et mise en carton":"CTPAT, needle detection & carton packing","Bon de mouvement, étiquettes et rangement":"Movement slip, stickers & storage","Inspection finale et contrôles avant chargement":"Final inspection & pre-loading checks","Chargement, scellage et registres d’expédition":"Loading, sealing & dispatch records"
+"Expatriés":"Expatriates","Groupe ":"Group ","Salle : ":"Room: ","Titre (ex. Changement de salle demain)":"Title (e.g. Room change tomorrow)","Votre message…":"Your message…","✓ Tous les formateurs ont confirmé leurs effectifs.":"✓ All trainers have confirmed their headcount.","Effectifs confirmés par les formateurs":"Headcounts confirmed by trainers","Aucune confirmation pour le moment.":"No confirmation yet.","Les trois défauts les plus fréquents":"Top 3 defects","Contrôle A (A Check)":"A Check","Carton vert, carton jaune, carton rouge":"Green card, Yellow card, Red card","Les opérations critiques":"Critical operations","Le rapport 7/0":"7/0 Report","La carte des 10 défauts":"10 Defect card","La codification des défauts":"Defect codes","Inspection des tissus":"Fabric inspection","Inspection de la coupe":"Cutting inspection","Audit AQL":"AQL audit","Avant l’arrivée et documentation":"Pre-arrival & documentation","Réception, déchargement et bon de réception (GRN)":"Receiving, offloading & GRN","Inspection, empilage et étiquetage":"Inspection, stacking & labeling","Confirmation du style et planification ERP (Tracker360)":"Style confirmation & ERP planning (Tracker360)","Sorties, rapprochement et rapports":"Issuance, reconciliation & reporting","Entrées en production et bordereau (challan)":"Production intake & challan","CTPAT, détection d’aiguilles et mise en carton":"CTPAT, needle detection & carton packing","Bon de mouvement, étiquettes et rangement":"Movement slip, stickers & storage","Inspection finale et contrôles avant chargement":"Final inspection & pre-loading checks","Chargement, scellage et registres d’expédition":"Loading, sealing & dispatch records",
+"Modules de formation du cycle, hors évaluations":"Training modules of the cycle, excluding assessments","Livrets d’évaluation et de rattrapage":"Assessment and resit booklets"
 };
 const RX=[
 [/^Télécharger en (PDF|PowerPoint) : (.+)$/,'Download as $1: $2'],
@@ -1272,14 +1273,16 @@ function card(title,sub,body,cls){return h('section',{class:'card dc '+(cls||'')
 /* ----- accueil ----- */
 /* accueil : part des modules du cycle dont le support est sur la plateforme */
 function matCoverage(c,list){
-  const card_=body=>card('Supports disponibles','Modules du cycle avec et sans support sur la plateforme',body,'c4');
+  const card_=body=>card('Supports disponibles','Modules de formation du cycle, hors évaluations',body,'c4');
   if(!matReady()){matFetch();return card_(h('div',{class:'note'},'Chargement…'));}
   if(matFail())return card_(h('div',{class:'note'},'Les supports ne sont pas accessibles. ',h('button',{class:'btn sm',type:'button',onclick:matRetry},'Réessayer')));
-  const mods=new Map();list.forEach(x=>{const k=matKey(c,x);if(!mods.has(k))mods.set(k,x);});
+  const mods=new Map(),livrets=new Map();list.forEach(x=>{const k=matKey(c,x),m=CTX!=='NTT'&&matExam(x)?livrets:mods;if(!m.has(k))m.set(k,x);});   // les livrets d’examen ne sont pas des modules
+  const livOk=[...livrets.values()].filter(x=>matHas(c,x)).length;
   const miss=[...mods.values()].filter(x=>!matHas(c,x)).sort((a,b)=>a.code.localeCompare(b.code));
   const have=mods.size-miss.length,pct=mods.size?Math.round(100*have/mods.size):0;
   return card_(h('div',null,h('div',{class:'dnw'},donut(pct,176,18),h('div',{class:'dnm'},h('b',null,pct+'%'),h('small',null,'disponibles'))),
     h('div',{class:'lgd',style:'justify-content:center'},h('span',null,h('i',{style:'background:var(--g)'}),have+' '+T('avec support')),h('span',null,h('i',{style:'background:rgba(128,128,128,.35)'}),miss.length+' '+T('sans support'))),
+    livrets.size?h('p',{class:'mute matliv'},T('Livrets d’évaluation et de rattrapage')+' : '+livOk+' / '+livrets.size):null,
     miss.length?h('details',{class:'matmiss'},h('summary',null,'Voir les modules sans support'),h('ul',null,miss.map(x=>h('li',null,h('b',null,x.code),' ',matName(x))))):null));}
 /* accueil : les supports des modules enseignés le jour affiché */
 function matHome(c,day){
@@ -1574,7 +1577,7 @@ function vMat(c){
   const who=!ntt&&(role!=='formateur'||!mine.length)?sel('Formateur',[...(mine.length?[['__me','Moi ('+mine.join(', ')+')']]:[]),['','— choisir —'],...all.map(t=>[t,t])],S.mt,v=>{S.mt=v;render();}):null;
   const mods=[];const seen=new Set();ses.slice().sort((a,b)=>a.code.localeCompare(b.code)||a.day-b.day).forEach(x=>{const k=matKey(c,x);if(!seen.has(k)){seen.add(k);mods.push(x);}});
   const up=!ntt&&role==='rh'?h('input',{type:'file',multiple:true,accept:'.pdf,.pptx',style:'display:none',onchange:()=>matUpload(up)}):null;
-  const keys=!ntt&&role==='rh'?new Set(sessionsOf(c).filter(x=>!x.off).map(x=>matKey(c,x))):null;
+  const keys=!ntt&&role==='rh'?new Set(sessionsOf(c).filter(x=>!x.off&&!matExam(x)).map(x=>matKey(c,x))):null;
   const rh=up?h('div',{class:'bar'},h('button',{class:'btn',type:'button',onclick:()=>up.click()},'Importer les supports'),
     h('span',{class:'mute'},[...keys].filter(k=>MATS.has(k+'.pdf')||MATS.has(k+'.pptx')).length+' / '+keys.size+' '+T('modules du cycle avec support')),up):null;
   return h('div',{class:'monv'},head(title,sub),nav,who?h('div',{class:'bar'},who):null,rh,
