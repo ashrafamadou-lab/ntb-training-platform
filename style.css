@@ -1172,3 +1172,18 @@ body.site-ntt .ot .lgimg{clip-path:inset(0 0 24% 0)}
 .matmiss li{padding:4px 0;font-size:13px}
 .matb .btn{max-width:100%;white-space:normal;text-align:left}
 .matliv{text-align:center;margin:8px 0 0;font-size:13px}
+/* jour d'évaluation */
+.exam{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:center;margin:0 0 14px;padding:18px 20px;border-radius:22px;background:linear-gradient(120deg,#8a4b00,#c56a00);color:#fff;box-shadow:0 8px 24px rgba(197,106,0,.35)}
+.exam h2{margin:0!important;color:#fff!important;font-size:clamp(22px,5vw,32px)}
+.exam p{margin:4px 0 0;color:#fff}
+.exam .examown{font-weight:800}
+.examic{font-size:38px;line-height:1;animation:exampop 1.6s ease-in-out infinite}
+.examtx{flex:1 1 220px;min-width:0}
+.examact{display:flex;flex-wrap:wrap;gap:8px}
+.exam .examact .btn{background:#fff!important;color:#6d3a00!important;border-color:#fff!important}
+.exam .examact .btn.ghost{background:transparent!important;color:#fff!important}
+body.examday main .hero{background:linear-gradient(120deg,#4a2800 0%,#8a4b00 62%,#b06000 100%)!important}
+.examnext{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;width:100%;margin:0 0 12px;padding:12px 16px;border-radius:16px;border:1px solid #c56a00;background:rgba(197,106,0,.12);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.examin{margin-left:auto;font-weight:800;color:#c56a00}
+@keyframes exampop{0%,100%{transform:scale(1)}50%{transform:scale(1.15) rotate(-6deg)}}
+@media (prefers-reduced-motion:reduce){.examic{animation:none}}

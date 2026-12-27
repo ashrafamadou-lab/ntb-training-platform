@@ -96,7 +96,8 @@ const EN={"Rappel : vos effectifs ne sont pas encore confirmés.":"Reminder: you
 "Les documents des séances du jour":"Documents for the day's sessions","Voir par séance":"View by session","Tous les documents NTT":"All NTT documents","Tous les modules du cycle":"All modules this cycle",
 "Supports de formation":"Training materials",
 "Expatriés":"Expatriates","Groupe ":"Group ","Salle : ":"Room: ","Titre (ex. Changement de salle demain)":"Title (e.g. Room change tomorrow)","Votre message…":"Your message…","✓ Tous les formateurs ont confirmé leurs effectifs.":"✓ All trainers have confirmed their headcount.","Effectifs confirmés par les formateurs":"Headcounts confirmed by trainers","Aucune confirmation pour le moment.":"No confirmation yet.","Les trois défauts les plus fréquents":"Top 3 defects","Contrôle A (A Check)":"A Check","Carton vert, carton jaune, carton rouge":"Green card, Yellow card, Red card","Les opérations critiques":"Critical operations","Le rapport 7/0":"7/0 Report","La carte des 10 défauts":"10 Defect card","La codification des défauts":"Defect codes","Inspection des tissus":"Fabric inspection","Inspection de la coupe":"Cutting inspection","Audit AQL":"AQL audit","Avant l’arrivée et documentation":"Pre-arrival & documentation","Réception, déchargement et bon de réception (GRN)":"Receiving, offloading & GRN","Inspection, empilage et étiquetage":"Inspection, stacking & labeling","Confirmation du style et planification ERP (Tracker360)":"Style confirmation & ERP planning (Tracker360)","Sorties, rapprochement et rapports":"Issuance, reconciliation & reporting","Entrées en production et bordereau (challan)":"Production intake & challan","CTPAT, détection d’aiguilles et mise en carton":"CTPAT, needle detection & carton packing","Bon de mouvement, étiquettes et rangement":"Movement slip, stickers & storage","Inspection finale et contrôles avant chargement":"Final inspection & pre-loading checks","Chargement, scellage et registres d’expédition":"Loading, sealing & dispatch records",
-"Modules de formation du cycle, hors évaluations":"Training modules of the cycle, excluding assessments","Livrets d’évaluation et de rattrapage":"Assessment and resit booklets"
+"Modules de formation du cycle, hors évaluations":"Training modules of the cycle, excluding assessments","Livrets d’évaluation et de rattrapage":"Assessment and resit booklets",
+"Prochain rattrapage":"Next resit","Prochaine évaluation":"Next assessment","aujourd’hui":"today","Jour de rattrapage !":"Resit day!","Jour d’évaluation !":"Assessment day!","groupes concernés":"groups concerned","groupe concerné":"group concerned","Vous évaluez":"You are assessing","Ouvrir les livrets":"Open the booklets","Saisir les résultats":"Enter results"
 };
 const RX=[
 [/^Télécharger en (PDF|PowerPoint) : (.+)$/,'Download as $1: $2'],
@@ -387,6 +388,36 @@ function setSite(c){
   const v=c==='NTT'?'ntt':(role==='formateur'?'mon':'accueil');
   if(S.view===v||location.hash.slice(1)===v){S.view=v;render();}else go(v);
 }
+/* jours d'évaluation et de rattrapage : la page change d'allure et l'annonce */
+const EXAM_VIEWS=['accueil','mon','materiel','planning','presence','evaluations'];
+const isExam=x=>!x.off&&(CTX==='NTT'?/^TEST-/.test(x.code):matExam(x));
+function examBanner(c,m){
+  document.body.classList.remove('examday');
+  if(S.quizRun||!EXAM_VIEWS.includes(S.view)||S.day==null)return;
+  const ds=daysOf(c),all=sessionsOf(c).filter(isExam);
+  const mine=role==='formateur'?myTrainerNames(c):[];
+  const list=all.filter(x=>x.day===S.day);
+  if(!list.length){
+    if(S.view!=='accueil'&&S.view!=='mon')return;
+    const today=iso(new Date()),next=all.map(x=>x.day).filter(d=>ds[d]>=today).sort((a,b)=>a-b)[0];
+    if(next==null)return;
+    const n=Math.round((parseISO(ds[next])-parseISO(today))/864e5),ratt=all.filter(x=>x.day===next).every(x=>x.code.startsWith('RATT'));
+    m.prepend(h('button',{class:'examnext',type:'button',onclick:()=>{S.day=next;S.open=null;render();}},
+      h('span',{'aria-hidden':'true'},'📝'),h('span',null,h('b',null,ratt?'Prochain rattrapage':'Prochaine évaluation'),' · '+dateLabel(ds[next])),
+      h('span',{class:'examin'},n===0?T('aujourd’hui'):LANG==='en'?'in '+n+(n>1?' days':' day'):'dans '+n+(n>1?' jours':' jour'))));
+    return;}
+  document.body.classList.add('examday');
+  const ratt=list.every(x=>x.code.startsWith('RATT'));
+  const own=list.filter(x=>mine.includes(x.trainer)).sort((a,b)=>a.slot-b.slot);
+  const groups=new Set(list.map(x=>x.group)).size;
+  m.prepend(h('section',{class:'exam',role:'status'},
+    h('span',{class:'examic','aria-hidden':'true'},'📝'),
+    h('div',{class:'examtx'},h('h2',null,ratt?'Jour de rattrapage !':'Jour d’évaluation !'),
+      h('p',null,dateLabel(ds[S.day])+' · '+groups+' '+T(groups>1?'groupes concernés':'groupe concerné')),
+      own.length?h('p',{class:'examown'},T('Vous évaluez')+' : '+own.map(x=>T(x.group)+' ('+T(SLOTS[x.slot])+')').join(', ')):null),
+    CTX==='NTT'?null:h('div',{class:'examact'},
+      S.view==='materiel'?null:h('button',{class:'btn',type:'button',onclick:()=>go('materiel')},'Ouvrir les livrets'),
+      S.view==='evaluations'?null:h('button',{class:'btn ghost',type:'button',onclick:()=>{S.evday=S.day;go('evaluations');}},'Saisir les résultats'))));}
 function render(){
   if(!cycInit&&siteNow()!=='NTT'){cycInit=true;const t=iso(new Date());const hit=cycles().find(x=>x.sessions.length&&daysOf(x).includes(t));if(hit&&hit.id!==S.cyc){S.cyc=hit.id;S.day=null;}}
   applyCtx(siteNow()==='NTT'&&!SHARED_VIEWS.includes(S.view)?'NTT':'NTB');
@@ -396,7 +427,7 @@ function render(){
   document.body.classList.toggle('site-ntt',siteNow()==='NTT');
   if(side){side.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.v===(S.view==='profil'?'participants':S.view)));
     const on=side.querySelector('a.on');if(on&&side.scrollWidth>side.clientWidth+4){const L=on.offsetLeft-(side.clientWidth-on.offsetWidth)/2;if(Math.abs(side.scrollLeft-L)>8)side.scrollTo({left:Math.max(0,L),behavior:'smooth'});}}
-  const m=$('main');const sy=window.scrollY;m.replaceChildren(CTX==='NTT'?vNttPage(S.view,c):VIEWS[S.view](c));window.scrollTo(0,sy);post();
+  const m=$('main');const sy=window.scrollY;m.replaceChildren(CTX==='NTT'?vNttPage(S.view,c):VIEWS[S.view](c));examBanner(c,m);window.scrollTo(0,sy);post();
   $$('.cycsel').forEach(sel=>sel.replaceChildren(...cycles().map(x=>h('option',{value:x.id,selected:x.id===S.cyc},x.name))));
 }
 const MARK='<svg class="mk" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="npg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F6B3E"/><stop offset=".6" stop-color="#6FAE3E"/><stop offset="1" stop-color="#D4DC3C"/></linearGradient></defs><circle cx="24" cy="24" r="21" fill="none" stroke="url(#npg)" stroke-width="3.2"/><path d="M15.5 29.5a4.6 4.6 0 0 1-.6-9.1 5.6 5.6 0 0 1 5.6-6.6 6.2 6.2 0 0 1 7 0 5.6 5.6 0 0 1 5.6 6.6 4.6 4.6 0 0 1-.6 9.1" fill="none" stroke="#9CC23A" stroke-width="2" stroke-linecap="round"/><path d="M24 21v17M24 29l-4.5-2.2M24 29l4.5-2.2M24 34l-3-1.5M24 34l3-1.5" fill="none" stroke="#7FB13A" stroke-width="2" stroke-linecap="round"/></svg>';
