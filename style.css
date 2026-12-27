@@ -1155,3 +1155,8 @@ body.site-ntt .wk{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media (max-width:900px){body.site-ntt .wk{grid-template-columns:1fr}}
 /* sur NTT, le logo ne doit pas afficher « BENIN » */
 body.site-ntt .ot .lgimg{clip-path:inset(0 0 24% 0)}
+/* Training material */
+.matb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.matb .btn{min-width:96px}
+.matall{margin-top:16px}
+.matall summary{cursor:pointer;font-weight:700;padding:10px 0}

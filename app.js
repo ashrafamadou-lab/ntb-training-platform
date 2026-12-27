@@ -8,10 +8,11 @@ let SLOTS=['12h00 – 13h30','13h45 – 15h15'];
 const TRACKS={PROD:'Production',CUT:'Cutting',STORE:'Store',QC:'Qualité',HR:'RH',NURSE:'Infirmerie',HSE:'HSE',  '5S':'5S',ENG:'Anglais',FR:'Français',EVAL:'Évaluation'};
 const JOURS=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
-const FORM_VIEWS=['mon','planning','presence','supports','evaluations','whatsapp'];
-const SHORT={messages:'Messages',mon:'Programme',supports:'Supports',evaluations:'Évals',whatsapp:'WhatsApp'};
+const FORM_VIEWS=['mon','materiel','planning','presence','supports','evaluations','whatsapp'];
+const SHORT={messages:'Messages',materiel:'Training',mon:'Programme',supports:'Supports',evaluations:'Évals',whatsapp:'WhatsApp'};
 const NAV=[['accueil','Accueil','M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
 ['mon','Mon programme','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2'],
+['materiel','Training material','M12 3v12M7 11l5 5 5-5M5 20h14'],
 ['planning','Planning','M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z'],
 ['calendrier','Calendrier','M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18'],
 ['presence','Présence','M9 12l2 2 4-4M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z'],
@@ -88,9 +89,11 @@ const EN={"Rappel : vos effectifs ne sont pas encore confirmés.":"Reminder: you
 "Programme de formation et supports de l’usine du Togo.":"Training programme and materials of the Togo plant.","Cette section est réservée à l’équipe RH.":"This section is reserved for the HR team.","Supports de formation":"Training materials","Ajouter des documents":"Add documents","Documents internes, visibles uniquement après connexion.":"Internal documents, visible only after signing in.","Aucun document. Utilisez « Ajouter des documents ».":"No documents. Use “Add documents”.","Aucun document pour le moment.":"No documents yet.","Aucun planning NTT enregistré.":"No NTT schedule saved.","Télécharger":"Download","Téléchargement…":"Downloading…","Envoi":"Uploading","document(s) ajouté(s)":"document(s) added","échec(s)":"failed","Supprimer ce document ?":"Delete this document?","Formation NTT":"NTT training","Plannings":"Schedules","Cours d’anglais":"English classes","Affichages des départements":"Department displays","Discipline":"Discipline","Propreté et 5S":"Housekeeping and 5S","Ressources humaines et autres":"HR and other",
 "Présence NTT":"NTT attendance","Participants NTT":"NTT participants","Profils NTT":"NTT profiles","Rapports NTT":"NTT reports","WhatsApp du jour NTT":"NTT WhatsApp of the day","Il manque les listes de participants.":"Participant lists are missing.","Il manque les listes de participants et les feuilles de présence.":"Participant lists and attendance sheets are missing.","Aucune image du jour n’est préparée pour NTT.":"No daily image has been prepared for NTT.","Pas encore disponible":"Not available yet","Pas encore disponible pour NTT":"Not available for NTT yet","Voir le planning NTT":"See the NTT schedule","Revenir à NTB":"Back to NTB","Planning NTT":"NTT schedule","Programme de formation de l’usine du Togo.":"Training programme of the Togo plant.","Supports NTT":"NTT materials","Documents de formation de l’usine du Togo.":"Training documents of the Togo plant.","Évaluations NTT":"NTT evaluations","Tests et quiz. Aucun résultat n’est encore enregistré pour NTT.":"Tests and quizzes. No results recorded for NTT yet.","Tests et quiz":"Tests and quizzes",
 "documents de formation":"training documents","Aucune séance NTT aujourd’hui.":"No NTT session today.","Les séances par jour et par mois. Cliquez sur un jour pour voir le détail.":"Sessions by day and month. Click a day to see the details.","2 séances":"2 sessions","Sam":"Sat","titre":"title","Aucun document ne correspond.":"No matching document.","Documents de formation de l’usine du Togo, visibles uniquement après connexion.":"Training documents of the Togo plant, visible only after signing in.","Tests et quiz de l’usine du Togo.":"Tests and quizzes of the Togo plant.","Aucun résultat n’est encore enregistré pour NTT.":"No results recorded for NTT yet.","Pointez chaque participant et notez le quiz.":"Mark each participant and grade the quiz.","Aucune liste de participants NTT pour le moment. Le pointage sera possible dès leur réception.":"No NTT participant list yet. Attendance can be marked once received.","Les listes de groupe, avec leur assiduité.":"Group lists with attendance.","Aucune liste de participants NTT pour le moment.":"No NTT participant list yet.","Présences et évaluations par période.":"Attendance and evaluations by period.","Les rapports NTT apparaîtront après les premiers pointages.":"NTT reports will appear after the first attendance records.","L’image du jour à partager.":"The image of the day to share.",
-"Feuilles saisies par jour et par créneau":"Sheets filled by day and slot","Documents de formation":"Training documents"
+"Feuilles saisies par jour et par créneau":"Sheets filled by day and slot","Documents de formation":"Training documents",
+"Le support de chaque séance du jour, à télécharger en PDF ou PowerPoint.":"The material for each of today's sessions, to download as PDF or PowerPoint.","Les documents NTT sont dans « Supports et quiz ».":"NTT documents are under “Materials and quizzes”.","Les supports ne sont pas accessibles. ":"The materials cannot be reached. ","Support non disponible":"No material yet","Ajouter le support":"Add the material","Importer les supports":"Import the materials","modules du cycle avec support":"cycle modules with material","nom(s) non reconnu(s)":"unrecognised file name(s)","Choisissez un formateur dans la liste pour voir ses supports.":"Choose a trainer in the list to see their materials.","Réessayer":"Retry"
 };
 const RX=[
+[/^Tous mes modules du cycle \((\d+)\)$/,'All my modules this cycle ($1)'],
 [/^Novarea Textiles Togo : (\d+) jours, (\d+) séances, de 13h30 à 15h25\.$/,'Novarea Textiles Togo: $1 days, $2 sessions, from 13:30 to 15:25.'],
 [/^(\d+) sélectionné\(s\)$/,'$1 selected'],[/^(\d+) \/ (\d+) lu\(s\)$/,'$1 / $2 read'],
 [/^Métier (.+)$/,'Trade skill $1'],[/^Geste au poste (.+)$/,'Hands-on skill $1'],[/^Tronc commun (.+)$/,'Common core $1'],[/^Compréhension (.+)$/,'Comprehension $1'],[/^Entretien (.+)$/,'Interview $1'],
@@ -1428,6 +1431,7 @@ function pushBanner(){
   if(NATIVE)nativeOk().then(ok=>{if(ok)b.remove();});
   return b;}
 function vMon(c){
+  if(!MATS&&CTX!=='NTT')matLoad();
   ensure(c);const ds=daysOf(c);const mine=myTrainerNames(c);const all=trainerNames(c);
   if(S.mt==null||!all.includes(S.mt)&&S.mt!=='__me')S.mt=mine.length?'__me':'';
   const picker=(role!=='formateur'||!mine.length);
@@ -1450,6 +1454,7 @@ function vMon(c){
         h('div',{class:'row'},h('span',{class:'pill lime'},SLOTS[x.slot]),h('span',{class:'code'},x.code),h('span',{class:'ttl grow'},x.title),st),
         h('div',{class:'row mute',style:'margin:6px 0 10px'},h('span',null,'Groupe ',h('b',null,x.group)),h('span',null,'Salle : ',h('b',null,ROOMS[x.group]))),
         h('button',{class:'btn'+(open?' ghost':''),type:'button',onclick:()=>{S.open=open?null:x.key;render();}},open?'Fermer la feuille':'Pointer la présence'),
+        MATS&&CTX!=='NTT'&&(MATS.has(matKey(c,x)+'.pdf')||MATS.has(matKey(c,x)+'.pptx'))?matButtons(c,x):null,
         open?attBlock(x):null);}));
   const sl=S.sl;S.sl=null;
   const wrap=h('div',{class:'monv'},head('Mon programme du jour',mine.length?'Vos séances, créneau par créneau. Ouvrez une séance pour pointer les participants.':'Séances du jour par formateur.'),
@@ -1460,6 +1465,73 @@ function vMon(c){
   return wrap;}
 document.addEventListener('keydown',e=>{if(S.view!=='mon'||e.altKey||e.ctrlKey||e.metaKey||document.querySelector('.ov'))return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
   if(e.key==='ArrowLeft'){moveDay(-1);}else if(e.key==='ArrowRight'){moveDay(1);}else if(e.key==='t'||e.key==='T'){goToday();}});
+
+/* ---------- Training material : le support de chaque séance, en PDF ou PowerPoint (stockage privé) ---------- */
+let MATS=null,matErr=false,matBusy=false;
+const FR_PARTS=[4,3,4,3,3,4,3,4,3,3,4,3,4,3,3,4,3,4,3,3];   // séances par unité de « Français pour l'usine »
+const matSlug=code=>code.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function matKey(c,x){
+  if(x.code!=='FR - TR (04)')return matSlug(x.code);
+  let n=sessionsOf(c).filter(y=>y.code===x.code&&!y.off).sort((a,b)=>a.day-b.day||a.slot-b.slot).findIndex(y=>y.key===x.key);
+  const u=FR_PARTS.findIndex(k=>(n-=k)<0);
+  return matSlug(x.code)+'_U'+String(u<0?FR_PARTS.length:u+1).padStart(2,'0');}
+async function matLoad(){
+  if(matBusy)return;matBusy=true;
+  let r;try{r=await sb.storage.from('ntb-supports').list('',{limit:1000});}catch(e){r={error:e};}
+  matBusy=false;matErr=!!r.error;MATS=new Set(r.error?[]:r.data.map(f=>f.name));
+  if(S.view==='materiel'||S.view==='mon')render();}
+async function matGet(key,ext,code){
+  toast(T('Téléchargement…'));
+  const r=await sb.storage.from('ntb-supports').download(key+ext);
+  if(r.error){toast('Téléchargement impossible.');return;}
+  try{await dl.save({filename:'Novarea_'+matSlug(code)+(key.includes('_U')?key.slice(key.indexOf('_U')):'')+ext,data:r.data});}catch(e){if(!e||e.code!=='declined')toast('Téléchargement impossible.');}}
+/* envoi RH : « key » impose le nom (ajout depuis une séance), sinon le nom du fichier est la clé */
+async function matUpload(input,key){
+  const files=[...input.files];input.value='';let ok=0,ko=0,bad=0;
+  for(const [i,f] of files.entries()){
+    const ext=(f.name.match(/\.(pdf|pptx)$/i)||[''])[0].toLowerCase(),name=(key||f.name.slice(0,-ext.length))+ext;
+    if(!ext||!/^[A-Z0-9]+(_U\d\d)?\.(pdf|pptx)$/.test(name)){bad++;continue;}
+    toast(T('Envoi')+' '+(i+1)+' / '+files.length+'…');
+    const r=await sb.storage.from('ntb-supports').upload(name,f,{upsert:true,contentType:ext==='.pdf'?'application/pdf':'application/vnd.openxmlformats-officedocument.presentationml.presentation'});
+    if(r.error)ko++;else ok++;}
+  toast(ok+' '+T('document(s) ajouté(s)')+(ko?' · '+ko+' '+T('échec(s)'):'')+(bad?' · '+bad+' '+T('nom(s) non reconnu(s)'):''));
+  MATS=null;matLoad();}
+function matButtons(c,x){
+  const key=matKey(c,x),have=['.pdf','.pptx'].filter(e=>MATS.has(key+e));
+  const up=role==='rh'?h('input',{type:'file',multiple:true,accept:'.pdf,.pptx',style:'display:none',onchange:()=>matUpload(up,key)}):null;
+  return h('div',{class:'matb'},have.map(e=>h('button',{class:'btn sm'+(e==='.pdf'?' lime':''),type:'button','aria-label':'Télécharger en '+(e==='.pdf'?'PDF':'PowerPoint')+' : '+x.code,onclick:()=>matGet(key,e,x.code)},e==='.pdf'?'PDF':'PowerPoint')),
+    have.length?null:h('span',{class:'mute'},'Support non disponible'),
+    !have.length&&up?h('button',{class:'btn ghost sm',type:'button',onclick:()=>up.click()},'Ajouter le support'):null,up);}
+function vMat(c){
+  const title='Training material',sub='Le support de chaque séance du jour, à télécharger en PDF ou PowerPoint.';
+  if(CTX==='NTT')return h('div',null,head(title,sub),h('div',{class:'note'},'Les documents NTT sont dans « Supports et quiz ».'));
+  if(!MATS){matLoad();return h('div',null,head(title,sub),h('div',{class:'note'},'Chargement…'));}
+  if(matErr)return h('div',null,head(title,sub),h('div',{class:'note'},'Les supports ne sont pas accessibles. ',h('button',{class:'btn sm',type:'button',onclick:()=>{MATS=null;render();}},'Réessayer')));
+  ensure(c);const ds=daysOf(c),mine=myTrainerNames(c),all=trainerNames(c);
+  if(S.mt==null||!all.includes(S.mt)&&S.mt!=='__me')S.mt=mine.length?'__me':'';
+  const sel_=S.mt==='__me'?mine:(S.mt?[S.mt]:[]);
+  const ses=sessionsOf(c).filter(x=>!x.off&&sel_.includes(x.trainer));
+  const list=ses.filter(x=>x.day===S.day).sort((a,b)=>a.slot-b.slot);
+  const card_=(x,pill)=>h('section',{class:'panel mcard'},
+    h('div',{class:'row'},h('span',{class:'pill lime'},pill),h('span',{class:'code'},x.code),h('span',{class:'ttl grow'},x.title)),
+    pill===SLOTS[x.slot]?h('div',{class:'row mute',style:'margin:6px 0 10px'},h('span',null,'Groupe ',h('b',null,x.group)),h('span',null,'Salle : ',h('b',null,ROOMS[x.group]))):null,
+    matButtons(c,x));
+  const nav=h('div',{class:'row dnav'},
+    h('button',{class:'btn ghost sm',type:'button','aria-label':'Jour précédent',disabled:S.day<=0,onclick:()=>moveDay(-1)},'‹'),
+    h('b',{class:'grow dlab'},dateLabel(ds[S.day])),
+    h('button',{class:'btn ghost sm',type:'button','aria-label':'Jour suivant',disabled:S.day>=ds.length-1,onclick:()=>moveDay(1)},'›'),
+    h('button',{class:'btn sm'+(ds[S.day]===iso(new Date())?' ghost':''),type:'button',onclick:goToday},'Aujourd’hui'));
+  const who=(role!=='formateur'||!mine.length)?sel('Formateur',[...(mine.length?[['__me','Moi ('+mine.join(', ')+')']]:[]),['','— choisir —'],...all.map(t=>[t,t])],S.mt,v=>{S.mt=v;render();}):null;
+  const mods=[];const seen=new Set();ses.slice().sort((a,b)=>a.code.localeCompare(b.code)||a.day-b.day).forEach(x=>{const k=matKey(c,x);if(!seen.has(k)){seen.add(k);mods.push(x);}});
+  const up=role==='rh'?h('input',{type:'file',multiple:true,accept:'.pdf,.pptx',style:'display:none',onchange:()=>matUpload(up)}):null;
+  const keys=role==='rh'?new Set(sessionsOf(c).filter(x=>!x.off).map(x=>matKey(c,x))):null;
+  const rh=up?h('div',{class:'bar'},h('button',{class:'btn',type:'button',onclick:()=>up.click()},'Importer les supports'),
+    h('span',{class:'mute'},[...keys].filter(k=>MATS.has(k+'.pdf')||MATS.has(k+'.pptx')).length+' / '+keys.size+' '+T('modules du cycle avec support')),up):null;
+  return h('div',{class:'monv'},head(title,sub),nav,who?h('div',{class:'bar'},who):null,rh,
+    !sel_.length?h('div',{class:'note'},mine.length?'Choisissez un formateur.':'Choisissez un formateur dans la liste pour voir ses supports.')
+    :!list.length?h('div',{class:'note'},'Aucune séance ce jour pour '+sel_.join(', ')+'. Utilisez ‹ › pour changer de jour.')
+    :h('div',null,list.map(x=>card_(x,SLOTS[x.slot]))),
+    mods.length?h('details',{class:'matall',open:!!S.matall,ontoggle:e=>{S.matall=e.target.open;}},h('summary',null,'Tous mes modules du cycle ('+mods.length+')'),h('div',null,mods.map(x=>card_(x,dateLabel(ds[x.day],true))))):null);}
 
 /* ---------- NTT · Novarea Textiles Togo : planning et documents privés ---------- */
 let NTTPLAN=null,NTTFILES=null,nttErr=false,nttBusy=false;
@@ -1576,7 +1648,7 @@ function vNttPage(v,c){
 }
 function vNtt(){return vNttPage('ntt',cyc());}
 
-const VIEWS={messages:vMessages,mon:vMon,ntt:vNtt,equipe:()=>vEquipe(),accueil:vAccueil,planning:vPlanning,calendrier:vCal,presence:vPresence,participants:vPeople,profil:vProfil,supports:vSupports,evaluations:vEval,rapports:vReports,whatsapp:vWa};
+const VIEWS={messages:vMessages,materiel:vMat,mon:vMon,ntt:vNtt,equipe:()=>vEquipe(),accueil:vAccueil,planning:vPlanning,calendrier:vCal,presence:vPresence,participants:vPeople,profil:vProfil,supports:vSupports,evaluations:vEval,rapports:vReports,whatsapp:vWa};
 window.addEventListener('hashchange',route);
 boot();
 })();
