@@ -1187,3 +1187,5 @@ body.examday main .hero{background:linear-gradient(120deg,#4a2800 0%,#8a4b00 62%
 .examin{margin-left:auto;font-weight:800;color:#c56a00}
 @keyframes exampop{0%,100%{transform:scale(1)}50%{transform:scale(1.15) rotate(-6deg)}}
 @media (prefers-reduced-motion:reduce){.examic{animation:none}}
+/* page figee derriere un popup : ne rien couper sous la hauteur de l ecran */
+body.ovlock{overflow:visible;height:auto!important}
