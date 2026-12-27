@@ -1471,7 +1471,7 @@ let MATS=null,matErr=false,matBusy=false;
 const FR_PARTS=[4,3,4,3,3,4,3,4,3,3,4,3,4,3,3,4,3,4,3,3];   // séances par unité de « Français pour l'usine »
 const matSlug=code=>code.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 function matKey(c,x){
-  if(x.code!=='FR - TR (04)')return matSlug(x.code);
+  if(x.code!=='FR - TR (04)')return matSlug(x.code.replace(/^QD - /,'QUALITY DOWNSTREAM - '));   // nom des fichiers importés
   let n=sessionsOf(c).filter(y=>y.code===x.code&&!y.off).sort((a,b)=>a.day-b.day||a.slot-b.slot).findIndex(y=>y.key===x.key);
   const u=FR_PARTS.findIndex(k=>(n-=k)<0);
   return matSlug(x.code)+'_U'+String(u<0?FR_PARTS.length:u+1).padStart(2,'0');}
