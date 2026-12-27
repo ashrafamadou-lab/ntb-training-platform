@@ -99,7 +99,8 @@ const EN={"Rappel : vos effectifs ne sont pas encore confirmés.":"Reminder: you
 "Modules de formation du cycle, hors évaluations":"Training modules of the cycle, excluding assessments","Livrets d’évaluation et de rattrapage":"Assessment and resit booklets",
 "Prochain rattrapage":"Next resit","Prochaine évaluation":"Next assessment","aujourd’hui":"today","Jour de rattrapage !":"Resit day!","Jour d’évaluation !":"Assessment day!","groupes concernés":"groups concerned","groupe concerné":"group concerned","Vous évaluez":"You are assessing","Ouvrir les livrets":"Open the booklets","Saisir les résultats":"Enter results",
 "Quiz de 10 questions VRAI ou FAUX, 7 sur 10 pour réussir.":"A 10-question TRUE or FALSE quiz, 7 out of 10 to pass.","Évaluation validée":"Assessment passed","Quiz d’évaluation réussi":"Assessment quiz passed",
-"Quiz compréhension":"Comprehension quiz","Quiz métier":"Trade quiz","Quiz tronc commun":"Common core quiz"
+"Quiz compréhension":"Comprehension quiz","Quiz métier":"Trade quiz","Quiz tronc commun":"Common core quiz",
+"Quiz de compréhension : 7 sur 10 pour réussir. Entretien noté sur 8 : 5 pour réussir.":"Comprehension quiz: 7 out of 10 to pass. Interview scored out of 8: 5 to pass.","Entretien /8":"Interview /8","entretien":"interview"
 };
 const RX=[
 [/^Télécharger en (PDF|PowerPoint) : (.+)$/,'Download as $1: $2'],
@@ -1101,22 +1102,22 @@ function vEval(c){
   const exam=list.filter(s=>s.track==='EVAL'&&s.day===S.evday&&s.group===S.group);
   const key=c.id+'_'+S.evday+'_'+GID[S.group];const ev=cache.ev[key]||{rows:[]};
   const names=roster(S.group);const exp=S.group==='Expatriés';
-  const fresh=()=>names.map(n=>{const e=cache.ev[key];return e&&e.rows&&e.rows.find(r=>r.n===n)||{n,m:null,c:null};});
+  const fresh=()=>names.map(n=>{const e=cache.ev[key];return e&&e.rows&&e.rows.find(r=>r.n===n)||{n,m:null,c:null,e:null};});
   const rows=fresh();
   const upd=(n,patch)=>save('ev',key,{rows:fresh().map(r=>r.n===n?{...r,...patch}:r)});
   const status=r=>evStatus(r,exp);
   const done=rows.filter(r=>status(r)!==null);const val=rows.filter(r=>status(r)===true),rat=rows.filter(r=>status(r)===false);
-  const num=(r,f,lab)=>h('select',{'aria-label':lab+' '+r.n,onchange:e=>upd(r.n,{[f]:e.target.value===''?null:+e.target.value})},[h('option',{value:''},'—'),...Array.from({length:11},(_,v)=>h('option',{value:v,selected:r[f]===v},v+' / 10'))]);
+  const num=(r,f,lab,max=10)=>h('select',{'aria-label':lab+' '+r.n,onchange:e=>upd(r.n,{[f]:e.target.value===''?null:+e.target.value})},[h('option',{value:''},'—'),...Array.from({length:max+1},(_,v)=>h('option',{value:v,selected:r[f]===v},v+' / '+max))]);
   const lm=exp?'Quiz compréhension':'Quiz métier',lc='Quiz tronc commun';
-  return h('div',null,head('Évaluations','Quiz de 10 questions VRAI ou FAUX, 7 sur 10 pour réussir.'),
+  return h('div',null,head('Évaluations',exp?'Quiz de compréhension : 7 sur 10 pour réussir. Entretien noté sur 8 : 5 pour réussir.':'Quiz de 10 questions VRAI ou FAUX, 7 sur 10 pour réussir.'),
     h('div',{class:'bar'},sel('Journée',evDays.map(d=>[d,dateLabel(ds[d],true)]),S.evday,v=>{S.evday=+v;render();}),sel('Groupe',GROUPS,S.group,v=>{S.group=v;render();})),
     h('div',{class:'row',style:'margin-bottom:10px'},h('span',{class:'ttl'},'Examinateurs : '),...[...new Set(exam.map(s=>s.trainer))].map(t=>h('span',{class:'pill'},t)),exam.length?null:h('span',{class:'mute'},'aucune séance d\'évaluation pour ce groupe ce jour-là')),
     names.length?h('div',null,
       h('div',{class:'row',style:'margin-bottom:10px'},h('span',{class:'pill ok'},val.length+' validés'),h('span',{class:'pill bad'},rat.length+' à rattraper'),h('span',{class:'pill'},(rows.length-done.length)+' à saisir'),
         rat.length?h('button',{class:'btn ghost sm',onclick:()=>copy('Rattrapage '+S.group+' — évaluation du '+dateLabel(ds[S.evday])+'\n'+rat.map(r=>'- '+r.n).join('\n'))},'Copier la liste de rattrapage'):null),
-      h('div',{class:'tw'},h('table',{class:'who'},h('thead',null,h('tr',null,h('th',null,'Nom'),h('th',null,lm),exp?null:h('th',null,lc),h('th',null,'Résultat'))),
+      h('div',{class:'tw'},h('table',{class:'who'},h('thead',null,h('tr',null,h('th',null,'Nom'),h('th',null,lm),h('th',null,exp?'Entretien /8':lc),h('th',null,'Résultat'))),
         h('tbody',null,rows.map(r=>{const st=status(r);return h('tr',null,h('td',null,r.n),h('td',null,num(r,'m',lm)),
-          exp?null:h('td',null,num(r,'c',lc)),h('td',null,st===null?h('span',{class:'mute'},'—'):h('span',{class:'pill '+(st?'ok':'bad')},st?'Validé':'À rattraper')));})))))
+          h('td',null,exp?num(r,'e','Entretien',8):num(r,'c',lc)),h('td',null,st===null?h('span',{class:'mute'},'—'):h('span',{class:'pill '+(st?'ok':'bad')},st?'Validé':'À rattraper')));})))))
     :h('div',{class:'note'},'La liste du groupe '+S.group+' est vide. Ajoutez-la dans la page Présence.'));}
 
 /* ---------- SIGNALÉTIQUE ---------- */
@@ -1291,7 +1292,7 @@ function attOf(c){const out=[];const p=c.id+'_';
   Object.entries(cache.att).forEach(([k,a])=>{if(!k.startsWith(p))return;const q=k.slice(p.length).split('_');if(q.length<3)return;out.push({day:+q[0],slot:+q[1],group:GROUPS[+String(q[2]).slice(1)],rows:(a&&a.rows)||[],key:k});});return out;}
 function pStats(recs){let pres=0,abs=0,qn=0,qp=0;recs.forEach(r=>r.rows.forEach(x=>{if(x.p===1){pres++;if(x.q!=null){qn++;if(x.q>=4)qp++;}}else if(x.p===0)abs++;}));
   return {pres,abs,tot:pres+abs,rate:pres+abs?Math.round(100*pres/(pres+abs)):null,qn,qp,qrate:qn?Math.round(100*qp/qn):null};}
-function evStatus(r,exp){if(r.m==null||(!exp&&r.c==null))return null;return r.m>=7&&(exp||r.c>=7);}   // r.m : note du quiz de 10 questions
+function evStatus(r,exp){if(r.m==null||(exp?r.e==null:r.c==null))return null;return r.m>=7&&(exp?r.e>=5:r.c>=7);}   // r.m, r.c : quiz de 10 questions ; r.e : entretien des expatriés sur 8
 function evStats(c){let val=0,rat=0;const p=c.id+'_';
   Object.entries(cache.ev).forEach(([k,e])=>{if(!k.startsWith(p))return;const gid=k.slice(p.length).split('_')[1];const exp=GROUPS[+String(gid).slice(1)]==='Expatriés';
     ((e&&e.rows)||[]).forEach(r=>{const s=evStatus(r,exp);if(s===true)val++;else if(s===false)rat++;});});
@@ -1405,7 +1406,7 @@ function vProfil(c){
   return h('div',null,h('button',{class:'btn ghost sm',style:'margin:4px 0 10px',onclick:()=>go('participants')},'‹ Participants'),head1,
     h('div',{class:'tiles'},tile(pres,'séances suivies'),tile(abs,'absences'),tile(qn?(qs/qn).toFixed(1):'—','quiz moyen /5'),tile(qn?Math.round(100*qp/qn):'—','quiz à 4/5 ou plus','%')),
     h('div',{class:'dash'},card('Historique de formation','30 dernières séances pointées',tl,'c7'),
-      h('div',{class:'c5 stack'},card('Évaluations',null,evs.length?h('div',null,evs.map(e=>h('div',{class:'row',style:'margin:6px 0'},h('span',{class:'pill '+(e.st?'ok':'bad')},e.st?'Validé':'À rattraper'),h('span',null,dateLabel(e.d,true)+' · '+'Quiz '+e.r.m+'/10'+(e.r.c!=null?' · '+T('tronc commun')+' '+e.r.c+'/10':'')))))
+      h('div',{class:'c5 stack'},card('Évaluations',null,evs.length?h('div',null,evs.map(e=>h('div',{class:'row',style:'margin:6px 0'},h('span',{class:'pill '+(e.st?'ok':'bad')},e.st?'Validé':'À rattraper'),h('span',null,dateLabel(e.d,true)+' · '+'Quiz '+e.r.m+'/10'+(e.r.c!=null?' · '+T('tronc commun')+' '+e.r.c+'/10':'')+(e.r.e!=null?' · '+T('entretien')+' '+e.r.e+'/8':'')))))
         :h('div',{class:'note'},'Pas encore d’évaluation saisie.')),
         card('Badges',null,h('div',{class:'bdg'},badges.map(b=>h('div',{class:'bd'+(b[2]?' on':'')},h('b',null,b[0]),h('small',null,b[1])))))))); }
 /* ----- rapports ----- */
