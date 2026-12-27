@@ -90,7 +90,8 @@ const EN={"Rappel : vos effectifs ne sont pas encore confirmés.":"Reminder: you
 "Présence NTT":"NTT attendance","Participants NTT":"NTT participants","Profils NTT":"NTT profiles","Rapports NTT":"NTT reports","WhatsApp du jour NTT":"NTT WhatsApp of the day","Il manque les listes de participants.":"Participant lists are missing.","Il manque les listes de participants et les feuilles de présence.":"Participant lists and attendance sheets are missing.","Aucune image du jour n’est préparée pour NTT.":"No daily image has been prepared for NTT.","Pas encore disponible":"Not available yet","Pas encore disponible pour NTT":"Not available for NTT yet","Voir le planning NTT":"See the NTT schedule","Revenir à NTB":"Back to NTB","Planning NTT":"NTT schedule","Programme de formation de l’usine du Togo.":"Training programme of the Togo plant.","Supports NTT":"NTT materials","Documents de formation de l’usine du Togo.":"Training documents of the Togo plant.","Évaluations NTT":"NTT evaluations","Tests et quiz. Aucun résultat n’est encore enregistré pour NTT.":"Tests and quizzes. No results recorded for NTT yet.","Tests et quiz":"Tests and quizzes",
 "documents de formation":"training documents","Aucune séance NTT aujourd’hui.":"No NTT session today.","Les séances par jour et par mois. Cliquez sur un jour pour voir le détail.":"Sessions by day and month. Click a day to see the details.","2 séances":"2 sessions","Sam":"Sat","titre":"title","Aucun document ne correspond.":"No matching document.","Documents de formation de l’usine du Togo, visibles uniquement après connexion.":"Training documents of the Togo plant, visible only after signing in.","Tests et quiz de l’usine du Togo.":"Tests and quizzes of the Togo plant.","Aucun résultat n’est encore enregistré pour NTT.":"No results recorded for NTT yet.","Pointez chaque participant et notez le quiz.":"Mark each participant and grade the quiz.","Aucune liste de participants NTT pour le moment. Le pointage sera possible dès leur réception.":"No NTT participant list yet. Attendance can be marked once received.","Les listes de groupe, avec leur assiduité.":"Group lists with attendance.","Aucune liste de participants NTT pour le moment.":"No NTT participant list yet.","Présences et évaluations par période.":"Attendance and evaluations by period.","Les rapports NTT apparaîtront après les premiers pointages.":"NTT reports will appear after the first attendance records.","L’image du jour à partager.":"The image of the day to share.",
 "Feuilles saisies par jour et par créneau":"Sheets filled by day and slot","Documents de formation":"Training documents",
-"Le support de chaque séance du jour, à télécharger en PDF ou PowerPoint.":"The material for each of today's sessions, to download as PDF or PowerPoint.","Les documents NTT sont dans « Supports et quiz ».":"NTT documents are under “Materials and quizzes”.","Les supports ne sont pas accessibles. ":"The materials cannot be reached. ","Support non disponible":"No material yet","Ajouter le support":"Add the material","Importer les supports":"Import the materials","modules du cycle avec support":"cycle modules with material","nom(s) non reconnu(s)":"unrecognised file name(s)","Choisissez un formateur dans la liste pour voir ses supports.":"Choose a trainer in the list to see their materials.","Réessayer":"Retry"
+"Le support de chaque séance du jour, à télécharger en PDF ou PowerPoint.":"The material for each of today's sessions, to download as PDF or PowerPoint.","Les documents NTT sont dans « Supports et quiz ».":"NTT documents are under “Materials and quizzes”.","Les supports ne sont pas accessibles. ":"The materials cannot be reached. ","Support non disponible":"No material yet","Ajouter le support":"Add the material","Importer les supports":"Import the materials","modules du cycle avec support":"cycle modules with material","nom(s) non reconnu(s)":"unrecognised file name(s)","Choisissez un formateur dans la liste pour voir ses supports.":"Choose a trainer in the list to see their materials.","Réessayer":"Retry",
+"Training material du jour":"Today's training material","Les supports des modules du jour, en PDF ou PowerPoint":"Materials for the day's modules, as PDF or PowerPoint","Aucune séance ce jour.":"No session on this day.","Voir par formateur":"View by trainer","Le support du jour, à télécharger en PDF ou PowerPoint.":"Today's material, to download as PDF or PowerPoint."
 };
 const RX=[
 [/^Tous mes modules du cycle \((\d+)\)$/,'All my modules this cycle ($1)'],
@@ -199,6 +200,7 @@ function authIntro(){
     h('ul',null,
       item('◷','Programme du jour','Chaque formateur voit ses séances, ses salles et ses groupes.'),
       item('✓','Présences et quiz','La feuille de présence se remplit en quelques touches.'),
+      item('⤓','Training material','Le support du jour, à télécharger en PDF ou PowerPoint.'),
       item('◉','Rappels de séance','Une notification 15 et 5 minutes avant le début.')));
 }
 function authScreen(msg){
@@ -1259,12 +1261,21 @@ function tile(n,l,sfx,dark){const v=(typeof n==='number');
   return h('div',{class:'tile'+(dark?' dk':'')},h('b',v?{'data-n':n,'data-s':sfx||''}:null,v?'0':n),h('span',null,l));}
 function card(title,sub,body,cls){return h('section',{class:'card dc '+(cls||'')},h('div',{class:'dch'},h('div',null,h('h3',null,title),sub?h('p',null,sub):null)),body);}
 /* ----- accueil ----- */
+/* accueil : les supports des modules enseignés le jour affiché */
+function matHome(c,day){
+  const card_=body=>card('Training material du jour','Les supports des modules du jour, en PDF ou PowerPoint',body,'matday');
+  if(!MATS){matLoad();return card_(h('div',{class:'note'},'Chargement…'));}
+  if(matErr)return card_(h('div',{class:'note'},'Les supports ne sont pas accessibles. ',h('button',{class:'btn sm',type:'button',onclick:()=>{MATS=null;render();}},'Réessayer')));
+  const mods=new Map();day.filter(x=>!x.off).sort((a,b)=>a.slot-b.slot||a.code.localeCompare(b.code)).forEach(x=>{const k=matKey(c,x);if(!mods.has(k))mods.set(k,x);});
+  return card_(h('div',null,!mods.size?h('div',{class:'note'},'Aucune séance ce jour.'):h('ul',{class:'matlist'},[...mods.values()].map(x=>h('li',null,
+      h('div',{class:'matn'},h('span',{class:'code'},x.code),h('span',{class:'ttl'},x.title)),matButtons(c,x)))),
+    h('button',{class:'btn ghost sm',type:'button',onclick:()=>go('materiel')},'Voir par formateur')));}
 function vAccueil(c){
   const list=sessionsOf(c).filter(s=>!s.off);const ds=daysOf(c);const all=sessionsOf(c);
   const src=list.filter(s=>s.kind==='src').length;const att=attOf(c);const ps=pStats(att);const es=evStats(c);const conf=conflicts(all);
   const day=all.filter(s=>s.day===S.day);
   const hero=head('Programme de formation',CTX==='NTT'?'Novarea Textiles Togo : '+ds.length+' jours, '+list.length+' séances, de 13h30 à 15h25.':'Cycle '+T(c.name)+' : '+ds.length+' jours, '+list.length+' séances, 10 groupes, de 12h00 à 15h30.');
-  hero.append(h('div',{class:'hact'},h('button',{class:'btn lime',onclick:()=>{S.pview='jour';go('planning');}},'Ouvrir le planning'),h('button',{class:'btn ghost',onclick:()=>{S.wa=S.day;go('whatsapp');}},'Image WhatsApp du jour')));
+  hero.append(h('div',{class:'hact'},h('button',{class:'btn lime',onclick:()=>{S.pview='jour';go('planning');}},'Ouvrir le planning'),CTX==='NTT'?null:h('button',{class:'btn ghost',onclick:()=>go('materiel')},'Training material'),h('button',{class:'btn ghost',onclick:()=>{S.wa=S.day;go('whatsapp');}},'Image WhatsApp du jour')));
   const tiles=h('div',{class:'tiles'},tile(list.length,'séances planifiées','',true),tile(list.length?Math.round(100*src/list.length):0,'sourcées sur un document réel','%'),
     tile(conf.size,'conflits de formateur'),tile(all.filter(s=>s.trainer==='À confirmer').length,'séances sans formateur confirmé'),tile(att.length,'feuilles de présence saisies'),
     ps.rate==null?tile('—','taux de présence saisi'):tile(ps.rate,'taux de présence saisi','%'),es.rate==null?tile('—','évaluations validées'):tile(es.rate,'évaluations validées','%'));
@@ -1286,7 +1297,7 @@ function vAccueil(c){
   const heat=card('Saisie des présences',CTX==='NTT'?'Feuilles saisies par jour et par créneau':'Feuilles saisies par jour (20 attendues : 10 groupes × 2 créneaux)',h('div',{class:'heat',style:'grid-template-columns:repeat('+weeks.length+',minmax(0,1fr));max-width:'+Math.max(300,weeks.length*26)+'px'},
     weeks.flatMap((m,wi)=>weekDays().map(k=>cells[wi*weekDays().length+k]))),'c6');
   const dayBar=h('div',{class:'bar'},dayPicker(c),h('button',{class:'btn',onclick:()=>{S.pview='jour';go('planning');}},'Ouvrir le planning'));
-  return h('div',null,hero,tiles,h('div',{class:'dash'},chart,donutCard,gb,heat),h('h2',null,dateLabel(ds[S.day])),dayBar,dayTable(day,conf));}
+  return h('div',null,hero,tiles,CTX==='NTT'?null:matHome(c,day),h('div',{class:'dash'},chart,donutCard,gb,heat),h('h2',null,dateLabel(ds[S.day])),dayBar,dayTable(day,conf));}
 /* ----- calendrier ----- */
 function vCal(c){
   const ds=daysOf(c),all=sessionsOf(c).filter(s=>!s.off);const conf=conflicts(sessionsOf(c));
@@ -1479,7 +1490,7 @@ async function matLoad(){
   if(matBusy)return;matBusy=true;
   let r;try{r=await sb.storage.from('ntb-supports').list('',{limit:1000});}catch(e){r={error:e};}
   matBusy=false;matErr=!!r.error;MATS=new Set(r.error?[]:r.data.map(f=>f.name));
-  if(S.view==='materiel'||S.view==='mon')render();}
+  if(['materiel','mon','accueil'].includes(S.view))render();}
 async function matGet(key,ext,code){
   toast(T('Téléchargement…'));
   const r=await sb.storage.from('ntb-supports').download(key+ext);

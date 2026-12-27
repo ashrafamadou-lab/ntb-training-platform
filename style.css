@@ -1160,3 +1160,9 @@ body.site-ntt .ot .lgimg{clip-path:inset(0 0 24% 0)}
 .matb .btn{min-width:96px}
 .matall{margin-top:16px}
 .matall summary{cursor:pointer;font-weight:700;padding:10px 0}
+.matday{margin-top:16px}
+.matlist{list-style:none;margin:0 0 12px;padding:0}
+.matlist li{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(128,128,128,.2)}
+.matlist .matn{display:flex;gap:10px;align-items:baseline;flex:1 1 260px;min-width:0}
+.matlist .matb{margin:0}
+.matday{margin-bottom:16px}
