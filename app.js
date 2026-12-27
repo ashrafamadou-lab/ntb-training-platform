@@ -97,7 +97,8 @@ const EN={"Rappel : vos effectifs ne sont pas encore confirmés.":"Reminder: you
 "Supports de formation":"Training materials",
 "Expatriés":"Expatriates","Groupe ":"Group ","Salle : ":"Room: ","Titre (ex. Changement de salle demain)":"Title (e.g. Room change tomorrow)","Votre message…":"Your message…","✓ Tous les formateurs ont confirmé leurs effectifs.":"✓ All trainers have confirmed their headcount.","Effectifs confirmés par les formateurs":"Headcounts confirmed by trainers","Aucune confirmation pour le moment.":"No confirmation yet.","Les trois défauts les plus fréquents":"Top 3 defects","Contrôle A (A Check)":"A Check","Carton vert, carton jaune, carton rouge":"Green card, Yellow card, Red card","Les opérations critiques":"Critical operations","Le rapport 7/0":"7/0 Report","La carte des 10 défauts":"10 Defect card","La codification des défauts":"Defect codes","Inspection des tissus":"Fabric inspection","Inspection de la coupe":"Cutting inspection","Audit AQL":"AQL audit","Avant l’arrivée et documentation":"Pre-arrival & documentation","Réception, déchargement et bon de réception (GRN)":"Receiving, offloading & GRN","Inspection, empilage et étiquetage":"Inspection, stacking & labeling","Confirmation du style et planification ERP (Tracker360)":"Style confirmation & ERP planning (Tracker360)","Sorties, rapprochement et rapports":"Issuance, reconciliation & reporting","Entrées en production et bordereau (challan)":"Production intake & challan","CTPAT, détection d’aiguilles et mise en carton":"CTPAT, needle detection & carton packing","Bon de mouvement, étiquettes et rangement":"Movement slip, stickers & storage","Inspection finale et contrôles avant chargement":"Final inspection & pre-loading checks","Chargement, scellage et registres d’expédition":"Loading, sealing & dispatch records",
 "Modules de formation du cycle, hors évaluations":"Training modules of the cycle, excluding assessments","Livrets d’évaluation et de rattrapage":"Assessment and resit booklets",
-"Prochain rattrapage":"Next resit","Prochaine évaluation":"Next assessment","aujourd’hui":"today","Jour de rattrapage !":"Resit day!","Jour d’évaluation !":"Assessment day!","groupes concernés":"groups concerned","groupe concerné":"group concerned","Vous évaluez":"You are assessing","Ouvrir les livrets":"Open the booklets","Saisir les résultats":"Enter results"
+"Prochain rattrapage":"Next resit","Prochaine évaluation":"Next assessment","aujourd’hui":"today","Jour de rattrapage !":"Resit day!","Jour d’évaluation !":"Assessment day!","groupes concernés":"groups concerned","groupe concerné":"group concerned","Vous évaluez":"You are assessing","Ouvrir les livrets":"Open the booklets","Saisir les résultats":"Enter results",
+"Quiz de 10 questions VRAI ou FAUX, 7 sur 10 pour réussir.":"A 10-question TRUE or FALSE quiz, 7 out of 10 to pass.","Évaluation validée":"Assessment passed","Quiz d’évaluation réussi":"Assessment quiz passed"
 };
 const RX=[
 [/^Télécharger en (PDF|PowerPoint) : (.+)$/,'Download as $1: $2'],
@@ -1099,23 +1100,21 @@ function vEval(c){
   const exam=list.filter(s=>s.track==='EVAL'&&s.day===S.evday&&s.group===S.group);
   const key=c.id+'_'+S.evday+'_'+GID[S.group];const ev=cache.ev[key]||{rows:[]};
   const names=roster(S.group);const exp=S.group==='Expatriés';
-  const fresh=()=>names.map(n=>{const e=cache.ev[key];return e&&e.rows&&e.rows.find(r=>r.n===n)||{n,m:null,g:null,c:null};});
+  const fresh=()=>names.map(n=>{const e=cache.ev[key];return e&&e.rows&&e.rows.find(r=>r.n===n)||{n,m:null,c:null};});
   const rows=fresh();
   const upd=(n,patch)=>save('ev',key,{rows:fresh().map(r=>r.n===n?{...r,...patch}:r)});
-  const status=r=>{if(r.m==null||(!exp&&r.c==null)||(!exp&&r.g==null)||(exp&&r.g==null))return null;
-    const okM=r.m>=7&&r.g==='ok';const okC=exp?true:r.c>=7;return okM&&okC;};
+  const status=r=>evStatus(r,exp);
   const done=rows.filter(r=>status(r)!==null);const val=rows.filter(r=>status(r)===true),rat=rows.filter(r=>status(r)===false);
   const num=(r,f,lab)=>h('select',{'aria-label':lab+' '+r.n,onchange:e=>upd(r.n,{[f]:e.target.value===''?null:+e.target.value})},[h('option',{value:''},'—'),...Array.from({length:11},(_,v)=>h('option',{value:v,selected:r[f]===v},v+' / 10'))]);
-  const lm=exp?'Compréhension':'Métier',lg=exp?'Entretien':'Geste au poste',lc='Tronc commun';
-  return h('div',null,head('Évaluations orales','Dix énoncés VRAI ou FAUX, 7 sur 10 pour réussir. Pour le métier, 7/10 avec un geste « à revoir » ne vaut pas validation.'),
+  const lm='Quiz',lc='Tronc commun';
+  return h('div',null,head('Évaluations','Quiz de 10 questions VRAI ou FAUX, 7 sur 10 pour réussir.'),
     h('div',{class:'bar'},sel('Journée',evDays.map(d=>[d,dateLabel(ds[d],true)]),S.evday,v=>{S.evday=+v;render();}),sel('Groupe',GROUPS,S.group,v=>{S.group=v;render();})),
     h('div',{class:'row',style:'margin-bottom:10px'},h('span',{class:'ttl'},'Examinateurs : '),...[...new Set(exam.map(s=>s.trainer))].map(t=>h('span',{class:'pill'},t)),exam.length?null:h('span',{class:'mute'},'aucune séance d\'évaluation pour ce groupe ce jour-là')),
     names.length?h('div',null,
       h('div',{class:'row',style:'margin-bottom:10px'},h('span',{class:'pill ok'},val.length+' validés'),h('span',{class:'pill bad'},rat.length+' à rattraper'),h('span',{class:'pill'},(rows.length-done.length)+' à saisir'),
         rat.length?h('button',{class:'btn ghost sm',onclick:()=>copy('Rattrapage '+S.group+' — évaluation du '+dateLabel(ds[S.evday])+'\n'+rat.map(r=>'- '+r.n).join('\n'))},'Copier la liste de rattrapage'):null),
-      h('div',{class:'tw'},h('table',{class:'who'},h('thead',null,h('tr',null,h('th',null,'Nom'),h('th',null,lm),h('th',null,lg),exp?null:h('th',null,lc),h('th',null,'Résultat'))),
+      h('div',{class:'tw'},h('table',{class:'who'},h('thead',null,h('tr',null,h('th',null,'Nom'),h('th',null,lm),exp?null:h('th',null,lc),h('th',null,'Résultat'))),
         h('tbody',null,rows.map(r=>{const st=status(r);return h('tr',null,h('td',null,r.n),h('td',null,num(r,'m',lm)),
-          h('td',null,h('select',{'aria-label':lg+' '+r.n,onchange:e=>upd(r.n,{g:e.target.value||null})},[h('option',{value:''},'—'),h('option',{value:'ok',selected:r.g==='ok'},'Acquis'),h('option',{value:'rev',selected:r.g==='rev'},'À revoir')])),
           exp?null:h('td',null,num(r,'c',lc)),h('td',null,st===null?h('span',{class:'mute'},'—'):h('span',{class:'pill '+(st?'ok':'bad')},st?'Validé':'À rattraper')));})))))
     :h('div',{class:'note'},'La liste du groupe '+S.group+' est vide. Ajoutez-la dans la page Présence.'));}
 
@@ -1291,7 +1290,7 @@ function attOf(c){const out=[];const p=c.id+'_';
   Object.entries(cache.att).forEach(([k,a])=>{if(!k.startsWith(p))return;const q=k.slice(p.length).split('_');if(q.length<3)return;out.push({day:+q[0],slot:+q[1],group:GROUPS[+String(q[2]).slice(1)],rows:(a&&a.rows)||[],key:k});});return out;}
 function pStats(recs){let pres=0,abs=0,qn=0,qp=0;recs.forEach(r=>r.rows.forEach(x=>{if(x.p===1){pres++;if(x.q!=null){qn++;if(x.q>=4)qp++;}}else if(x.p===0)abs++;}));
   return {pres,abs,tot:pres+abs,rate:pres+abs?Math.round(100*pres/(pres+abs)):null,qn,qp,qrate:qn?Math.round(100*qp/qn):null};}
-function evStatus(r,exp){if(r.m==null||r.g==null||(!exp&&r.c==null))return null;return r.m>=7&&r.g==='ok'&&(exp||r.c>=7);}
+function evStatus(r,exp){if(r.m==null||(!exp&&r.c==null))return null;return r.m>=7&&(exp||r.c>=7);}   // r.m : note du quiz de 10 questions
 function evStats(c){let val=0,rat=0;const p=c.id+'_';
   Object.entries(cache.ev).forEach(([k,e])=>{if(!k.startsWith(p))return;const gid=k.slice(p.length).split('_')[1];const exp=GROUPS[+String(gid).slice(1)]==='Expatriés';
     ((e&&e.rows)||[]).forEach(r=>{const s=evStatus(r,exp);if(s===true)val++;else if(s===false)rat++;});});
@@ -1400,12 +1399,12 @@ function vProfil(c){
   const ini=P.n.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
   const ring=h('div',{class:'dnw sm'},donut(rate||0,120,13),h('div',{class:'dnm'},h('b',null,rate==null?'—':rate+'%'),h('small',null,'présence')));
   const head1=h('section',{class:'card pf'},h('span',{class:'av2 xl'},ini),h('div',{class:'pfi'},h('h1',null,P.n),h('div',{class:'row'},h('span',{class:'pill ok'},'Groupe '+P.g),h('span',{class:'pill'},ROOMS[P.g]))),ring);
-  const badges=[['Assidu','90 % de présence minimum, 5 séances pointées au moins',rate!=null&&rate>=90&&tot>=5],['Quiz parfait','Au moins un 5/5 à un quiz oral',q5>0],['Métier validé','Évaluation orale validée',evs.some(e=>e.st)],['Régulier','10 séances suivies',pres>=10]];
+  const badges=[['Assidu','90 % de présence minimum, 5 séances pointées au moins',rate!=null&&rate>=90&&tot>=5],['Quiz parfait','Au moins un 5/5 à un quiz oral',q5>0],['Évaluation validée','Quiz d’évaluation réussi',evs.some(e=>e.st)],['Régulier','10 séances suivies',pres>=10]];
   const tl=hist.length?h('div',{class:'tlv'},hist.slice(0,30).map(x=>h('div',{class:'tli '+(x.r.p===1?'ok':'ko')},h('b',null,x.s.code+' · '+x.s.title),h('small',null,dateLabel(x.d,true)+' · '+SLOTS[x.slot]+' · '+(x.r.p===1?T('présent')+(x.r.q!=null?' · quiz '+x.r.q+'/5':''):T('absent')))))):h('div',{class:'note'},'Aucune présence saisie pour cette personne pour le moment.');
   return h('div',null,h('button',{class:'btn ghost sm',style:'margin:4px 0 10px',onclick:()=>go('participants')},'‹ Participants'),head1,
     h('div',{class:'tiles'},tile(pres,'séances suivies'),tile(abs,'absences'),tile(qn?(qs/qn).toFixed(1):'—','quiz moyen /5'),tile(qn?Math.round(100*qp/qn):'—','quiz à 4/5 ou plus','%')),
     h('div',{class:'dash'},card('Historique de formation','30 dernières séances pointées',tl,'c7'),
-      h('div',{class:'c5 stack'},card('Évaluations orales',null,evs.length?h('div',null,evs.map(e=>h('div',{class:'row',style:'margin:6px 0'},h('span',{class:'pill '+(e.st?'ok':'bad')},e.st?'Validé':'À rattraper'),h('span',null,dateLabel(e.d,true)+' · '+T('métier')+' '+e.r.m+'/10'+(e.r.c!=null?' · '+T('tronc commun')+' '+e.r.c+'/10':'')))))
+      h('div',{class:'c5 stack'},card('Évaluations',null,evs.length?h('div',null,evs.map(e=>h('div',{class:'row',style:'margin:6px 0'},h('span',{class:'pill '+(e.st?'ok':'bad')},e.st?'Validé':'À rattraper'),h('span',null,dateLabel(e.d,true)+' · '+'Quiz '+e.r.m+'/10'+(e.r.c!=null?' · '+T('tronc commun')+' '+e.r.c+'/10':'')))))
         :h('div',{class:'note'},'Pas encore d’évaluation saisie.')),
         card('Badges',null,h('div',{class:'bdg'},badges.map(b=>h('div',{class:'bd'+(b[2]?' on':'')},h('b',null,b[0]),h('small',null,b[1])))))))); }
 /* ----- rapports ----- */
