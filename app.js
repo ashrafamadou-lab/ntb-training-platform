@@ -236,7 +236,7 @@ function authScreen(msg){
     if(f.error){err.textContent=T('Envoi impossible.')+' '+f.error.message;return;}
     err.className='autherr okmsg';err.textContent=T('Si un compte existe pour cette adresse, un e-mail de réinitialisation vient d’être envoyé. Pensez à vérifier les indésirables.');}},'Mot de passe oublié ?');
   const form=h('form',{class:'authcard',onsubmit:async e=>{e.preventDefault();err.className='autherr';err.textContent='';btn.disabled=true;
-    const f=mode==='in'?await sb.auth.signInWithPassword({email:em.value.trim(),password:pw.value}):await sb.auth.signUp({email:em.value.trim(),password:pw.value});
+    const f=mode==='in'?await sb.auth.signInWithPassword({email:em.value.trim(),password:pw.value}):await sb.auth.signUp({email:em.value.trim(),password:pw.value,options:{emailRedirectTo:location.origin}});
     btn.disabled=false;
     if(f.error){err.textContent=f.error.message==='Invalid login credentials'?T('E-mail ou mot de passe incorrect.'):f.error.message;return;}
     if(mode==='up'&&!f.data.session){err.className='autherr okmsg';err.textContent=T('Compte créé. Confirmez votre adresse via l’e-mail reçu, puis connectez-vous.');return;}
