@@ -108,7 +108,7 @@ const RX=[
 [/^Télécharger en (PDF|PowerPoint) : (.+)$/,'Download as $1: $2'],
 [/^Votre nom \((.+)\) ne correspond à aucun formateur du plan\. Choisissez un formateur dans la liste pour voir son programme\.$/,'Your name ($1) does not match any trainer in the plan. Choose a trainer in the list to see their programme.'],
 [/^Tous mes modules du cycle \((\d+)\)$/,'All my modules this cycle ($1)'],
-[/^Novarea Textiles Togo : (\d+) jours, (\d+) séances, de 13h30 à 15h25\.$/,'Novarea Textiles Togo: $1 days, $2 sessions, from 13:30 to 15:25.'],
+[/^Novarea Textiles Togo : (\d+) jours, (\d+) séances, de (\d+)h(\d+) à (\d+)h(\d+)\.$/,'Novarea Textiles Togo: $1 days, $2 sessions, from $3:$4 to $5:$6.'],
 [/^(\d+) sélectionné\(s\)$/,'$1 selected'],[/^(\d+) \/ (\d+) lu\(s\)$/,'$1 / $2 read'],
 [/^Métier (.+)$/,'Trade skill $1'],[/^Geste au poste (.+)$/,'Hands-on skill $1'],[/^Tronc commun (.+)$/,'Common core $1'],[/^Compréhension (.+)$/,'Comprehension $1'],[/^Entretien (.+)$/,'Interview $1'],
 [/^(\d+) séances en conflit de formateur$/,'$1 sessions with a trainer conflict'],[/^(\d+) séances sans formateur confirmé dans les 5 prochains jours$/,'$1 sessions without a confirmed trainer in the next 5 days'],[/^(\d+) feuilles de présence non saisies aujourd’hui$/,'$1 attendance sheets not entered today'],
@@ -298,7 +298,8 @@ async function loadPlans(){
   const {data:rows,error}=await sb.from('ntb_plans').select('*').order('sort');
   if(error||!rows||!rows.length)throw new Error('plans');
   const byId={nov2026:NOVCYC,dec2026:DECCYC,an2027:Y27CYC};
-  const nt=rows.find(x=>x.id==='ntt_oct2026');NTTPLAN=nt?nt.data:null;
+  const nt=rows.filter(x=>x.id.startsWith('ntt_')).sort((a,b)=>b.sort-a.sort)[0];   // NTT : le programme le plus récent
+  NTTPLAN=nt?nt.data:null;if(nt){NTTID=nt.id;NTTNAME=nt.name;}
   rows.forEach(row=>{const c=byId[row.id];if(!c)return;
     const o=row.data,g=Uint8Array.from(atob(o.grid),x=>x.charCodeAt(0)),src=new Set(o.src);
     c.name=row.name;c.start=row.start_date;c.exclude=row.exclude||[];
@@ -362,18 +363,18 @@ const SEL_KEYS=['cyc','day','group','slot','trainer','evday','pg','pq','person',
 function nttCycle(){
   const rows=NTTPLAN?NTTPLAN.weeks.flatMap(w=>w.rows):[],catalog={},seen={},n={},sessions=[];
   const groups=GROUPS;
-  rows.forEach((r,day)=>[0,1].forEach(k=>{
-    const [fr,en]=r[k+1],key=fr;
-    if(!seen[key]){const t=/^test\s*:/i.test(fr)?['EVAL','TEST']:/anglais/i.test(fr)?['ENG','ANGLAIS']:/qualit|copies|ouvriers/i.test(fr)?['QC','QUALITE']:/discipline/i.test(fr)?['HR','DISCIPLINE']:['PROD','SOP'];
+  rows.forEach((r,day)=>r.slice(1).forEach((cell,k)=>{
+    const [fr,en,trainer]=cell,key=fr;
+    if(!seen[key]){const t=/^test\s*:/i.test(fr)?['EVAL','TEST']:/anglais/i.test(fr)?['ENG','ANGLAIS']:/qualit|copies|ouvriers/i.test(fr)?['QC','QUALITE']:/discipline/i.test(fr)?['HR','DISCIPLINE']:/travail d.[ée]quipe/i.test(fr)?['HR','EQUIPE']:['PROD','SOP'];
       n[t[1]]=(n[t[1]]||0)+1;seen[key]=[t[1]+'-'+n[t[1]],t[0]];}
     catalog[seen[key][0]]=[seen[key][1],LANG==='en'?en:fr];
-    groups.forEach(g=>sessions.push([day,k,g,seen[key][0],'À confirmer','src']));}));
-  return {id:'ntt_oct2026',name:'NTT Octobre 2026',start:rows.length?rows[0][0]:iso(new Date()),days:rows.length?rows.map(r=>r[0]):[iso(new Date())],exclude:[],sessions,catalog,builtin:true};}
+    groups.forEach(g=>sessions.push([day,k,g,seen[key][0],trainer||'À confirmer','src']));}));
+  return {id:NTTID,name:NTTNAME,start:rows.length?rows[0][0]:iso(new Date()),days:rows.length?rows.map(r=>r[0]):[iso(new Date())],exclude:[],sessions,catalog,builtin:true};}
 function applyCtx(site){
   if(site===CTX){if(site==='NTT')setNttGroups();return;}
   if(site==='NTT'){
     NTB_SEL={};SEL_KEYS.forEach(k=>NTB_SEL[k]=S[k]);CTX='NTT';setNttGroups();
-    Object.assign(S,{cyc:'ntt_oct2026',day:null,group:GROUPS[0],slot:0,trainer:null,evday:null,pg:'',pq:'',person:null,open:null,wa:null,calD:null,calC:null,sign:null,q:'',track:''});
+    Object.assign(S,{cyc:NTTID,day:null,group:GROUPS[0],slot:0,trainer:null,evday:null,pg:'',pq:'',person:null,open:null,wa:null,calD:null,calC:null,sign:null,q:'',track:''});
   }else{
     CTX='NTB';({GROUPS,GID,ROOMS,SLOTS}=NTB_CTX);if(NTB_SEL)Object.assign(S,NTB_SEL);}}
 function setNttGroups(){
@@ -967,9 +968,9 @@ function roster(g){const r=cache.ros[GID[g]];return r&&r.names?r.names.split('\n
 
 /* ---------- ACCUEIL ---------- */
 function dayTable(day,conf){
-  return h('div',{class:'tw'},h('table',null,h('thead',null,h('tr',null,h('th',null,'Groupe'),h('th',null,'Salle'),h('th',null,SLOTS[0]),h('th',null,SLOTS[1]))),
+  return h('div',{class:'tw'},h('table',null,h('thead',null,h('tr',null,h('th',null,'Groupe'),h('th',null,'Salle'),SLOTS.map(t=>h('th',null,t)))),
     h('tbody',null,GROUPS.map(g=>{const a=day.find(s=>s.group===g&&s.slot===0),b=day.find(s=>s.group===g&&s.slot===1);
-      return h('tr',null,h('td',null,h('b',null,g)),h('td',{class:'ttl'},ROOMS[g]),h('td',null,a?slotCell(a,conf.has(a.key)):'—'),h('td',null,b?slotCell(b,conf.has(b.key)):'—'));}))));}
+      return h('tr',null,h('td',null,h('b',null,g)),h('td',{class:'ttl'},ROOMS[g]),h('td',null,a?slotCell(a,conf.has(a.key)):'—'),SLOTS.length>1?h('td',null,b?slotCell(b,conf.has(b.key)):'—'):null);}))));}
 
 /* ---------- PLANNING ---------- */
 function vPlanning(c){
@@ -985,8 +986,8 @@ function vPlanning(c){
   let body;
   if(S.pview==='jour'){
     const day=list.filter(s=>s.day===S.day);
-    body=h('div',{class:'tw'},h('table',null,h('thead',null,h('tr',null,h('th',null,'Groupe'),h('th',null,'Salle'),h('th',null,SLOTS[0]),h('th',null,SLOTS[1]))),
-      h('tbody',null,GROUPS.map(g=>h('tr',null,h('td',null,h('b',null,g)),h('td',{class:'ttl'},ROOMS[g]),...[0,1].map(sl=>{const s=day.find(x=>x.group===g&&x.slot===sl);
+    body=h('div',{class:'tw'},h('table',null,h('thead',null,h('tr',null,h('th',null,'Groupe'),h('th',null,'Salle'),SLOTS.map(t=>h('th',null,t)))),
+      h('tbody',null,GROUPS.map(g=>h('tr',null,h('td',null,h('b',null,g)),h('td',{class:'ttl'},ROOMS[g]),...SLOTS.map((_,sl)=>{const s=day.find(x=>x.group===g&&x.slot===sl);
         return h('td',null,s?h('div',null,slotCell(s,conf.has(s.key)),h('button',{class:'btn ghost sm',style:'margin-top:4px',onclick:()=>editDlg(c,s)},'Modifier')):'—');}))))));
   }else{
     const rows=list.filter(s=>S.pview==='groupe'?s.group===S.group:s.trainer===S.trainer).sort((a,b)=>a.day-b.day||a.slot-b.slot);
@@ -1357,7 +1358,7 @@ function vAccueil(c){
   const list=sessionsOf(c).filter(s=>!s.off);const ds=daysOf(c);const all=sessionsOf(c);
   const src=list.filter(s=>s.kind==='src').length;const att=attOf(c);const ps=pStats(att);const es=evStats(c);const conf=conflicts(all);
   const day=all.filter(s=>s.day===S.day);
-  const hero=head('Programme de formation',CTX==='NTT'?'Novarea Textiles Togo : '+ds.length+' jours, '+list.length+' séances, de 13h30 à 15h25.':'Cycle '+T(c.name)+' : '+ds.length+' jours, '+list.length+' séances, 10 groupes, de 12h00 à 15h30.');
+  const hero=head('Programme de formation',CTX==='NTT'?'Novarea Textiles Togo : '+ds.length+' jours, '+list.length+' séances, de '+SLOTS[0].split(/\s*[–-]\s*/)[0].replace(':','h')+' à '+SLOTS[SLOTS.length-1].split(/\s*[–-]\s*/)[1].replace(':','h')+'.':'Cycle '+T(c.name)+' : '+ds.length+' jours, '+list.length+' séances, 10 groupes, de 12h00 à 15h30.');
   hero.append(h('div',{class:'hact'},h('button',{class:'btn lime',onclick:()=>{S.pview='jour';go('planning');}},'Ouvrir le planning'),h('button',{class:'btn ghost',onclick:()=>go('materiel')},'Supports de formation'),h('button',{class:'btn ghost',onclick:()=>{S.wa=S.day;go('whatsapp');}},'Image WhatsApp du jour')));
   const tiles=h('div',{class:'tiles'},tile(list.length,'séances planifiées','',true),tile(list.length?Math.round(100*src/list.length):0,'sourcées sur un document réel','%'),
     tile(conf.size,'conflits de formateur'),tile(all.filter(s=>s.trainer==='À confirmer').length,'séances sans formateur confirmé'),tile(att.length,'feuilles de présence saisies'),
@@ -1393,7 +1394,7 @@ function vCal(c){
   if(mode==='jour'){const i=idx[S.calD];body=i==null?h('div',{class:'note'},'Pas de séance ce jour-là (week-end ou jour non travaillé).'):dayTable(sessionsOf(c).filter(s=>s.day===i),conf);}
   else if(mode==='semaine'){const m=parseISO(mondayOf(S.calD));const cols=weekDays().map(k=>iso(new Date(m.getFullYear(),m.getMonth(),m.getDate()+k)));
     body=h('div',{class:'wk'},cols.map(d=>{const i=idx[d];const l=i==null?[]:by[i]||[];
-      return h('div',{class:'wcol'+(d===iso(new Date())?' today':'')},h('div',{class:'wh'},dateLabel(d,true)),i==null?h('div',{class:'mute',style:'padding:8px'},'—'):[0,1].map(sl=>{
+      return h('div',{class:'wcol'+(d===iso(new Date())?' today':'')},h('div',{class:'wh'},dateLabel(d,true)),i==null?h('div',{class:'mute',style:'padding:8px'},'—'):SLOTS.map((_,sl)=>{
         const g={};l.filter(s=>s.slot===sl).forEach(s=>{(g[s.code]=g[s.code]||{s,gr:[]}).gr.push(s.group);});
         return h('div',{class:'wsl'},h('small',null,SLOTS[sl]),Object.values(g).map(x=>h('div',{class:'slot tr-'+x.s.track,tabindex:0,onclick:()=>{S.cal='jour';S.calD=d;S.day=i;render();}},h('span',{class:'code'},x.s.code),h('div',{class:'ttl'},x.gr.join(' · ')))));}));}));}
   else{const first=new Date(a.getFullYear(),a.getMonth(),1);const last=new Date(a.getFullYear(),a.getMonth()+1,0);let m=parseISO(mondayOf(iso(first)));const rows=[];
@@ -1651,6 +1652,7 @@ function vMat(c){
     mods.length?h('details',{class:'matall',open:!!S.matall,ontoggle:e=>{S.matall=e.target.open;}},h('summary',null,ntt?T('Tous les modules du cycle')+' ('+mods.length+')':'Tous mes modules du cycle ('+mods.length+')'),h('div',null,mods.map(x=>card_(x,dateLabel(ds[x.day],true))))):null);}
 
 /* ---------- NTT · Novarea Textiles Togo : planning et documents privés ---------- */
+let NTTID='ntt',NTTNAME='NTT';
 let NTTPLAN=null,NTTFILES=null,nttErr=false,nttBusy=false;
 const NTT_CATS=[[/schedule|planning/i,'Plannings'],[/french|english|level ?\d/i,'Cours d’anglais'],[/disp\d/i,'Affichages des départements'],[/quality|qualit/i,'Qualité'],[/discipline/i,'Discipline'],[/housekeeping|5s/i,'Propreté et 5S'],[/./,'Ressources humaines et autres']];
 const nttKey=n=>n.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[\u2013\u2014]/g,'-').replace(/[^A-Za-z0-9._ ()&-]+/g,'-');
@@ -1713,7 +1715,7 @@ function drawWaNtt(cv,i){
   const L=LANG==='en'?1:0,r=nttDays()[i],n=nttDays().length,FF='Calibri,Carlito,Arial,sans-serif';
   const W=1080,pad=24,gap=22,ix=26,tw=130,cx=pad+ix+tw+16,cardW=W-pad-ix-cx,top=316;
   const x0=document.createElement('canvas').getContext('2d');x0.font='bold 36px '+FF;
-  const slots=NTTPLAN.slots.map((t,k)=>({t:t.split(/\s*[–-]\s*/).map(h=>L?h:h.replace(':','h')),txt:r[k+1][L],lines:wrap(x0,r[k+1][L],cardW-44),en:/anglais|english/i.test(r[k+1][0]+r[k+1][1])}));
+  const slots=NTTPLAN.slots.map((t,k)=>({t:t.split(/\s*[–-]\s*/).map(h=>L?h:h.replace(':','h')),txt:r[k+1][L],lines:wrap(x0,r[k+1][L],cardW-44),who:r[k+1][2],en:/anglais|english/i.test(r[k+1][0]+r[k+1][1])}));
   const hs=slots.map(s=>Math.max(170,62+s.lines.length*44+52));
   const H=top+hs.reduce((a,h)=>a+h+ix*2+gap,0)+60;cv.width=W;cv.height=H;const x=cv.getContext('2d');
   x.fillStyle='#F2F5EE';x.fillRect(0,0,W,H);x.fillStyle='#046730';x.fillRect(0,0,W,top-22);
@@ -1734,13 +1736,13 @@ function drawWaNtt(cv,i){
     x.fillStyle=s.en?'#E6DDF3':'#E3F0C6';rr(x,cx,y+ix,cardW,h0,12);x.fill();
     let ty=y+ix+40;x.fillStyle='#046730';x.font='bold 22px Arial,sans-serif';x.fillText((L?'SESSION ':'SÉANCE ')+(k+1),cx+22,ty);ty+=46;
     x.fillStyle='#1c2a22';x.font='bold 36px '+FF;s.lines.forEach(l=>{x.fillText(l,cx+22,ty);ty+=44;});
-    x.fillStyle='#5d6b62';x.font='italic 24px '+FF;x.fillText(L?'Trainer to be confirmed':'Formateur à confirmer',cx+22,ty);
+    x.fillStyle='#5d6b62';x.font='italic 24px '+FF;x.fillText(s.who?(L?'Trainer: ':'Formateur : ')+s.who:L?'Trainer to be confirmed':'Formateur à confirmer',cx+22,ty);
     y+=h0+ix*2+gap;});
   x.fillStyle='#5d6b62';x.font='19px '+FF;x.fillText(L?'Novarea Textiles Togo · Human Resources':'Novarea Textiles Togo · Ressources Humaines',46,H-28);
 }
 function nttWaText(i){
   const L=LANG==='en'?1:0,r=nttDays()[i];
-  return '*'+(L?'Training programme — ':'Formation du jour — ')+cap(dateLabel(r[0]))+'*\nNovarea Textiles Togo\n'+NTTPLAN.slots.map((t,k)=>'• '+t+' : '+r[k+1][L]).join('\n');}
+  return '*'+(L?'Training programme — ':'Formation du jour — ')+cap(dateLabel(r[0]))+'*\nNovarea Textiles Togo\n'+NTTPLAN.slots.map((t,k)=>'• '+t+' : '+r[k+1][L]+(r[k+1][2]?' ('+r[k+1][2]+')':'')).join('\n');}
 function nttWa(){
   const days=nttDays();
   if(!days.length)return nttNote('Images WhatsApp','L’image du jour à partager.','Aucun planning NTT enregistré.');
