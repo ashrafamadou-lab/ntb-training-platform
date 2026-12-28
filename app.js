@@ -385,8 +385,13 @@ const weekDays=()=>CTX==='NTT'?[0,1,2,3,4,5]:[0,1,2,3,4];
 /* site affiché : tant qu’on est sur NTT, chaque menu montre la version NTT (ou dit qu’elle n’existe pas encore) */
 const SHARED_VIEWS=['messages','equipe'];
 let SITE='NTB';try{if(sessionStorage.getItem('ntb_site')==='NTT')SITE='NTT';}catch(e){}
+/* formateur du Togo : présent au planning NTT et dans aucun planning NTB ; il arrive directement sur NTT */
+function nttOnly(){
+  if(!NTTPLAN)return false;
+  const toks=nrm(myName).split(/\s+/),mine=t=>parts(t||'').some(p=>toks.includes(nrm(p).split(/\s+/)[0]));
+  return NTTPLAN.weeks.some(w=>w.rows.some(r=>r.slice(1).some(x=>x[2]&&mine(x[2]))))&&![NOVCYC,DECCYC,Y27CYC].some(c=>c.sessions.some(s=>mine(s[4])));}
 function siteNow(){
-  if(role==='formateur')return 'NTB';
+  if(role==='formateur')return nttOnly()?'NTT':'NTB';
   if(S.view==='ntt'&&SITE!=='NTT'){SITE='NTT';try{sessionStorage.setItem('ntb_site','NTT');}catch(e){}}
   return SITE;}
 function setSite(c){
