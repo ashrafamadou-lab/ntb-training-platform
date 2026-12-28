@@ -1112,7 +1112,7 @@ function syncEvalRights(){
       try{const ds=daysOf(c),rows=[];
         sessionsOf(c).forEach(s=>{if(s.track!=='EVAL'||s.off)return;
           const fs=s.group==='Expatriés'?['m','e']:/COMMUN/.test(s.code)?['c']:/MÉTIER/.test(s.code)?['m']:['m','c'];
-          parts(s.trainer).forEach(t=>{const n=nrm(t).split(/\s+/)[0];if(n)fs.forEach(f=>rows.push([c.id+'_'+s.day+'_'+GID[s.group],f,ds[s.day],n]));});});
+          parts(s.trainer).forEach(t=>{const n=nrm(t).split(/\s+/)[0];if(n)[n,TR_ASSIST[n]].filter(Boolean).forEach(who=>fs.forEach(f=>rows.push([c.id+'_'+s.day+'_'+GID[s.group],f,ds[s.day],who])));});});
         const sig=JSON.stringify(rows);if(evSent[c.id]===sig)continue;
         const r=await sb.rpc('ntb_set_eval_rights',{p_cycle:c.id,p_rows:rows});if(r.error)throw r.error;evSent[c.id]=sig;
       }catch(e){console.error(e);toast('Droits de saisie des évaluations non mis à jour.');}
@@ -1490,12 +1490,15 @@ function post(){const m=$('main');if(m)countUp(m);updateBell();}
 
 /* ---------- MON PROGRAMME (profil formateur) ---------- */
 const TR_ALIAS={amina:'aminat'};
+/* suppléants : mêmes séances que le titulaire (formateur principal -> assistant) */
+const TR_ASSIST={narendra:'josue',alexy:'sephora'};
 function nrm(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();}
 function trainerNames(c){const set=new Set();c.sessions.forEach(r=>{const t=r[4];if(t&&t!=='À confirmer'&&t!=='Équipe formation')set.add(t);});
   sessionsOf(c).forEach(x=>{if(x.trainer&&x.trainer!=='À confirmer'&&x.trainer!=='Équipe formation')set.add(x.trainer);});return [...set].sort((a,b)=>a.localeCompare(b));}
 function parts(t){return String(t).split(/\s+(?:et|&)\s+/i);}
 function myTrainerNames(c){
   const toks=nrm(myName).split(/\s+/).filter(Boolean).map(x=>TR_ALIAS[x]||x);if(!toks.length)return [];
+  Object.keys(TR_ASSIST).forEach(p=>{if(toks.includes(TR_ASSIST[p]))toks.push(p);});
   return trainerNames(c).filter(T=>parts(T).some(p=>{const w=nrm(p).split(/\s+/);return toks.includes(w[0])&&(w.length===1||w.every(z=>toks.includes(z)||true));}));}
 function attBlock(s){
   const key=s.key,names=roster(s.group);
