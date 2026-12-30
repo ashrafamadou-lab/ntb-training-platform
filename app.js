@@ -1591,20 +1591,20 @@ async function matGet(key,ext,code){
   toast(T('Téléchargement…'));
   const r=await sb.storage.from('ntb-supports').download(key+ext);
   if(r.error){toast('Téléchargement impossible.');return;}
-  try{await dl.save({filename:'Novarea_'+(/^(EVAL|RATT)_/.test(key)?key:matSlug(code)+(key.includes('_U')?key.slice(key.indexOf('_U')):''))+ext,data:r.data});}catch(e){if(!e||e.code!=='declined')toast('Téléchargement impossible.');}}
+  try{await dl.save({filename:'Novarea_'+(/^(EVAL|RATT)_/.test(key)?key:matSlug(code)+(key.includes('_U')?key.slice(key.indexOf('_U')):key.endsWith('_EN')?'_EN':''))+ext,data:r.data});}catch(e){if(!e||e.code!=='declined')toast('Téléchargement impossible.');}}
 /* envoi RH : « key » impose le nom (ajout depuis une séance), sinon le nom du fichier est la clé */
 async function matUpload(input,key){
   const files=[...input.files];input.value='';let ok=0,ko=0,bad=0;
   for(const [i,f] of files.entries()){
     const ext=(f.name.match(/\.(pdf|pptx)$/i)||[''])[0].toLowerCase(),name=(key||f.name.slice(0,-ext.length))+ext;
-    if(!ext||!/^([A-Z0-9]+(_U\d\d)?|(EVAL|RATT)_\d{4}_[A-Z0-9]+(_EN)?)\.(pdf|pptx)$/.test(name)){bad++;continue;}
+    if(!ext||!/^([A-Z0-9]+(_U\d\d)?|(EVAL|RATT)_\d{4}_[A-Z0-9]+)(_EN)?\.(pdf|pptx)$/.test(name)){bad++;continue;}
     toast(T('Envoi')+' '+(i+1)+' / '+files.length+'…');
     const r=await sb.storage.from('ntb-supports').upload(name,f,{upsert:true,contentType:ext==='.pdf'?'application/pdf':'application/vnd.openxmlformats-officedocument.presentationml.presentation'});
     if(r.error)ko++;else ok++;}
   toast(ok+' '+T('document(s) ajouté(s)')+(ko?' · '+ko+' '+T('échec(s)'):'')+(bad?' · '+bad+' '+T('nom(s) non reconnu(s)'):''));
   MATS=null;matLoad();}
 /* NTT : les documents reçus sont rattachés aux séances d'après leur thème */
-const NTT_MAT=[[/^test.*objectifs/i,[]],[/^politique/i,['Novarea_Quality_Policy_FR_EN.pdf']],[/auprès des ouvriers/i,['Quality_Deep_Analysis_20_Slides.pptx']],
+const NTT_MAT=[[/^test.*objectifs/i,[]],[/travail d.[ée]quipe/i,['Travail_d_equipe_Teamwork.pdf','Travail_d_equipe_Teamwork.pptx']],[/^politique/i,['Novarea_Quality_Policy_FR_EN.pdf']],[/auprès des ouvriers/i,['Quality_Deep_Analysis_20_Slides.pptx']],
   [/anglais.*2.*test$/i,['Level2_French_to_English_Test_Paper.docx','Level2_French_to_English_Words_Training.pptx']],[/anglais.*2/i,['Level2_French_to_English_Words_Training.pptx']],
   [/anglais/i,['French_to_English_Basic_Words_Training_Daywise.pptx','French_to_English_Test_Sheet.pdf']],
   [/^test.*discipline/i,['Worker_Discipline_Quiz_FR.docx','Worker_Discipline_Quiz_EN.docx']],[/discipline/i,['Discipline_Deep_Analysis_20_Slides.pptx','Garment_Worker_Discipline.pptx']]];
@@ -1625,7 +1625,7 @@ function matButtons(c,x){
   const key=matKey(c,x),have=['.pdf','.pptx'].filter(e=>MATS.has(key+e));
   const up=role==='rh'?h('input',{type:'file',multiple:true,accept:'.pdf,.pptx',style:'display:none',onchange:()=>matUpload(up,key)}):null;
   return h('div',{class:'matb'},have.map(e=>h('button',{class:'btn sm'+(e==='.pdf'?' lime':''),type:'button','aria-label':'Télécharger en '+(e==='.pdf'?'PDF':'PowerPoint')+' : '+x.code,onclick:()=>matGet(key,e,x.code)},e==='.pdf'?'PDF':'PowerPoint')),
-    MATS.has(key+'_EN.pdf')?h('button',{class:'btn ghost sm',type:'button',onclick:()=>matGet(key+'_EN','.pdf',x.code)},'PDF (English)'):null,
+    ['.pdf','.pptx'].filter(e=>MATS.has(key+'_EN'+e)).map(e=>h('button',{class:'btn ghost sm',type:'button',onclick:()=>matGet(key+'_EN',e,x.code)},(e==='.pdf'?'PDF':'PowerPoint')+' (English)')),
     have.length?null:h('span',{class:'mute'},'Support non disponible'),
     !have.length&&up?h('button',{class:'btn ghost sm',type:'button',onclick:()=>up.click()},'Ajouter le support'):null,up);}
 function vMat(c){
