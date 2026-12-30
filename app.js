@@ -639,7 +639,9 @@ function showConfirm(force){
   const st={};gs.forEach(g=>{const n=roster(g).length,p=prev[g];st[g]=p?{ok:!!p.ok,count:p.count,note:p.note||''}:{ok:null,count:n,note:''};});
   let remind=false;try{remind=!!force&&localStorage.getItem('ntb_effshown_'+user.id)==='1';localStorage.setItem('ntb_effshown_'+user.id,'1');}catch(e){}
   let o=null;
-  const complete=()=>gs.every(g=>st[g].ok!==null&&(st[g].ok||(Number.isInteger(st[g].count)&&st[g].count>=0)));
+  const filled=g=>st[g].ok!==null&&(st[g].ok||(Number.isInteger(st[g].count)&&st[g].count>=0));
+  const complete=()=>gs.every(filled);
+  const tally=()=>gs.filter(filled).length+' / '+gs.length+(LANG==='en'?' groups completed':gs.length>1?' groupes renseignés':' groupe renseigné');
   const draw=()=>{
     const cards=gs.map(g=>{
       const names=roster(g),n=names.length,x=st[g];
@@ -652,19 +654,21 @@ function showConfirm(force){
         x.ok===false?h('div',{class:'efix'},
           h('label',null,T('Effectif réel'),h('input',{type:'number',min:0,inputmode:'numeric',value:x.count==null?'':x.count,oninput:e=>{x.count=e.target.value===''?null:parseInt(e.target.value,10);upd();}})),
           h('label',null,T('Remarque (noms manquants, départs…)'),h('textarea',{rows:2,value:x.note,oninput:e=>{x.note=e.target.value;}}))):null);});
+    const y=(o.querySelector('.econfw')||{}).scrollTop||0;   // le choix d’un groupe ne renvoie pas en haut
     o.querySelector('.dlg').replaceChildren(h('div',{class:'econfw'},
       h('h2',{style:'margin:0 0 6px'},T('Confirmez vos effectifs')),
       remind?h('p',{class:'pill warn',style:'margin:0 0 10px'},T('Rappel : vos effectifs ne sont pas encore confirmés.')):null,
       h('p',{class:'mute',style:'margin:0 0 12px;line-height:1.5'},T('Vérifiez le nombre de participants de chaque groupe que vous animez. Si la liste est inexacte, corrigez-la : le service RH sera informé.')),
       ...cards,
-      h('div',{class:'row',style:'margin-top:12px'},
+      h('div',{class:'row econfoot'},h('span',{class:'mute grow',id:'econfn'},tally()),
         force?null:h('button',{class:'btn ghost',type:'button',onclick:()=>o.remove()},T('Fermer')),
         h('button',{class:'btn',id:'econfgo',type:'button',disabled:!complete(),onclick:()=>{
           if(!complete())return;
           const groups={};gs.forEach(g=>{const n=roster(g).length,x=st[g];groups[g]={n,ok:x.ok,count:x.ok?n:x.count,note:x.ok?'':(x.note||'').trim()};});
           save('eff',user.id,{name:myName||user.email,email:user.email,at:new Date().toISOString(),groups});
-          o.remove();toast(T('Effectifs confirmés. Merci !'));}},T('Valider mes effectifs')))));};
-  const upd=()=>{const b=o.querySelector('#econfgo');if(b)b.disabled=!complete();};
+          o.remove();toast(T('Effectifs confirmés. Merci !'));}},T('Valider mes effectifs')))));
+    o.querySelector('.econfw').scrollTop=y;};
+  const upd=()=>{const b=o.querySelector('#econfgo');if(b)b.disabled=!complete();const n=o.querySelector('#econfn');if(n)n.textContent=tally();};
   o=overlay(h('div'));if(force)o.onclick=null;o.classList.add('econfov');draw();}
 function effPanel(){
   const wrap=h('div',null);
@@ -1773,6 +1777,12 @@ function vNttPage(v,c){
 function vNtt(){return vNttPage('ntt',cyc());}
 
 const VIEWS={messages:vMessages,materiel:vMat,mon:vMon,ntt:vNtt,equipe:()=>vEquipe(),accueil:vAccueil,planning:vPlanning,calendrier:vCal,presence:vPresence,participants:vPeople,profil:vProfil,supports:vSupports,evaluations:vEval,rapports:vReports,whatsapp:vWa};
+/* clavier du téléphone : le champ touché remonte dans la partie haute de l’écran */
+let kbT=null;const KBF='input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=button]):not([type=submit]),textarea';
+document.addEventListener('focusin',e=>{const t=e.target;if(!matchMedia('(pointer:coarse)').matches||!t.matches(KBF)||t.closest('.cs-ov,.snav,header'))return;
+  clearTimeout(kbT);document.body.classList.add('kb');
+  setTimeout(()=>{if(document.activeElement!==t)return;(t.closest('.ov')||window).scrollBy({top:t.getBoundingClientRect().top-innerHeight*.22,behavior:'smooth'});},350);});
+document.addEventListener('focusout',()=>{clearTimeout(kbT);kbT=setTimeout(()=>{const a=document.activeElement;if(!a||!a.matches(KBF))document.body.classList.remove('kb');},400);});
 window.addEventListener('hashchange',route);
 boot();
 })();
